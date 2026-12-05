@@ -1,0 +1,711 @@
+[
+ {
+  "id": "G3-01",
+  "naam": "Sofie",
+  "leeftijd": 38,
+  "profiel": "Verpleegster in ploegendienst, twee kleuters, bakt om de twee weken op zondag, starter \"Moeder Mie\" meestal in de koelkast.",
+  "toestel": "390x844",
+  "taken": [
+   "welkom met autovoeding",
+   "koelkast in",
+   "bak plannen",
+   "ik ben weg",
+   "brood loggen",
+   "instellingen"
+  ],
+  "gelukt": [
+   "welkom (12 tikken, datumveld)",
+   "koelkast in 1 tik",
+   "bak gepland in 6 tikken, begint met uit de koelkast halen",
+   "ik ben weg meerdere dagen met koelkast-schakelaar",
+   "brood in 3 tikken + tekst"
+  ],
+  "vastgelopen": [
+   "startscherm: met \"Elke dag rond hetzelfde uur\" staat er geen knop \"is gevoed\" meer; tekst verwijst naar \"de vraag hierboven\" die er niet staat",
+   "\"Ik ben weg\" pas gevonden nadat er een bak gepland was"
+  ],
+  "ergernissen": [
+   "startdatum 30 dagen terug: datumveld zoeken",
+   "meldingen niet in te stellen"
+  ],
+  "mist": [
+   "ik ben weg op het startscherm",
+   "één knop \"vandaag niet gevoed\""
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Ik ben weg met mijn shiften en vind \"ik ben weg\" pas als ik al een brood gepland heb, dat is omgekeerd."
+ },
+ {
+  "id": "G3-02",
+  "naam": "Kevin",
+  "leeftijd": 34,
+  "profiel": "Magazijnier, vader van een baby, beginner, wil gewoon weten wanneer hij moet voeden.",
+  "toestel": "375x667",
+  "taken": [
+   "eerst rondkijken",
+   "voeding noteren",
+   "koelkast in en uit",
+   "bak plannen"
+  ],
+  "gelukt": [
+   "welkom in 1 tik (Eerst rondkijken)",
+   "gevoed in 1 tik met Ongedaan maken",
+   "koelkast in/uit telkens 1 tik",
+   "bak gepland in 6 tikken"
+  ],
+  "vastgelopen": [
+   "startscherm: knop \"Jean is gevoed\" pas na scrollen (y 732 bij 667 hoog)"
+  ],
+  "ergernissen": [
+   "starter heet automatisch Jean",
+   "\"Misschien nog niet klaar\" bij plannen maar plannen mag toch"
+  ],
+  "mist": [
+   "duidelijke melding wanneer voeden"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 7,
+  "citaat": "Eén tik en klaar, dat is wat ik wil, maar de knop staat net onder het scherm."
+ },
+ {
+  "id": "G3-03",
+  "naam": "Leen",
+  "leeftijd": 42,
+  "profiel": "Leerkracht, deelt starter \"Bolleke\" met haar man, voedt 1:2:2, starter vaak in de koelkast.",
+  "toestel": "430x932",
+  "taken": [
+   "ratio voeding",
+   "koelkast in",
+   "ik ben weg",
+   "delen met partner"
+  ],
+  "gelukt": [
+   "verhouding 1:2:2 met 50 g: \"Voeg 100 g meel en 100 g water toe\"",
+   "gevoed 1 tik",
+   "koelkast in 1 tik",
+   "Delen-scherm geopend"
+  ],
+  "vastgelopen": [
+   "Ratio per voeding kan niet: enkel de vaste \"Verhouding\" bij Jean aanpassen vóór \"Gevoed\"; in \"aanpassen\" van een voeding enkel uur, verdubbeld en notitie",
+   "weg: \"Ik ben weg\" niet te vinden op startscherm en Plan zonder geplande bak (enkel onderaan het bakplan van een geplande bak)",
+   "Delen: enkel uitleg \"Eén van jullie maakt een code\", geen knop (lokaal zonder account niet te testen)"
+  ],
+  "ergernissen": [
+   "ratio staat diep in tabblad Jean"
+  ],
+  "mist": [
+   "ratio per voeding kiezen",
+   "ik ben weg zonder bak"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Ik wil 1:2:2 bij die ene voeding kunnen tikken, niet eerst een instelling veranderen."
+ },
+ {
+  "id": "G3-04",
+  "naam": "Jonas",
+  "leeftijd": 29,
+  "profiel": "Jonge vader op een oude iPhone SE (klein scherm), beginner, plakt een recept van een blog.",
+  "toestel": "320x568",
+  "taken": [
+   "voeding",
+   "bak plannen",
+   "recept plakken",
+   "foto-recept proberen"
+  ],
+  "gelukt": [
+   "gevoed 1 tik",
+   "bak gepland 6 tikken",
+   "geplakt recept: bloem 400 + volkoren 100, hydratatie 74,5%, 24 graden herkend, 5 nakijkpunten",
+   "recept bewaard"
+  ],
+  "vastgelopen": [
+   "startscherm 320: \"Jean is gevoed\" op y 784, ruim onder het scherm (568)",
+   "Foto-recept: geen foto/camera-knop, enkel uitleg om iOS \"Tekst scannen\" in het tekstvak te gebruiken (niet testbaar in Chromium); plakken van tekst werkt"
+  ],
+  "ergernissen": [
+   "vijf \"Nakijken\"-blokken voor het vouwen"
+  ],
+  "mist": [
+   "foto van een bladzijde rechtstreeks"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 7,
+  "citaat": "Plakken werkt verrassend goed, maar op mijn klein schermpje moet ik voor alles scrollen."
+ },
+ {
+  "id": "G3-05",
+  "naam": "Ilse",
+  "leeftijd": 36,
+  "profiel": "Arts met nachtdiensten, nieuwe starter \"Jef\", kiest automatische voeding om 07:00, wil zo weinig mogelijk tikken.",
+  "toestel": "390x844",
+  "taken": [
+   "welkom met autovoeding",
+   "voeding",
+   "instellingen",
+   "ik ben weg"
+  ],
+  "gelukt": [
+   "welkom in 4 tikken",
+   "instellingen bekeken: herinnering voeden, thuis-momenten per dag"
+  ],
+  "vastgelopen": [
+   "startscherm: met \"Elke dag rond hetzelfde uur\" staat er geen knop \"is gevoed\" meer; tekst verwijst naar \"de vraag hierboven\" die er niet staat",
+   "weg: \"Ik ben weg\" niet te vinden op startscherm en Plan zonder geplande bak (enkel onderaan het bakplan van een geplande bak)",
+   "Instellingen: \"Meldingen zijn nog niet ingesteld op de server\" (lokaal zonder account, niet te testen)"
+  ],
+  "ergernissen": [
+   "onduidelijk of de voeding van vandaag al genoteerd is"
+  ],
+  "mist": [
+   "een melding die ze kan uitzetten per dag"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 5,
+  "citaat": "Ik koos automatisch, maar nu weet ik niet waar ik moet tikken als ik een keer niet gevoed heb."
+ },
+ {
+  "id": "G3-06",
+  "naam": "Tom",
+  "leeftijd": 45,
+  "profiel": "Vrachtwagenchauffeur, vaak dagen weg, starter \"Stinky\" in de koelkast, bakt een paar keer per maand.",
+  "toestel": "375x667",
+  "taken": [
+   "welkom",
+   "koelkast in",
+   "bak plannen met opfrissen",
+   "ik ben weg",
+   "brood loggen"
+  ],
+  "gelukt": [
+   "koelkast 1 tik",
+   "bak met 2 dagen opfrissen gepland (8 tikken)",
+   "ik ben weg meerdere dagen bewaard",
+   "brood gelogd"
+  ],
+  "vastgelopen": [
+   "Plan met 2 dagen opfrissen: stappen op do/vr 09:05-13:05 (werkdag) vallen buiten thuis-momenten; \"Zoek een moment dat past\" verandert de begintijd niet",
+   "welkom: startdatum lang geleden enkel via -1 dag (1 tik per dag) of het datumveld"
+  ],
+  "ergernissen": [
+   "planner zegt \"Niet thuis bij\" maar biedt geen oplossing die werkt"
+  ],
+  "mist": [
+   "opfrissen enkel op thuis-momenten",
+   "ik ben weg vanaf startscherm"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 5,
+  "citaat": "Opfrissen op donderdag om negen uur, ik zit dan in Duitsland."
+ },
+ {
+  "id": "G3-07",
+  "naam": "Nathalie",
+  "leeftijd": 31,
+  "profiel": "Kantoorbediende, starter van 2 weken \"Gertrude\", wil een tweede potje maken voor haar zus.",
+  "toestel": "430x932",
+  "taken": [
+   "ratio",
+   "voeding",
+   "verdubbeld",
+   "nieuwe starter",
+   "delen"
+  ],
+  "gelukt": [
+   "ratio 1:2:2 ingesteld",
+   "gevoed 1 tik"
+  ],
+  "vastgelopen": [
+   "Nieuwe starter met 10 g van de oude: geen functie, enkel veld \"Gesplitst van (naam)\" bij de ene starter",
+   "\"Verdubbeld\" meteen na \"Gevoed\": logboek \"verdubbeld-tijd klopt niet, pas aan\"",
+   "Ratio per voeding kan niet: enkel de vaste \"Verhouding\" bij Jean aanpassen vóór \"Gevoed\"; in \"aanpassen\" van een voeding enkel uur, verdubbeld en notitie",
+   "Delen niet te testen zonder account"
+  ],
+  "ergernissen": [
+   "Ongedaan maken alleen kort zichtbaar"
+  ],
+  "mist": [
+   "tweede starter afsplitsen met eigen logboek"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 5,
+  "citaat": "Ik wil 10 gram aan mijn zus geven en die als nieuwe starter bijhouden, dat kan hier niet."
+ },
+ {
+  "id": "G3-08",
+  "naam": "Pieter",
+  "leeftijd": 47,
+  "profiel": "Ervaren bakker, ploegendienst, plakt recepten uit zijn boek, start soms spontaan een bak.",
+  "toestel": "390x844",
+  "taken": [
+   "recept plakken",
+   "bak plannen",
+   "nu beginnen + afvinken"
+  ],
+  "gelukt": [
+   "plakken: meel, water, 24 graden juist, schema 20 u 30",
+   "bak gepland"
+  ],
+  "vastgelopen": [
+   "\"Nu beginnen\" om 17:30: 6 stappen buiten thuis-momenten (23:48 tot 04:23), oven om 03:53",
+   "Foto-recept: geen foto/camera-knop, enkel uitleg om iOS \"Tekst scannen\" in het tekstvak te gebruiken (niet testbaar in Chromium); plakken van tekst werkt"
+  ],
+  "ergernissen": [
+   "de app plant \"nu\" zonder te waarschuwen vóór het tikken"
+  ],
+  "mist": [
+   "bij \"Nu beginnen\" voorstel om koude rijs te verlengen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Nu beginnen om half zes en dan om vier uur s nachts de oven aan, dat is geen plan."
+ },
+ {
+  "id": "G3-09",
+  "naam": "Katrien",
+  "leeftijd": 33,
+  "profiel": "Mama van drie, kleine iPhone, starter 5 dagen oud, automatische voeding om 20:00.",
+  "toestel": "320x568",
+  "taken": [
+   "welkom autovoeding",
+   "voeding",
+   "koelkast in",
+   "instellingen"
+  ],
+  "gelukt": [
+   "welkom 9 tikken",
+   "koelkast 1 tik"
+  ],
+  "vastgelopen": [
+   "startscherm: met \"Elke dag rond hetzelfde uur\" staat er geen knop \"is gevoed\" meer; tekst verwijst naar \"de vraag hierboven\" die er niet staat",
+   "Instellingen: \"Meldingen zijn nog niet ingesteld op de server\" (lokaal zonder account, niet te testen)"
+  ],
+  "ergernissen": [
+   "instellingen lang op klein scherm (alle 7 dagen met -/+)"
+  ],
+  "mist": [
+   "minder knoppen per dag bij thuis-momenten"
+  ],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 5,
+  "citaat": "Ik zie nergens een knop om te zeggen dat ik vandaag niet gevoed heb."
+ },
+ {
+  "id": "G3-10",
+  "naam": "Wouter",
+  "leeftijd": 39,
+  "profiel": "IT-consultant, bakt elk weekend, starter in de koelkast doordeweeks, 1:2:2.",
+  "toestel": "375x667",
+  "taken": [
+   "ratio",
+   "voeding",
+   "koelkast in/uit",
+   "bak plannen",
+   "brood loggen"
+  ],
+  "gelukt": [
+   "ratio ingesteld, juiste grammen",
+   "koelkast in/uit 1 tik",
+   "bak 6 tikken",
+   "brood in 3 tikken + \"volgende keer\" terug op startscherm"
+  ],
+  "vastgelopen": [
+   "Ratio per voeding kan niet: enkel de vaste \"Verhouding\" bij Jean aanpassen vóór \"Gevoed\"; in \"aanpassen\" van een voeding enkel uur, verdubbeld en notitie",
+   "welkom: startdatum lang geleden enkel via -1 dag (1 tik per dag) of het datumveld"
+  ],
+  "ergernissen": [
+   "ratio verandert voor alle volgende voedingen"
+  ],
+  "mist": [
+   "ratio als keuze bij de voeding"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 7,
+  "citaat": "Het brood-logboek in drie tikken is top, de verhouding mag sneller."
+ },
+ {
+  "id": "G3-11",
+  "naam": "An",
+  "leeftijd": 44,
+  "profiel": "Zorgkundige, deelt starter \"Lotte\" met partner, weinig tijd, gaat vaak een weekend weg.",
+  "toestel": "390x844",
+  "taken": [
+   "koelkast in",
+   "ik ben weg",
+   "delen"
+  ],
+  "gelukt": [
+   "koelkast 1 tik",
+   "Delen-scherm geopend"
+  ],
+  "vastgelopen": [
+   "weg: \"Ik ben weg\" niet te vinden op startscherm en Plan zonder geplande bak (enkel onderaan het bakplan van een geplande bak)",
+   "Delen: geen codeknop zichtbaar lokaal (niet te testen)"
+  ],
+  "ergernissen": [
+   "geen manier om \"weekend weg\" te zeggen zonder bak"
+  ],
+  "mist": [
+   "ik ben weg los van een bak"
+  ],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 4,
+  "citaat": "Ik zocht \"ik ben weg\" overal, het zit verstopt bij het bakplan."
+ },
+ {
+  "id": "G3-12",
+  "naam": "Dries",
+  "leeftijd": 41,
+  "profiel": "Ervaren hobbybakker, starter van een jaar, maakt eigen recept met hoge hydratatie.",
+  "toestel": "430x932",
+  "taken": [
+   "eigen recept",
+   "bak plannen"
+  ],
+  "gelukt": [
+   "recept zelf ingevuld, hydratatie 81,8% meteen berekend",
+   "bewaard",
+   "bak 6 tikken"
+  ],
+  "vastgelopen": [
+   "welkom: startdatum lang geleden enkel via -1 dag (1 tik per dag) of het datumveld (365 dagen)"
+  ],
+  "ergernissen": [
+   "starter-hydratatie als apart veld is ok, maar levain-opbouw ontbreekt"
+  ],
+  "mist": [
+   "levain-stap apart"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 7,
+  "citaat": "Rekenen doet hij goed, voor mij is dat het belangrijkste."
+ },
+ {
+  "id": "G3-13",
+  "naam": "Hanne",
+  "leeftijd": 28,
+  "profiel": "Jonge moeder, starter van 3 dagen, nieuwsgierig, tikt snel door.",
+  "toestel": "375x667",
+  "taken": [
+   "voeding",
+   "verdubbeld",
+   "bak plannen"
+  ],
+  "gelukt": [
+   "gevoed 1 tik",
+   "\"Zoek een moment dat past\" loste nachtstappen op (klaar 13:15)"
+  ],
+  "vastgelopen": [
+   "\"Verdubbeld\" meteen na gevoed: \"verdubbeld-tijd klopt niet, pas aan\"",
+   "standaardplan: vormen 00:00 en koelkast 00:30 buiten thuis-momenten"
+  ],
+  "ergernissen": [
+   "bakken mag ook al bij een starter van 3 dagen"
+  ],
+  "mist": [
+   "duidelijkere waarschuwing \"te jong\""
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Ik tikte verdubbeld per ongeluk te vroeg en moest dan zoeken hoe ik het aanpas."
+ },
+ {
+  "id": "G3-14",
+  "naam": "Bart",
+  "leeftijd": 37,
+  "profiel": "Fabrieksarbeider, wil alles in zo weinig tikken, starter in de koelkast.",
+  "toestel": "390x844",
+  "taken": [
+   "koelkast in",
+   "bak plannen",
+   "nu beginnen + snel afvinken"
+  ],
+  "gelukt": [
+   "koelkast 1 tik",
+   "bak 6 tikken, begint met uit de koelkast halen",
+   "5 keer Gedaan zonder fout"
+  ],
+  "vastgelopen": [
+   "snel afvinken schuift alles vroeger (eerdere test: oven om 03:31)"
+  ],
+  "ergernissen": [
+   "geen bevestiging dat alles vroeger schuift"
+  ],
+  "mist": [
+   "afvinken zonder dat de rest verschuift"
+  ],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Ik vinkte gewoon af wat ik gedaan had en ineens moest de oven midden in de nacht aan."
+ },
+ {
+  "id": "G3-15",
+  "naam": "Liesbeth",
+  "leeftijd": 46,
+  "profiel": "Halftijds bediende, recepten uit een boek, kleine iPhone, starter \"Fientje\" 3 weken.",
+  "toestel": "320x568",
+  "taken": [
+   "welkom autovoeding",
+   "recept plakken",
+   "bak plannen",
+   "brood loggen"
+  ],
+  "gelukt": [
+   "plakken goed herkend",
+   "bak 6 tikken",
+   "brood gelogd"
+  ],
+  "vastgelopen": [
+   "startscherm: met \"Elke dag rond hetzelfde uur\" staat er geen knop \"is gevoed\" meer; tekst verwijst naar \"de vraag hierboven\" die er niet staat",
+   "Foto-recept: geen foto/camera-knop, enkel uitleg om iOS \"Tekst scannen\" in het tekstvak te gebruiken (niet testbaar in Chromium); plakken van tekst werkt"
+  ],
+  "ergernissen": [
+   "op 320 breed veel scrollen"
+  ],
+  "mist": [
+   "foto van bladzijde rechtstreeks inlezen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Een foto nemen van mijn kookboek zou mij veel typen besparen."
+ },
+ {
+  "id": "G3-16",
+  "naam": "Mohamed",
+  "leeftijd": 35,
+  "profiel": "Ingenieur, starter 10 dagen, wil ratio en een kopie voor zijn collega.",
+  "toestel": "430x932",
+  "taken": [
+   "ratio",
+   "voeding",
+   "nieuwe starter",
+   "instellingen"
+  ],
+  "gelukt": [
+   "ratio ingesteld, juiste grammen",
+   "gevoed 1 tik"
+  ],
+  "vastgelopen": [
+   "Nieuwe starter met 10 g van de oude: geen functie, enkel veld \"Gesplitst van (naam)\" bij de ene starter",
+   "Ratio per voeding kan niet: enkel de vaste \"Verhouding\" bij Jean aanpassen vóór \"Gevoed\"; in \"aanpassen\" van een voeding enkel uur, verdubbeld en notitie",
+   "Instellingen: \"Meldingen zijn nog niet ingesteld op de server\" (lokaal zonder account, niet te testen)"
+  ],
+  "ergernissen": [
+   "\"Gesplitst van\" doet niets zichtbaar"
+  ],
+  "mist": [
+   "echte tweede starter"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 5,
+  "citaat": "Het veld \"gesplitst van\" doet me denken dat het kan, maar er komt geen tweede starter."
+ },
+ {
+  "id": "G3-17",
+  "naam": "Elke",
+  "leeftijd": 40,
+  "profiel": "Advocate, deelt starter met haar man, starter \"Jean van Elke\" in de koelkast, gaat geregeld op reis.",
+  "toestel": "390x844",
+  "taken": [
+   "koelkast in",
+   "bak met opfrissen",
+   "ik ben weg",
+   "delen"
+  ],
+  "gelukt": [
+   "koelkast 1 tik",
+   "bak met opfrissen gepland (8 tikken)",
+   "ik ben weg bewaard (na plannen)"
+  ],
+  "vastgelopen": [
+   "Plan met 2 dagen opfrissen: stappen op do/vr 09:05-13:05 (werkdag) vallen buiten thuis-momenten; \"Zoek een moment dat past\" verandert de begintijd niet",
+   "Delen niet te testen zonder account"
+  ],
+  "ergernissen": [
+   "opfrissen op werkdagen"
+  ],
+  "mist": [
+   "opfrissen naar avond schuiven"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 5,
+  "citaat": "Opfrissen om negen uur s ochtends op een donderdag, ik zit dan op kantoor."
+ },
+ {
+  "id": "G3-18",
+  "naam": "Stijn",
+  "leeftijd": 32,
+  "profiel": "Brandweerman in 24-urendiensten, starter \"Kong\" in de koelkast, start vaak spontaan.",
+  "toestel": "375x667",
+  "taken": [
+   "voeding",
+   "koelkast in",
+   "bak plannen",
+   "nu beginnen",
+   "brood loggen"
+  ],
+  "gelukt": [
+   "gevoed 1 tik",
+   "koelkast 1 tik",
+   "bak gepland",
+   "brood gelogd"
+  ],
+  "vastgelopen": [
+   "\"Nu beginnen\" om 17:35: 8 stappen buiten thuis-momenten (00:36 tot 06:26)"
+  ],
+  "ergernissen": [
+   "waarschuwing pas na het tikken"
+  ],
+  "mist": [
+   "waarschuwing vóór \"Nu beginnen\""
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 5,
+  "citaat": "Nu beginnen klinkt handig tot je ziet dat je tot zes uur s nachts bezig bent."
+ },
+ {
+  "id": "G3-19",
+  "naam": "Griet",
+  "leeftijd": 49,
+  "profiel": "Ervaren bakker, starter \"Oma\" van jaren, 1:2:2, in de koelkast, plakt recepten.",
+  "toestel": "430x932",
+  "taken": [
+   "ratio",
+   "koelkast in",
+   "bak met opfrissen",
+   "recept plakken",
+   "instellingen"
+  ],
+  "gelukt": [
+   "ratio juist",
+   "koelkast 1 tik",
+   "plakken goed",
+   "bak gepland"
+  ],
+  "vastgelopen": [
+   "Plan met 2 dagen opfrissen: stappen op do/vr 09:05-13:05 (werkdag) vallen buiten thuis-momenten; \"Zoek een moment dat past\" verandert de begintijd niet",
+   "startscherm: met \"Elke dag rond hetzelfde uur\" staat er geen knop \"is gevoed\" meer; tekst verwijst naar \"de vraag hierboven\" die er niet staat",
+   "Ratio per voeding kan niet: enkel de vaste \"Verhouding\" bij Jean aanpassen vóór \"Gevoed\"; in \"aanpassen\" van een voeding enkel uur, verdubbeld en notitie"
+  ],
+  "ergernissen": [
+   "opfrissen altijd 1:2:2 met lauw water"
+  ],
+  "mist": [
+   "opfrissen op eigen uren"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Het plakken is knap, maar opfrissen op een weekdag om negen past niet in mijn leven."
+ },
+ {
+  "id": "G3-20",
+  "naam": "Ruben",
+  "leeftijd": 26,
+  "profiel": "Student met bijjob, oude kleine iPhone, starter net begonnen, wil niets instellen.",
+  "toestel": "320x568",
+  "taken": [
+   "eerst rondkijken",
+   "voeding",
+   "koelkast in",
+   "ik ben weg"
+  ],
+  "gelukt": [
+   "gevoed 1 tik",
+   "koelkast 1 tik"
+  ],
+  "vastgelopen": [
+   "weg: \"Ik ben weg\" niet te vinden op startscherm en Plan zonder geplande bak (enkel onderaan het bakplan van een geplande bak)",
+   "startscherm 320: \"is gevoed\" op y 784, onder het scherm"
+  ],
+  "ergernissen": [
+   "veel tekst op het startscherm"
+  ],
+  "mist": [
+   "ik ben weg op het startscherm"
+  ],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 5,
+  "citaat": "Ik ga een weekend weg en vind nergens hoe ik dat zeg."
+ }
+]

@@ -1,0 +1,595 @@
+[
+ {
+  "id": "G5-01",
+  "naam": "Lotte",
+  "leeftijd": 31,
+  "profiel": "Bakt al 2 jaar, pendelt met de trein en verliest geregeld bereik.",
+  "toestel": "390x844 (iPhone 14)",
+  "taken": [
+   "bak plannen voor morgen",
+   "'Nu beginnen'",
+   "offline gaan en stap afvinken",
+   "offline herladen",
+   "terug online"
+  ],
+  "gelukt": [
+   "Stap afvinken zonder netwerk",
+   "Na terug online stond de bak er nog",
+   "Bij een tweede test (app al eens geladen) werkte herladen offline ook op /plan"
+  ],
+  "vastgelopen": [
+   "Plan: herladen offline vlak na het eerste bezoek gaf net::ERR_FAILED (lege pagina); de service worker was toen nog niet actief"
+  ],
+  "ergernissen": [
+   "Starter voeden afvinken (gepland 17:10, getikt om 13:30) zette 'Mengen' meteen op nu en de voeding 5 u terug naar 08:30: de rijstijd van de starter verdwijnt",
+   "Geen enkele aanwijzing dat je offline bent of dat alles lokaal blijft"
+  ],
+  "mist": [
+   "Melding 'je bent offline, alles wordt bewaard'"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Offline afvinken lukt, maar waarom moet ik nu al mengen als mijn starter net gevoed is?"
+ },
+ {
+  "id": "G5-02",
+  "naam": "Bram",
+  "leeftijd": 38,
+  "profiel": "Drukke vader, opent de app soms twee weken niet.",
+  "toestel": "375x667 (iPhone SE)",
+  "taken": [
+   "welkom met 'Elke dag rond hetzelfde uur'",
+   "12 dagen de app niet openen",
+   "terugkomen"
+  ],
+  "gelukt": [
+   "Welkom in 3 tikken",
+   "Eén vraag 'Hoe snel verdubbelde Jean na de voeding van gisteren?' met knoppen Binnen 4/6/8 u"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Na 12 dagen stonden er 13 automatisch genoteerde voedingen in het logboek, ook de dagen dat ik niet keek; 'Laatst gevoed vandaag 18:00' terwijl ik dat niet deed",
+   "Geen vraag 'heb je hem echt gevoed?' voor de gemiste dagen, enkel over gisteren"
+  ],
+  "mist": [
+   "Na een lange afwezigheid vragen of de automatische voedingen klopten, of ze kunnen weghalen in één keer"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Fijn dat ik niks moet tikken, maar de app doet alsof ik elke dag gevoed heb terwijl Jean in de kast stond te verkommeren."
+ },
+ {
+  "id": "G5-03",
+  "naam": "Nadia",
+  "leeftijd": 27,
+  "profiel": "Beginner, plant een bak en vergeet de app drie dagen.",
+  "toestel": "390x844 (iPhone 14)",
+  "taken": [
+   "voeden",
+   "bak plannen voor ma 7",
+   "3 dagen niet openen",
+   "brood in logboek zetten"
+  ],
+  "gelukt": [
+   "Tabblad Broden vroeg 'Hoe is hij geworden?' met kruim Dicht/Gelijkmatig/Open en 'Volgende keer'; bewaren lukte, met 'Vergelijkingen tussen broden'"
+  ],
+  "vastgelopen": [
+   "Startscherm na 3 dagen: 'Nu · Klassieke bâtard – Starter voeden – nu – Gedaan' terwijl 'Brood klaar: gisteren 12:00'. Een verlopen bak wordt niet herkend"
+  ],
+  "ergernissen": [
+   "Geen vraag 'heb je deze bak gebakken of overgeslagen?'",
+   "Laatst gevoed za 5 dec, 3 dagen geleden, zonder waarschuwing"
+  ],
+  "mist": [
+   "Een verlopen bak afsluiten of annuleren voorstellen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 5,
+  "citaat": "Hij zegt dat ik nu mijn starter moet voeden voor een brood dat gisteren al klaar had moeten zijn?"
+ },
+ {
+  "id": "G5-04",
+  "naam": "Jeroen",
+  "leeftijd": 42,
+  "profiel": "Ingenieur, test graag wat een app doet met rare invoer.",
+  "toestel": "320x568 (klein)",
+  "taken": [
+   "verhouding 1,5:3:3, 1:0:0, 0:5:5, '1 : 5 : 5', 1/5/5 typen",
+   "starter houden 0, -20, 20,5, 99999"
+  ],
+  "gelukt": [
+   "0:5:5, 1:0:0, 1/5/5 geven een duidelijke melding 'Schrijf de verhouding als 1:5:5'",
+   "'1 : 5 : 5' met spaties wordt begrepen",
+   "20,5 g met komma werkt (103 g meel)",
+   "0 en -20 g: 'Vul de hoeveelheid starter in'"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "1,5:3:3 geeft geen fout maar toont stil de oude uitkomst (40 g)",
+   "99999 g starter geeft zonder knipperen 'Voeg 499995 g meel toe'",
+   "Ongeldige waarden blijven in het veld staan (-20)"
+  ],
+  "mist": [
+   "Een bovengrens of 'klopt dit?' bij absurde hoeveelheden"
+  ],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 7,
+  "citaat": "Netjes afgeschermd, behalve als je een komma in de verhouding zet: dan zwijgt hij."
+ },
+ {
+  "id": "G5-05",
+  "naam": "Ilse",
+  "leeftijd": 35,
+  "profiel": "Gevorderde thuisbakker, typt snel en slordig op een klein toestel.",
+  "toestel": "320x568 (klein)",
+  "taken": [
+   "eigen recept invullen",
+   "heel lange naam",
+   "meel 0 g, zout '1e3'",
+   "bewaren"
+  ],
+  "gelukt": [
+   "Lange naam loopt netjes af in de lijst",
+   "Hydratatie en percentages rekenen live mee"
+  ],
+  "vastgelopen": [
+   "Recept met 0 g meel en 1000 g zout werd zonder enige waarschuwing bewaard: hydratatie 800%, zout 2000% in de receptenlijst"
+  ],
+  "ergernissen": [
+   "'1e3' wordt stil 1000",
+   "Water -50 blijft in het veld staan maar telt als 0"
+  ],
+  "mist": [
+   "Waarschuwing bij onmogelijke percentages (zout >5%, geen meel)"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 5,
+  "citaat": "Een tikfout en ik heb een recept met 2000% zout in mijn lijst, zonder dat de app iets zegt."
+ },
+ {
+  "id": "G5-06",
+  "naam": "Wim",
+  "leeftijd": 44,
+  "profiel": "Bakt uit een oud bakboek, plakt tekst uit Live Text met rommelige opmaak.",
+  "toestel": "390x844 (iPhone 14)",
+  "taken": [
+   "rommelig recept plakken (komma's, 'gr', '4 a 5 uur', meerdere stappen op één regel)",
+   "nakijken"
+  ],
+  "gelukt": [
+   "Herkent 24°C als referentietemperatuur",
+   "Toont 'Kijk dit na'-waarschuwingen",
+   "'Nakijken en verbeteren' opent de editor"
+  ],
+  "vastgelopen": [
+   "Uit '450gr bloem T65 , 50 g volkoren' maakt hij één meel 'bloem t65 , 50 g volkoren 450 g': de 50 g volkoren valt weg, hydratatie 82% in plaats van ongeveer 72%",
+   "Bulk van 4 à 5 uur, vormen en de nacht in de koelkast verdwijnen; schema totaal 3 u 10 (bakken zat in een samengevoegde vouwregel)"
+  ],
+  "ergernissen": [
+   "De nakijkregel herhaalt vier keer dezelfde lange zin"
+  ],
+  "mist": [
+   "Per regel kunnen corrigeren in de voorvertoning"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 4,
+  "citaat": "Hij maakt van mijn landbrood een brood van drie uur zonder koude rijs, dat klopt van geen kanten."
+ },
+ {
+  "id": "G5-07",
+  "naam": "Sofie",
+  "leeftijd": 29,
+  "profiel": "Nette typist, kopieert recept van een blog met genummerde stappen.",
+  "toestel": "430x932 (Plus)",
+  "taken": [
+   "recept met elke stap op een eigen regel plakken"
+  ],
+  "gelukt": [
+   "Twee meelsoorten herkend (400 + 100 g), hydratatie 72,7%, schema 18 u 45 met koelkast en bakken"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [],
+  "mist": [
+   "Foto van de bladzijde rechtstreeks"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 8,
+  "citaat": "Als je het netjes aanlevert, maakt hij er echt een goed schema van."
+ },
+ {
+  "id": "G5-08",
+  "naam": "Pieter",
+  "leeftijd": 39,
+  "profiel": "Reist voor zijn werk naar New York, bakt ook daar.",
+  "toestel": "390x844 (iPhone 14)",
+  "taken": [
+   "bak plannen in Brussel",
+   "zelfde gegevens openen in tijdzone New York"
+  ],
+  "gelukt": [
+   "Het plan bleef bewaard; tijden verschuiven mee naar de lokale klok (Starter voeden 17:10 werd 08:10)"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Geen enkele melding dat de tijdzone veranderde; de thuis-momenten (weekdag na 17:30) gelden nu in lokale tijd, dus het plan valt ineens anders uit zonder dat je het merkt"
+  ],
+  "mist": [
+   "Melding bij tijdzonewissel en keuze 'tijden behouden of verschuiven'"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Ik zag ineens 08:10 staan en dacht even dat ik me vergist had."
+ },
+ {
+  "id": "G5-09",
+  "naam": "Elke",
+  "leeftijd": 33,
+  "profiel": "Houdt twee starters (tarwe en rogge).",
+  "toestel": "375x667 (iPhone SE)",
+  "taken": [
+   "tweede starter zoeken",
+   "Delen openen",
+   "'Gesplitst van' invullen en hernoemen"
+  ],
+  "gelukt": [
+   "Naam aanpassen tot 'Jean junior' verschijnt meteen op het startscherm",
+   "Veld 'Gesplitst van (naam, mag leeg)' bestaat"
+  ],
+  "vastgelopen": [
+   "Geen knop om een tweede eigen starter te maken; 'Delen' toont zonder account enkel uitleg over een code, zonder verdere knoppen"
+  ],
+  "ergernissen": [
+   "Een splitsing van 10 g overschrijft gewoon de enige starter"
+  ],
+  "mist": [
+   "Meerdere eigen starters",
+   "'Nieuwe starter uit 10 g van ...' als knop"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 4,
+  "citaat": "Ik heb er twee op het aanrecht staan en de app kent er maar één."
+ },
+ {
+  "id": "G5-10",
+  "naam": "Kobe",
+  "leeftijd": 23,
+  "profiel": "Ongeduldig, tikt alles drie keer.",
+  "toestel": "320x568 (klein)",
+  "taken": [
+   "5 keer snel op 'Jean is gevoed'",
+   "12 snelle tikken op de stappen van een bak"
+  ],
+  "gelukt": [
+   "Geen crash, geen fouten in de console"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "5 snelle tikken gaven 5 voedingen in het logboek op dezelfde minuut",
+   "Snel aan- en uitvinken van stappen liet een willekeurige mix achter: Vouwen 2 en 4 afgevinkt, de andere niet, terwijl Mengen nog niet gedaan was"
+  ],
+  "mist": [
+   "Dubbele tikken negeren; stappen in volgorde afvinken"
+  ],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 5,
+  "citaat": "Ik tikte per ongeluk een paar keer en nu heb ik vijf voedingen om half twee."
+ },
+ {
+  "id": "G5-11",
+  "naam": "Hanne",
+  "leeftijd": 30,
+  "profiel": "Bakt geregeld, laat de app open en herlaadt als iets traag lijkt.",
+  "toestel": "430x932 (Plus)",
+  "taken": [
+   "'Nu beginnen'",
+   "herladen",
+   "stap afvinken",
+   "opnieuw herladen"
+  ],
+  "gelukt": [
+   "Plan en klok blijven correct na herladen (alles lokaal bewaard)",
+   "Startscherm toont na herladen meteen de juiste stap"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Starter voeden afvinken om 13:30 zette 'Mengen' meteen op 13:30 en de voeding op 08:30: de 5 u rijzen van de starter verdwijnt, brood komt 5 u vroeger"
+  ],
+  "mist": [],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Herladen is geen probleem, maar afvinken doet vreemde dingen met de tijden."
+ },
+ {
+  "id": "G5-12",
+  "naam": "Dries",
+  "leeftijd": 36,
+  "profiel": "Gaat een week op skivakantie, wil dat eerst instellen.",
+  "toestel": "390x844 (iPhone 14)",
+  "taken": [
+   "'Ik ben weg' zoeken zonder geplande bak",
+   "/weg 'Meerdere dagen' bewaren"
+  ],
+  "gelukt": [
+   "Scherm 'Ik ben weg' heeft goede tips (koelkast, geen voedingsmeldingen, voeden bij terugkomst)"
+  ],
+  "vastgelopen": [
+   "Zonder geplande bak is er geen knop naar 'Ik ben weg' op Vandaag of Jean; enkel via Plan als er een bak is",
+   "Na 'Bewaar' bleef ik op hetzelfde scherm zonder bevestiging"
+  ],
+  "ergernissen": [
+   "Lange lijst met 60 dagknoppen op een gsm"
+  ],
+  "mist": [
+   "'Ik ben weg' op het startscherm, ook zonder bak"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 4,
+  "citaat": "Ik vond 'ik ben weg' pas toen ik het adres zelf intypte."
+ },
+ {
+  "id": "G5-13",
+  "naam": "Lien",
+  "leeftijd": 26,
+  "profiel": "Twijfelt steeds, zet de starter in en uit de koelkast.",
+  "toestel": "375x667 (iPhone SE)",
+  "taken": [
+   "4 keer snel koelkast in/uit"
+  ],
+  "gelukt": [
+   "Eindstand klopt (kamertemperatuur)",
+   "Na uithalen: uitleg dat de eerste voeding niet meetelt"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Elke verplaatsing van een paar seconden komt apart in het logboek (8 vermeldingen)"
+  ],
+  "mist": [
+   "Verplaatsingen binnen een minuut samenvoegen of ongedaan maken"
+  ],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 7,
+  "citaat": "Werkt, maar mijn logboek staat vol met in-uit-in-uit."
+ },
+ {
+  "id": "G5-14",
+  "naam": "Arne",
+  "leeftijd": 21,
+  "profiel": "Student, skipt alles in het welkom.",
+  "toestel": "320x568 (klein)",
+  "taken": [
+   "naam leeg laten",
+   "startdatum 2 dagen in de toekomst",
+   "'Eerst rondkijken'"
+  ],
+  "gelukt": [
+   "App start gewoon, naam valt terug op Jean"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Startdatum in de toekomst (ma 7 dec) wordt zonder vraag aanvaard; startscherm zegt 'Dag 0'",
+   "Welkomtekst verwijst naar knoppen die er niet zijn ('Ik begin vandaag', 'ga terug en kies Ja, ik werk samen met iemand')"
+  ],
+  "mist": [],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Snel klaar, maar hij zegt dat ik op 'Ik begin vandaag' moet tikken en die knop zie ik nergens."
+ },
+ {
+  "id": "G5-15",
+  "naam": "Marie",
+  "leeftijd": 41,
+  "profiel": "Bakt voor de markt, schaalt recepten op.",
+  "toestel": "390x844 (iPhone 14)",
+  "taken": [
+   "schalen naar 1920,5 g",
+   "schalen naar -100 g"
+  ],
+  "gelukt": [
+   "Komma wordt begrepen (1920 g)"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "-100 g wordt stil genegeerd, geen melding"
+  ],
+  "mist": [
+   "Schalen per aantal broden"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 7,
+  "citaat": "Opschalen is handig, maar zeg me iets als ik onzin typ."
+ },
+ {
+  "id": "G5-16",
+  "naam": "Tom",
+  "leeftijd": 45,
+  "profiel": "Systeembeheerder, test back-up en instellingen.",
+  "toestel": "430x932 (Plus)",
+  "taken": [
+   "kapotte back-up plakken en terugzetten",
+   "keukentemperatuur -5"
+  ],
+  "gelukt": [
+   "Kapotte back-up: duidelijke melding 'Dit is geen geldige back-up van Crumbly', niets overschreven"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Keuken -5 graden wordt zonder melding aanvaard"
+  ],
+  "mist": [
+   "Grenzen op de temperatuur"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 7,
+  "citaat": "De back-up is degelijk beveiligd, de temperatuur niet."
+ },
+ {
+  "id": "G5-17",
+  "naam": "Emma",
+  "leeftijd": 28,
+  "profiel": "Tikt per ongeluk 'verdubbeld' meteen na voeden.",
+  "toestel": "375x667 (iPhone SE)",
+  "taken": [
+   "voeden",
+   "meteen 'Jean is verdubbeld'"
+  ],
+  "gelukt": [
+   "Logboek zegt 'verdubbeld-tijd klopt niet, pas aan' in plaats van een verdubbeling van 0 min te tellen"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [],
+  "mist": [
+   "Directe ongedaan-knop bij verdubbeld"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 8,
+  "citaat": "Slim dat hij mijn tikfout opmerkt."
+ },
+ {
+  "id": "G5-18",
+  "naam": "Joris",
+  "leeftijd": 34,
+  "profiel": "Werkt in ploegen, wil brood om 02:30 's nachts.",
+  "toestel": "390x844 (iPhone 14)",
+  "taken": [
+   "bak plannen met brood klaar morgen 02:30"
+  ],
+  "gelukt": [
+   "Toont 'Niet thuis bij' de stappen die buiten de thuis-momenten vallen"
+  ],
+  "vastgelopen": [
+   "Startmoment 'vandaag 01:10' ligt al in het verleden; de knop 'Plan deze bak' blijft zichtbaar (bij een eerdere test weigerde de app zo'n plan met 'Dat is al voorbij. Kies een later uur.')"
+  ],
+  "ergernissen": [
+   "Uren kiezen in stappen van 15 min of 1 u kost veel tikken"
+  ],
+  "mist": [
+   "Een uur intypen"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 5,
+  "citaat": "Ik moest zeven keer tikken om naar 02:30 te gaan."
+ },
+ {
+  "id": "G5-19",
+  "naam": "Ruben",
+  "leeftijd": 37,
+  "profiel": "Wil recepten uit zijn boek fotograferen.",
+  "toestel": "430x932 (Plus)",
+  "taken": [
+   "'Recept uit mijn boek omzetten' openen",
+   "foto zoeken"
+  ],
+  "gelukt": [
+   "Uitleg over iOS 'Tekst scannen' staat bovenaan"
+  ],
+  "vastgelopen": [
+   "Geen knop om een foto te kiezen of te nemen (geen bestandsveld); foto werkt enkel via Live Text van iOS, in Chromium niet te testen"
+  ],
+  "ergernissen": [],
+  "mist": [
+   "Echte knop 'Foto van de bladzijde'"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 5,
+  "citaat": "Ik zoek een cameraknop en krijg een uitleg om tekst te kopiëren."
+ },
+ {
+  "id": "G5-20",
+  "naam": "Femke",
+  "leeftijd": 24,
+  "profiel": "Plakt per ongeluk maar twee woorden.",
+  "toestel": "375x667 (iPhone SE)",
+  "taken": [
+   "'brood bakken' plakken"
+  ],
+  "gelukt": [
+   "Duidelijke melding 'Plak eerst de tekst van je recept (minstens een paar regels)', niets bewaard"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [],
+  "mist": [],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 8,
+  "citaat": "Hij zegt gewoon wat ik moet doen, prima."
+ }
+]

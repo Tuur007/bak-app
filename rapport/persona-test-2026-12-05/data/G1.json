@@ -1,0 +1,720 @@
+[
+ {
+  "id": "G1-01",
+  "naam": "Moeke Rita",
+  "leeftijd": 68,
+  "profiel": "gepensioneerde uit Brugge, kreeg een potje starter van haar dochter, weinig ervaring met apps",
+  "toestel": "iPhone SE 1e generatie (320x568)",
+  "taken": [
+   "welkom afwerken",
+   "voeding noteren",
+   "starter in koelkast en eruit",
+   "ik ben weg zoeken",
+   "recept uit haar schriftje plakken"
+  ],
+  "gelukt": [
+   "Welkom met 'Eerst rondkijken' (naam Moeke)",
+   "Voeding met één tik + bevestiging en 'Ongedaan maken'",
+   "Koelkast in en uit, volgende voeding schuift naar za 12 dec",
+   "Wens ratio: niet getest bij deze persona"
+  ],
+  "vastgelopen": [
+   "Vandaag: de knop '<naam> is gevoed' staat onder de vouw (top 770 px op een scherm van 568); eerst komen koelkast, 'Eigen naam kiezen' en 'Delen'",
+   "'Ik ben weg' nergens te vinden op Vandaag, starter-tab of Instellingen zolang er geen bak gepland is (enkel onder een geplande bak in Plan)",
+   "Recept plakken: '500 gr bloem, 350 ml water, 1 el zout, 2 el desem' op één regel gaf 'Meel niet gevonden' en 'starter 500 g' (de bloem werd starter)"
+  ],
+  "ergernissen": [
+   "Welkomscherm zegt 'tik dan op Ik begin vandaag' en 'ga dan terug', maar die knoppen staan er niet",
+   "Bij starter in de koelkast blijft 'Moeke is verdubbeld' staan"
+  ],
+  "mist": [
+   "Weg-functie zonder bak (ze gaat op reis met de bus)",
+   "Recept in eetlepels/'gr' begrijpen",
+   "Foto van een recept: enkel de tip 'Tekst scannen' (iOS Live Text) in het tekstvak; geen knop om een foto te kiezen. In Chromium niet te testen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 5,
+  "citaat": "Ik zocht waar ik moest drukken dat ik ze gevoed had, dat stond helemaal beneden."
+ },
+ {
+  "id": "G1-02",
+  "naam": "Jonas",
+  "leeftijd": 24,
+  "profiel": "student die een starter 'Bubbels' begon na een TikTok, handig met apps",
+  "toestel": "iPhone 14 (390x844)",
+  "taken": [
+   "welkom met vast voedingsuur 08:00",
+   "voeding met ratio 1:2:2",
+   "bak plannen voor zaterdag",
+   "ik ben weg (skireis)",
+   "nieuwe starter voor huisgenoot"
+  ],
+  "gelukt": [
+   "Automatisch voeden aangezet",
+   "Ratio 1:2:2 met 10 g: app rekende 20 g meel en 20 g water",
+   "Bak gepland, 'Ik ben weg' met koelkast-optie bewaard (Gepland weg morgen 08:00 tot wo 9 dec)",
+   "Wens ratio: deels (via standaardverhouding)"
+  ],
+  "vastgelopen": [
+   "Welkom: uur van 18:00 naar 08:00 zetten kostte 20 tikken op de +/- (stappen van een halfuur)",
+   "Vandaag: met automatische voeding is er geen gevoed-knop; hij moet raden dat 'Anders gevoed? Pas het aan' naar het starter-tabblad leidt",
+   "Geen knop om een tweede starter te maken met 10 g van de oude; enkel het tekstveld 'Gesplitst van (naam)' onder 'Over <naam>', en de app kent maar één eigen starter"
+  ],
+  "ergernissen": [
+   "Plan: standaard begint de bak vrijdag 08:10 en zegt de app 'nog niet klaar' (dag 0)",
+   "Weg-scherm: 71 dag-chips om door te scrollen"
+  ],
+  "mist": [
+   "Uur rechtstreeks intypen",
+   "Een tweede starter",
+   "Foto van een recept: enkel de tip 'Tekst scannen' (iOS Live Text) in het tekstvak; geen knop om een foto te kiezen. In Chromium niet te testen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 6,
+  "citaat": "Twintig keer op plus duwen om 8 uur te kiezen, serieus?"
+ },
+ {
+  "id": "G1-03",
+  "naam": "Sofie",
+  "leeftijd": 37,
+  "profiel": "mama van twee uit Gent, eerste starter van een buurvrouw, leest snel en slaat uitleg over",
+  "toestel": "iPhone SE 2e gen (375x667)",
+  "taken": [
+   "voeding en verdubbeld noteren",
+   "woorden opzoeken",
+   "recept van oma plakken",
+   "brood in logboek"
+  ],
+  "gelukt": [
+   "Gevoed en Verdubbeld getikt",
+   "Uitleg in Instellingen met Bulk/Hydratatie",
+   "Recept van oma netjes omgezet: 450 g bloem + 50 g volkoren, 72,7% hydratatie, 18 u 30 schema",
+   "Wens ratio: niet getest bij deze persona"
+  ],
+  "vastgelopen": [
+   "Vandaag: de knop '<naam> is gevoed' staat onder de vouw (top 732 px op een scherm van 667); eerst komen koelkast, 'Eigen naam kiezen' en 'Delen'",
+   "Na 'Bewaar' in de receptbewerker kwam ze terug op het plakscherm met de oude tekst; ze moest zelf 'Sluiten'",
+   "Plan 'vandaag': 'Dat is al voorbij', Plan deze bak werkt niet; daardoor geen brood kunnen noteren",
+   "Een brood noteren lukt enkel via een geplande bak waarvan alle stappen afgevinkt zijn; 'Broden' heeft geen knop om los een brood toe te voegen"
+  ],
+  "ergernissen": [
+   "'Een nacht' werd 12 uur, terecht als nakijken gemarkeerd, maar veel 'Kijk dit na'-tekst"
+  ],
+  "mist": [
+   "Brood loggen zonder plan",
+   "Het woord 'levain' staat niet in de uitleg",
+   "Foto van een recept: enkel de tip 'Tekst scannen' (iOS Live Text) in het tekstvak; geen knop om een foto te kiezen. In Chromium niet te testen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Het recept van oma ging verrassend goed, maar mijn brood van vandaag kon ik nergens kwijt."
+ },
+ {
+  "id": "G1-04",
+  "naam": "Marc",
+  "leeftijd": 52,
+  "profiel": "leraar techniek, starter 5 dagen oud, wil precies werken met grammen",
+  "toestel": "iPhone 15 Pro Max (430x932)",
+  "taken": [
+   "voeding met ratio",
+   "eigen recept invullen",
+   "bak plannen",
+   "nieuwe starter maken"
+  ],
+  "gelukt": [
+   "Startdatum 5 dagen terug met -1 dag",
+   "Ratio 1:2:2 met 10 g correct berekend",
+   "Eigen recept bewaard",
+   "Bak gepland voor za 12 (waarschuwing 'op zijn vroegst rond 14 december')",
+   "Wens ratio: deels (via standaardverhouding)"
+  ],
+  "vastgelopen": [
+   "De verhouding is één standaardveld: ze wijzigt meteen de vaste verhouding voor alle volgende voedingen; een voeding achteraf aanpassen kan niet met een andere verhouding of grammen",
+   "Geen knop om een tweede starter te maken met 10 g van de oude; enkel het tekstveld 'Gesplitst van (naam)' onder 'Over <naam>', en de app kent maar één eigen starter"
+  ],
+  "ergernissen": [
+   "Nieuw recept staat vol met voorbeeldwaarden (500/350/10/100) die er als echte waarden uitzien"
+  ],
+  "mist": [
+   "Per voeding grammen meel en water noteren"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 7,
+  "citaat": "Rekenen doet ze goed, maar ik wil per voeding zien wat ik er echt in gedaan heb."
+ },
+ {
+  "id": "G1-05",
+  "naam": "Gerard",
+  "leeftijd": 70,
+  "profiel": "weduwnaar in Kortrijk, wil terug brood bakken zoals vroeger, groot lettertype nodig, weinig thuis-schema",
+  "toestel": "iPhone SE 1e gen (320x568)",
+  "taken": [
+   "welkom ('Dat vul ik later in')",
+   "voeding",
+   "koelkast",
+   "op reis gaan"
+  ],
+  "gelukt": [
+   "Gevoed met één tik",
+   "Koelkast in/uit",
+   "Wens ratio: niet getest bij deze persona"
+  ],
+  "vastgelopen": [
+   "Vandaag: de knop '<naam> is gevoed' staat onder de vouw (top 770 px op een scherm van 568); eerst komen koelkast, 'Eigen naam kiezen' en 'Delen'",
+   "'Ik ben weg' nergens te vinden op Vandaag, starter-tab of Instellingen zolang er geen bak gepland is (enkel onder een geplande bak in Plan)"
+  ],
+  "ergernissen": [
+   "Welkomscherm heel lang op klein scherm met woordenlijst onderaan",
+   "Knop 'Delen' bovenaan zegt hem niets"
+  ],
+  "mist": [
+   "Grote knop 'Ik ga op reis'",
+   "Foto van een recept: enkel de tip 'Tekst scannen' (iOS Live Text) in het tekstvak; geen knop om een foto te kiezen. In Chromium niet te testen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 4,
+  "citaat": "Ik ga naar mijn zus in Spanje, maar waar zeg ik dat tegen dat ding?"
+ },
+ {
+  "id": "G1-06",
+  "naam": "Lotte",
+  "leeftijd": 29,
+  "profiel": "verpleegkundige met wisselende shiften, kopieert recepten van Engelse blogs",
+  "toestel": "iPhone 13 (390x844)",
+  "taken": [
+   "Engels recept plakken",
+   "voeding met ratio",
+   "woorden opzoeken"
+  ],
+  "gelukt": [
+   "Ratio-voeding gelukt",
+   "Uitleg in Instellingen gevonden",
+   "Wens ratio: deels (via standaardverhouding)"
+  ],
+  "vastgelopen": [
+   "Recept plakken (Engels, ingrediënten in één zin '500g bread flour, 375g water, 100g active levain'): meel, water, starter en zout niet gevonden, ingrediëntenzin belandde bij 'uitleg'"
+  ],
+  "ergernissen": [
+   "'levain' en 'autolyse' uit haar recept staan niet in de uitleg",
+   "Bulk werd 1 uur in plaats van 5 uur ('Bulk ferment 5 hours' niet herkend)"
+  ],
+  "mist": [
+   "Engelse recepten en woorden (levain = starter)",
+   "Foto van een recept: enkel de tip 'Tekst scannen' (iOS Live Text) in het tekstvak; geen knop om een foto te kiezen. In Chromium niet te testen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 5,
+  "citaat": "Mijn recept van die blog kwam er half uit, de grammen zag hij gewoon niet."
+ },
+ {
+  "id": "G1-07",
+  "naam": "Fien",
+  "leeftijd": 33,
+  "profiel": "grafisch ontwerpster, voedt elke avond om 19:30, gaat volgende week op citytrip",
+  "toestel": "iPhone SE 2e gen (375x667)",
+  "taken": [
+   "vast voedingsuur 19:30",
+   "ik ben weg instellen",
+   "bak plannen"
+  ],
+  "gelukt": [
+   "Uur 19:30 in 3 tikken",
+   "'Ik ben weg' gevonden en bewaard, maar pas na het plannen van een bak",
+   "Wens ratio: niet getest bij deze persona"
+  ],
+  "vastgelopen": [
+   "'Ik ben weg' nergens te vinden op Vandaag, starter-tab of Instellingen zolang er geen bak gepland is (enkel onder een geplande bak in Plan)",
+   "Vandaag: geen gevoed-knop meer bij automatische voeding"
+  ],
+  "ergernissen": [
+   "Ze plant een bak enkel om 'Ik ben weg' te vinden",
+   "Weg-scherm: lange rij dag-chips tot ver in januari"
+  ],
+  "mist": [
+   "'Ik ben weg' op Vandaag of starter-tabblad"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "wil"
+  },
+  "score": 6,
+  "citaat": "Ik moest eerst een brood plannen om te kunnen zeggen dat ik weg ben, dat is omgekeerd."
+ },
+ {
+  "id": "G1-08",
+  "naam": "Ahmed",
+  "leeftijd": 45,
+  "profiel": "vader die met zijn dochter bakt, wil een bakdagboek met foto's",
+  "toestel": "iPhone 15 Plus (430x932)",
+  "taken": [
+   "voeding",
+   "koelkast",
+   "recept plakken",
+   "brood noteren",
+   "nieuwe starter voor dochter"
+  ],
+  "gelukt": [
+   "Voeding, koelkast in en uit",
+   "Recept van oma omgezet en bewaard",
+   "Wens ratio: niet getest bij deze persona"
+  ],
+  "vastgelopen": [
+   "Plan 'vandaag': 'Dat is al voorbij', geen bak, dus Broden blijft 'Nog geen broden'",
+   "Een brood noteren lukt enkel via een geplande bak waarvan alle stappen afgevinkt zijn; 'Broden' heeft geen knop om los een brood toe te voegen",
+   "Geen knop om een tweede starter te maken met 10 g van de oude; enkel het tekstveld 'Gesplitst van (naam)' onder 'Over <naam>', en de app kent maar één eigen starter"
+  ],
+  "ergernissen": [
+   "Na bewaren recept terug op het plakscherm"
+  ],
+  "mist": [
+   "Los brood noteren met foto",
+   "Starter voor dochter afsplitsen",
+   "Foto van een recept: enkel de tip 'Tekst scannen' (iOS Live Text) in het tekstvak; geen knop om een foto te kiezen. In Chromium niet te testen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "wil"
+  },
+  "score": 5,
+  "citaat": "Ik wou gewoon mijn brood van vanmorgen met een foto bijhouden."
+ },
+ {
+  "id": "G1-09",
+  "naam": "Yasmine",
+  "leeftijd": 19,
+  "profiel": "studente op kot, starter van gisteren, klein oud toestel",
+  "toestel": "iPhone SE 1e gen (320x568)",
+  "taken": [
+   "voeding",
+   "voeding met kleinere ratio",
+   "woorden opzoeken"
+  ],
+  "gelukt": [
+   "Gevoed",
+   "Ratio 1:2:2 met 10 g ingevuld",
+   "Wens ratio: deels (via standaardverhouding)"
+  ],
+  "vastgelopen": [
+   "Vandaag: de knop '<naam> is gevoed' staat onder de vouw (top 784 px op een scherm van 568); eerst komen koelkast, 'Eigen naam kiezen' en 'Delen'",
+   "De verhouding is één standaardveld: ze wijzigt meteen de vaste verhouding voor alle volgende voedingen; een voeding achteraf aanpassen kan niet met een andere verhouding of grammen"
+  ],
+  "ergernissen": [
+   "Termen als 'Klaar binnen (uur)' en 'Zoveel keer op rij' op het starterscherm zijn onduidelijk"
+  ],
+  "mist": [
+   "Simpele uitleg wat 1:2:2 vs 1:5:5 betekent voor een kotstudent met weinig meel"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Ok, 20 gram meel, dat kan ik volgen, maar de rest van dat scherm snap ik niet."
+ },
+ {
+  "id": "G1-10",
+  "naam": "Jos",
+  "leeftijd": 61,
+  "profiel": "bruggepensioneerd, bijna altijd thuis, wil zaterdagmiddag brood",
+  "toestel": "iPhone 12 (390x844)",
+  "taken": [
+   "bak plannen voor za 12:00",
+   "ik ben weg",
+   "brood noteren"
+  ],
+  "gelukt": [
+   "Bak gepland met +1 u-knoppen, 'Al het handwerk valt op een moment dat je thuis bent'",
+   "'Ik ben weg' bewaard",
+   "Alle 14 stappen afgevinkt, 'Klaar!', brood bewaard met kruim 'Gelijkmatig'",
+   "Wens ratio: niet getest bij deze persona"
+  ],
+  "vastgelopen": [
+   "Brood: korstkleur zijn vier kleurvakjes zonder woorden",
+   "Om het brood te noteren moest hij 14 stappen afvinken"
+  ],
+  "ergernissen": [
+   "Plan: 'Jean op je bakdag: misschien nog niet klaar' zonder te zeggen wat te doen"
+  ],
+  "mist": [
+   "Korstkleur met woorden"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 7,
+  "citaat": "Mooi plan, alles valt als ik thuis ben, alleen die bruine bolletjes, welke is nu 'goed'?"
+ },
+ {
+  "id": "G1-11",
+  "naam": "Lies",
+  "leeftijd": 41,
+  "profiel": "noemde haar starter 'Levain Louis', 10 dagen oud, wil haar vriendin een stukje geven",
+  "toestel": "iPhone SE 2e gen (375x667)",
+  "taken": [
+   "voeding en verdubbeld",
+   "ratio",
+   "nieuwe starter van 10 g",
+   "Engels recept plakken"
+  ],
+  "gelukt": [
+   "Gevoed en Verdubbeld",
+   "Ratio-voeding",
+   "Wens ratio: deels (via standaardverhouding)"
+  ],
+  "vastgelopen": [
+   "Geen knop om een tweede starter te maken met 10 g van de oude; enkel het tekstveld 'Gesplitst van (naam)' onder 'Over <naam>', en de app kent maar één eigen starter",
+   "Recept plakken (Engels, ingrediënten in één zin '500g bread flour, 375g water, 100g active levain'): meel, water, starter en zout niet gevonden, ingrediëntenzin belandde bij 'uitleg'"
+  ],
+  "ergernissen": [
+   "Na Verdubbeld zegt het logboek nog 'nog niet verdubbeld aangeduid' bij de nieuwe voeding (ze tikte verdubbeld vóór de ratio-voeding)"
+  ],
+  "mist": [
+   "Nieuwe starter met 10 g van de oude, met eigen logboek",
+   "Foto van een recept: enkel de tip 'Tekst scannen' (iOS Live Text) in het tekstvak; geen knop om een foto te kiezen. In Chromium niet te testen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 5,
+  "citaat": "Ik wil 10 gram aan mijn vriendin geven en in de app zien dat haar starter van de mijne komt."
+ },
+ {
+  "id": "G1-12",
+  "naam": "Pieter",
+  "leeftijd": 30,
+  "profiel": "drukke IT'er, weinig tijd, wil enkel weten 'moet ik nu voeden?'",
+  "toestel": "iPhone 15 Pro Max (430x932)",
+  "taken": [
+   "voeding",
+   "ik ben weg zoeken"
+  ],
+  "gelukt": [
+   "Voeding met één tik, 'Volgende voeding morgen' meteen zichtbaar",
+   "Wens ratio: niet getest bij deze persona"
+  ],
+  "vastgelopen": [
+   "'Ik ben weg' nergens te vinden op Vandaag, starter-tab of Instellingen zolang er geen bak gepland is (enkel onder een geplande bak in Plan)"
+  ],
+  "ergernissen": [
+   "Stopte na 11 tikken: zocht een snelle 'weg'-knop"
+  ],
+  "mist": [
+   "Weg-instelling zonder bak"
+  ],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Voeden is één tik, top. Maar weggaan regelen vond ik niet en dan stop ik."
+ },
+ {
+  "id": "G1-13",
+  "naam": "Bert",
+  "leeftijd": 55,
+  "profiel": "bakker-in-spe, voedt elke ochtend 07:00 voor het werk",
+  "toestel": "iPhone SE 1e gen (320x568)",
+  "taken": [
+   "welkom met vast uur 07:00",
+   "ratio",
+   "kort recept plakken"
+  ],
+  "gelukt": [
+   "Automatische voeding om 07:00 (na 22 tikken)",
+   "Ratio-voeding op starter-tabblad",
+   "Wens ratio: deels (via standaardverhouding)"
+  ],
+  "vastgelopen": [
+   "Welkom: 22 tikken op +/- om van 18:00 naar 07:00 te gaan",
+   "Recept plakken: '500 gr bloem, 350 ml water, 1 el zout, 2 el desem' op één regel gaf 'Meel niet gevonden' en 'starter 500 g' (de bloem werd starter)"
+  ],
+  "ergernissen": [
+   "Op 320 px veel scrollen in het welkomscherm"
+  ],
+  "mist": [
+   "Uur kiezen met een klok of intypen",
+   "Eetlepels omrekenen",
+   "Foto van een recept: enkel de tip 'Tekst scannen' (iOS Live Text) in het tekstvak; geen knop om een foto te kiezen. In Chromium niet te testen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 5,
+  "citaat": "Ik heb mijn duim kapot geduwd op dat plusje."
+ },
+ {
+  "id": "G1-14",
+  "naam": "Hanne",
+  "leeftijd": 26,
+  "profiel": "jonge leerkracht, kreeg starter en een bakboek cadeau",
+  "toestel": "iPhone 14 (390x844)",
+  "taken": [
+   "recept uit boek plakken",
+   "bak plannen"
+  ],
+  "gelukt": [
+   "Recept van 'oma' correct: hydratatie 72,7%, 18 u 30",
+   "Bak gepland",
+   "Wens ratio: niet getest bij deze persona"
+  ],
+  "vastgelopen": [
+   "Na bewaren terug op plakscherm met oude tekst"
+  ],
+  "ergernissen": [
+   "Plan valt op vrijdag om 08:10 terwijl ze dan werkt; de waarschuwing komt pas na 'Plan deze bak'"
+  ],
+  "mist": [
+   "Foto van de bladzijde kiezen in plaats van Live Text",
+   "Foto van een recept: enkel de tip 'Tekst scannen' (iOS Live Text) in het tekstvak; geen knop om een foto te kiezen. In Chromium niet te testen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 7,
+  "citaat": "Het schema uit mijn boek klopte, alleen moest ik dan op vrijdagochtend thuis zijn."
+ },
+ {
+  "id": "G1-15",
+  "naam": "Koen",
+  "leeftijd": 48,
+  "profiel": "vrachtwagenchauffeur, bakte vandaag zonder plan zijn eerste brood",
+  "toestel": "iPhone SE 2e gen (375x667)",
+  "taken": [
+   "eigen recept invullen",
+   "woorden opzoeken",
+   "brood noteren"
+  ],
+  "gelukt": [
+   "Eigen recept 'Mijn brood' bewaard",
+   "Uitleg gevonden",
+   "Wens ratio: niet getest bij deze persona"
+  ],
+  "vastgelopen": [
+   "Een brood noteren lukt enkel via een geplande bak waarvan alle stappen afgevinkt zijn; 'Broden' heeft geen knop om los een brood toe te voegen",
+   "Plan 'vandaag': 'Dat is al voorbij' en geen manier om een bak achteraf te noteren"
+  ],
+  "ergernissen": [
+   "Voorbeeldwaarden in nieuw recept zien eruit als ingevulde waarden"
+  ],
+  "mist": [
+   "Brood achteraf toevoegen"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 4,
+  "citaat": "Mijn brood is al gebakken, ik wil het gewoon opschrijven, niet plannen."
+ },
+ {
+  "id": "G1-16",
+  "naam": "Elke",
+  "leeftijd": 35,
+  "profiel": "starter 'Sourdy' van 14 dagen, wil weten of hij klaar is",
+  "toestel": "iPhone 15 Plus (430x932)",
+  "taken": [
+   "voeding en verdubbeld",
+   "ratio",
+   "koelkast",
+   "nieuwe starter"
+  ],
+  "gelukt": [
+   "Gevoed en Verdubbeld",
+   "Ratio 1:2:2",
+   "'Klaar om te bakken' legt uit: 3 keer op rij binnen 6 uur",
+   "Wens ratio: deels (via standaardverhouding)"
+  ],
+  "vastgelopen": [
+   "Geen knop om een tweede starter te maken met 10 g van de oude; enkel het tekstveld 'Gesplitst van (naam)' onder 'Over <naam>', en de app kent maar één eigen starter",
+   "De verhouding is één standaardveld: ze wijzigt meteen de vaste verhouding voor alle volgende voedingen; een voeding achteraf aanpassen kan niet met een andere verhouding of grammen"
+  ],
+  "ergernissen": [
+   "Koelkast-stap niet getest (klik in de test liep vast)"
+  ],
+  "mist": [
+   "Tweede starter (rogge)"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 6,
+  "citaat": "Fijn dat hij uitlegt wanneer Sourdy klaar is, maar een tweede potje kan ik niet bijhouden."
+ },
+ {
+  "id": "G1-17",
+  "naam": "Mieke",
+  "leeftijd": 64,
+  "profiel": "oma die haar kleinkind helpt, leest graag uitleg, klein scherm",
+  "toestel": "iPhone SE 1e gen (320x568)",
+  "taken": [
+   "voeding",
+   "ik ben weg",
+   "woorden opzoeken"
+  ],
+  "gelukt": [
+   "Gevoed",
+   "Uitleg in Instellingen via 'Toon de uitleg'",
+   "Wens ratio: niet getest bij deze persona"
+  ],
+  "vastgelopen": [
+   "Vandaag: de knop '<naam> is gevoed' staat onder de vouw (top 784 px op een scherm van 568); eerst komen koelkast, 'Eigen naam kiezen' en 'Delen'",
+   "'Ik ben weg' nergens te vinden op Vandaag, starter-tab of Instellingen zolang er geen bak gepland is (enkel onder een geplande bak in Plan)"
+  ],
+  "ergernissen": [
+   "Instellingen zit achter een klein tandwiel zonder woord"
+  ],
+  "mist": [
+   "'levain' in de woordenlijst"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 5,
+  "citaat": "Ik vind de uitleg goed, maar ik moest naar het tandwieltje zoeken."
+ },
+ {
+  "id": "G1-18",
+  "naam": "Dries",
+  "leeftijd": 22,
+  "profiel": "student, 'Dat vul ik later in', plakt een kort recept van zijn moeder",
+  "toestel": "iPhone 13 (390x844)",
+  "taken": [
+   "voeding",
+   "bak plannen",
+   "kort recept plakken"
+  ],
+  "gelukt": [
+   "Gevoed",
+   "Bak gepland za 12 09:15",
+   "Wens ratio: niet getest bij deze persona"
+  ],
+  "vastgelopen": [
+   "Recept plakken: '500 gr bloem, 350 ml water, 1 el zout, 2 el desem' op één regel gaf 'Meel niet gevonden' en 'starter 500 g' (de bloem werd starter)"
+  ],
+  "ergernissen": [
+   "Zonder thuis-momenten geen waarschuwing over werkuren"
+  ],
+  "mist": [
+   "Eetlepels en 'gr' herkennen",
+   "Foto van een recept: enkel de tip 'Tekst scannen' (iOS Live Text) in het tekstvak; geen knop om een foto te kiezen. In Chromium niet te testen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Mama's recept is gewoon 2 el desem, dat moet hij toch snappen."
+ },
+ {
+  "id": "G1-19",
+  "naam": "Nathalie",
+  "leeftijd": 39,
+  "profiel": "verpleegkundige, starter van 7 dagen, vertrekt met de kinderen op vakantie",
+  "toestel": "iPhone SE 2e gen (375x667)",
+  "taken": [
+   "ratio",
+   "koelkast",
+   "ik ben weg"
+  ],
+  "gelukt": [
+   "Ratio-voeding",
+   "Na een bak te plannen: 'Ik ben weg' met 'Jean naar de koelkast' en 'Geen voedingsmeldingen', goede tips 'Als je terug bent'",
+   "Wens ratio: deels (via standaardverhouding)"
+  ],
+  "vastgelopen": [
+   "'Ik ben weg' nergens te vinden op Vandaag, starter-tab of Instellingen zolang er geen bak gepland is (enkel onder een geplande bak in Plan)"
+  ],
+  "ergernissen": [
+   "Koelkast-knop op Vandaag niet getest (klik liep vast in de test)"
+  ],
+  "mist": [
+   "Weg zonder bak"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "De tips voor als ik terug ben zijn goed, als je ze vindt."
+ },
+ {
+  "id": "G1-20",
+  "naam": "Mama Jean (Ingrid)",
+  "leeftijd": 57,
+  "profiel": "kreeg de starter van haar zoon, deelt graag met vriendinnen, Engelse recepten van haar dochter",
+  "toestel": "iPhone 15 Plus (430x932)",
+  "taken": [
+   "voeding",
+   "Engels recept plakken",
+   "brood noteren",
+   "starter afsplitsen voor vriendin"
+  ],
+  "gelukt": [
+   "Gevoed",
+   "Wens ratio: niet getest bij deze persona"
+  ],
+  "vastgelopen": [
+   "Recept plakken (Engels, ingrediënten in één zin '500g bread flour, 375g water, 100g active levain'): meel, water, starter en zout niet gevonden, ingrediëntenzin belandde bij 'uitleg'",
+   "Een brood noteren lukt enkel via een geplande bak waarvan alle stappen afgevinkt zijn; 'Broden' heeft geen knop om los een brood toe te voegen",
+   "Geen knop om een tweede starter te maken met 10 g van de oude; enkel het tekstveld 'Gesplitst van (naam)' onder 'Over <naam>', en de app kent maar één eigen starter"
+  ],
+  "ergernissen": [
+   "Plan 'vandaag' meldt 'al voorbij' zonder voorstel"
+  ],
+  "mist": [
+   "Starter delen als nieuwe starter",
+   "Brood los noteren",
+   "Foto van een recept: enkel de tip 'Tekst scannen' (iOS Live Text) in het tekstvak; geen knop om een foto te kiezen. In Chromium niet te testen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "wil"
+  },
+  "score": 4,
+  "citaat": "Ik geef overal stukjes starter weg, dat zou ik graag bijhouden."
+ }
+]

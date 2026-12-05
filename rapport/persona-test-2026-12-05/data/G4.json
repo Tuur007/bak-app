@@ -1,0 +1,601 @@
+[
+ {
+  "id": "G4-01",
+  "naam": "Maria Vermeulen",
+  "leeftijd": 72,
+  "profiel": "Bakt 30 jaar brood met dezelfde desem, slechtziend, leest met grote letters (zoom 1,3).",
+  "toestel": "iPhone SE 375x667, zoom 1,3",
+  "taken": [
+   "welkom met startdatum 2019",
+   "Jean is gevoed"
+  ],
+  "gelukt": [
+   "startdatum via datumveld gekozen",
+   "voeding genoteerd met 1 tik, tikdoelen groot genoeg"
+  ],
+  "vastgelopen": [
+   "Welkom: het datumveld (03/01/2023-stijl, Amerikaanse volgorde in Chromium) loopt bij zoom 1,3 rechts buiten de kaart",
+   "Welkom: gekozen datum toont 'woensdag 10 april' zonder jaartal, ze weet niet of 2019 gepakt is"
+  ],
+  "ergernissen": [
+   "Titel 'Dag 2796 met Jean' voor een oude desem",
+   "Tekst verwijst naar knop 'Ik begin vandaag' die pas verschijnt na een andere datum te kiezen"
+  ],
+  "mist": [
+   "Jaartal bij de startdatum",
+   "Een 'mijn desem is al jaren oud'-keuze"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Ik zie niet of hij 2019 genomen heeft, er staat geen jaar bij."
+ },
+ {
+  "id": "G4-02",
+  "naam": "Jozef Peeters",
+  "leeftijd": 78,
+  "profiel": "Bevende handen en artrose, bakt sinds zijn pensioen.",
+  "toestel": "klein 320x568",
+  "taken": [
+   "Jean is gevoed",
+   "ongedaan maken"
+  ],
+  "gelukt": [
+   "Ongedaan maken verscheen en werkte",
+   "alle tikdoelen minstens 44 px"
+  ],
+  "vastgelopen": [
+   "Vandaag: twee snelle tikken op 'Jean is gevoed' gaven twee voedingen op hetzelfde uur, zonder waarschuwing"
+  ],
+  "ergernissen": [
+   "Labels in Instellingen en kaartkoppen 11 tot 13 px"
+  ],
+  "mist": [
+   "Bescherming tegen dubbele tik (zelfde minuut = één voeding)"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Mijn hand beefde en nu heb ik hem twee keer gevoed, zegt dat ding."
+ },
+ {
+  "id": "G4-03",
+  "naam": "Lieve De Smet",
+  "leeftijd": 66,
+  "profiel": "Kleurenblind (rood-groen), bakt elke zaterdag.",
+  "toestel": "390x844",
+  "taken": [
+   "bak plannen",
+   "alle stappen afvinken",
+   "brood bijhouden"
+  ],
+  "gelukt": [
+   "bak gepland en afgevinkt",
+   "brood bewaard met kruim 'Open'"
+  ],
+  "vastgelopen": [
+   "Broden: korstkleur is vier bruine vlakjes zonder woord; gekozen vlak enkel een dunne rand, 'bruin' stond al voorgeselecteerd"
+  ],
+  "ergernissen": [
+   "Kleur draagt de betekenis alleen"
+  ],
+  "mist": [
+   "Woorden onder de korstkleurvlakjes (bleek, goudbruin, bruin, donker)"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Die vier bruine blokjes zijn voor mij allemaal hetzelfde bruin."
+ },
+ {
+  "id": "G4-04",
+  "naam": "Ahmed El Amrani",
+  "leeftijd": 58,
+  "profiel": "Spreekt Nederlands, geen Engels, bakt brood uit gewoonte, weinig technisch.",
+  "toestel": "iPhone SE 375x667",
+  "taken": [
+   "alle tabbladen en instellingen doorlopen"
+  ],
+  "gelukt": [
+   "Geen Engelse woorden in de app buiten 'bulk' en 'starter', en beide uitgelegd in de woordenlijst"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Datumveld toont in Chromium mm/dd/jjjj (op een echte iPhone niet getest)",
+   "Woorden als 'server' en 'Back-up' in Instellingen"
+  ],
+  "mist": [],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 8,
+  "citaat": "Alles in het Nederlands, dat is fijn, alleen 'bulk' moest ik opzoeken."
+ },
+ {
+  "id": "G4-05",
+  "naam": "Ria Claes",
+  "leeftijd": 74,
+  "profiel": "Blind, werkt met VoiceOver, bakt al 40 jaar op gevoel.",
+  "toestel": "390x844 (toegankelijkheidsboom)",
+  "taken": [
+   "welkom keuzes maken",
+   "tabbladen"
+  ],
+  "gelukt": [
+   "Alle knoppen hebben een naam"
+  ],
+  "vastgelopen": [
+   "Welkom: na tik op 'Bijna altijd' zegt niets dat het gekozen is (geen aria-selected/pressed)",
+   "Tabbalk: geen enkel tabblad gemarkeerd als geselecteerd"
+  ],
+  "ergernissen": [
+   "Geen enkele kop (heading) op welkom of startscherm, alles één lange tekst"
+  ],
+  "mist": [
+   "Koppen per kaart, geselecteerd-status op keuzes en tabs"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 3,
+  "citaat": "Ik hoor de knoppen wel, maar nooit welke ik gekozen heb."
+ },
+ {
+  "id": "G4-06",
+  "naam": "Georges Wouters",
+  "leeftijd": 80,
+  "profiel": "Bevende handen, groot toestel, bakt voor de kleinkinderen.",
+  "toestel": "430x932 Plus/Max, dsf 3",
+  "taken": [
+   "bak plannen voor 12:00"
+  ],
+  "gelukt": [
+   "bak gepland"
+  ],
+  "vastgelopen": [
+   "Plan: tijd van 09:30 naar 12:00 kostte 10 tikken op '+' (stappen van 15 min)"
+  ],
+  "ergernissen": [
+   "Knoppen '-1 u' en '-' liggen 8 px uit elkaar; dagknoppen lopen buiten beeld (horizontaal schuiven)"
+  ],
+  "mist": [
+   "Tijd direct intikken of een draaiwiel"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Tien keer op dat plusje duwen met mijn handen, dat is geen werk."
+ },
+ {
+  "id": "G4-07",
+  "naam": "Annick Jacobs",
+  "leeftijd": 61,
+  "profiel": "Heeft een bakboek, weinig technisch, wil haar recept overnemen.",
+  "toestel": "390x844",
+  "taken": [
+   "recept uit boek omzetten",
+   "nakijken en bewaren"
+  ],
+  "gelukt": [
+   "Geplakte tekst werd netjes herkend (meel, water, desem 100 g, zout, 22 graden, schema 17 u 40)",
+   "Bewaard en doorgestuurd naar de planner"
+  ],
+  "vastgelopen": [
+   "Geen fotoknop: uitleg vraagt 'Tekst scannen' in het tekstvak te vinden, voor haar te moeilijk (niet te testen in Chromium: geen fotoknop, enkel uitleg over iOS 'Tekst scannen')"
+  ],
+  "ergernissen": [
+   "Uitlegblok over Live Text is lang"
+  ],
+  "mist": [
+   "Knop 'Foto van de bladzijde' die zelf de camera opent"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Plakken lukte, maar een foto nemen kan ik niet vinden."
+ },
+ {
+  "id": "G4-08",
+  "naam": "Frans Mertens",
+  "leeftijd": 69,
+  "profiel": "Ervaren bakker, voedt 1:2:2, let op de bakkerslogica.",
+  "toestel": "430x932",
+  "taken": [
+   "verhouding 1:2:2 en 50 g instellen",
+   "voeding noteren"
+  ],
+  "gelukt": [
+   "Voeding met 1:2:2 in het logboek",
+   "hulptekst rekent 100 g meel en water",
+   "foute schrijfwijze krijgt nette uitleg"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Ratio is een vaste instelling diep in tabblad Jean, niet te kiezen per voeding",
+   "In geplakt recept staat 'vouw elk half uur' als aparte handstap na de 4 u bulk"
+  ],
+  "mist": [
+   "Ratio kiezen bij het tikken op Gevoed (1:1:1 / 1:2:2 / 1:5:5)"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 7,
+  "citaat": "Het rekent juist, maar ik wil mijn verhouding bij de voeding kiezen, niet in de instellingen."
+ },
+ {
+  "id": "G4-09",
+  "naam": "Hilde Goossens",
+  "leeftijd": 63,
+  "profiel": "Kreeg 10 g desem van haar zus en begint opnieuw.",
+  "toestel": "iPhone SE 375x667",
+  "taken": [
+   "nieuwe starter van 10 g",
+   "gesplitst van invullen"
+  ],
+  "gelukt": [
+   "'Gesplitst van Jean van Rita' genoteerd",
+   "met 10 g houden rekent hij 50 g meel en water"
+  ],
+  "vastgelopen": [
+   "Geen manier om een tweede starter naast de eerste te maken; enkel de ene Jean hernoemen"
+  ],
+  "ergernissen": [
+   "'Starter die je houdt' is een andere betekenis dan 'ik begin met 10 g'"
+  ],
+  "mist": [
+   "Knop 'Nieuwe starter uit een oude' met startgewicht"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "wil"
+  },
+  "score": 6,
+  "citaat": "Ik vond 'gesplitst van', maar een echte tweede starter maken gaat niet."
+ },
+ {
+  "id": "G4-10",
+  "naam": "Marcel Hermans",
+  "leeftijd": 75,
+  "profiel": "Gaat twee weken op reis met de bus.",
+  "toestel": "390x844",
+  "taken": [
+   "'ik ben weg' zoeken",
+   "meerdere dagen kiezen"
+  ],
+  "gelukt": [
+   "Na een geplande bak gevonden in Plan; 'Meerdere dagen' met koelkast en geen meldingen werkt"
+  ],
+  "vastgelopen": [
+   "Vandaag en Jean: geen knop 'ik ben weg'; bestaat enkel onder een geplande bak in Plan"
+  ],
+  "ergernissen": [
+   "Dagenlijst 'Weg vanaf' is een lange rij van 30 knoppen"
+  ],
+  "mist": [
+   "'Ik ben weg' op het startscherm"
+  ],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 5,
+  "citaat": "Ik moest eerst een brood plannen om te kunnen zeggen dat ik weg ben."
+ },
+ {
+  "id": "G4-11",
+  "naam": "Godelieve Maes",
+  "leeftijd": 70,
+  "profiel": "Houdt de desem in de koelkast en bakt eens per week.",
+  "toestel": "iPhone SE 375x667",
+  "taken": [
+   "in de koelkast zetten",
+   "eruit halen"
+  ],
+  "gelukt": [
+   "Koelkast en terug met 1 tik, duidelijke uitleg 'voed Jean nu'"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Geen ongedaan maken bij koelkast"
+  ],
+  "mist": [],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 8,
+  "citaat": "Dat met de koelkast is simpel, één knop."
+ },
+ {
+  "id": "G4-12",
+  "naam": "Paul Lambrechts",
+  "leeftijd": 64,
+  "profiel": "Slechtziend, groot lettertype op klein toestel.",
+  "toestel": "320x568, zoom 1,3",
+  "taken": [
+   "welkom",
+   "plan"
+  ],
+  "gelukt": [
+   "Tekst herschikt goed op de meeste schermen"
+  ],
+  "vastgelopen": [
+   "Plan: '+1 u' valt rechts buiten beeld, dagknoppen enkel 'vandaag' en 'morgen' zichtbaar",
+   "Tabbalk: 'Recept...' afgekapt"
+  ],
+  "ergernissen": [
+   "Welkom: '+1 dag' en lange keuzeknop buiten kader"
+  ],
+  "mist": [
+   "Opbouw die meegaat met groot lettertype"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 4,
+  "citaat": "Met grote letters valt de helft van de knoppen van het scherm."
+ },
+ {
+  "id": "G4-13",
+  "naam": "Rosa Willems",
+  "leeftijd": 68,
+  "profiel": "Kleurenblind, wil een wekker per stap.",
+  "toestel": "390x844",
+  "taken": [
+   "bak plannen",
+   "wekker aanzetten"
+  ],
+  "gelukt": [
+   "Wekkerbel per stap aan te tikken"
+  ],
+  "vastgelopen": [
+   "Plan: in grijswaarden is aan/uit van de bel nauwelijks te zien; geen tekst 'aan'"
+  ],
+  "ergernissen": [
+   "Melding 'wekkers nog niet ingesteld' zonder wat ze moet doen (lokaal zonder account)"
+  ],
+  "mist": [
+   "Woord 'aan/uit' bij de bel"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Staat die bel nu aan of niet? Ik zie het verschil in kleur niet."
+ },
+ {
+  "id": "G4-14",
+  "naam": "Walter Dewulf",
+  "leeftijd": 77,
+  "profiel": "Gebruikt VoiceOver, voedt elke dag om 18 u.",
+  "toestel": "iPhone SE 375x667",
+  "taken": [
+   "welkom 'elke dag rond hetzelfde uur'",
+   "startscherm"
+  ],
+  "gelukt": [
+   "Tijdknoppen hebben naam '30 minuten vroeger/later'"
+  ],
+  "vastgelopen": [
+   "Vandaag: knop 'Jean is gevoed' verdwijnt bij automatisch voeden; tekst verwijst naar 'de vraag hierboven' die er niet is"
+  ],
+  "ergernissen": [
+   "Tijdknoppen zonder rol 'knop'",
+   "'Voed Jean wanneer het je past' botst met vast uur 18:30"
+  ],
+  "mist": [
+   "Altijd een knop om toch zelf een voeding te noteren"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 4,
+  "citaat": "Er staat 'de vraag hierboven', maar daar is niets."
+ },
+ {
+  "id": "G4-15",
+  "naam": "Mia Van Damme",
+  "leeftijd": 59,
+  "profiel": "Beginner, starter van vandaag, wil weten wanneer ze kan bakken.",
+  "toestel": "390x844",
+  "taken": [
+   "startscherm lezen",
+   "bak plannen"
+  ],
+  "gelukt": [
+   "'Eerste brood op zijn vroegst 19 december' is duidelijk"
+  ],
+  "vastgelopen": [
+   "Plan: niet te zien welke dag gekozen is (zo 13 staat buiten beeld), enkel '09:30' groot"
+  ],
+  "ergernissen": [
+   "Bakschema van 25 u 20 zonder uitleg voor beginner"
+  ],
+  "mist": [
+   "Gekozen dag naast het uur ('zondag 13 december 09:30')"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "niet nodig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 5,
+  "citaat": "Klaar om half tien, maar welke dag dan?"
+ },
+ {
+  "id": "G4-16",
+  "naam": "Jeanine Lauwers",
+  "leeftijd": 73,
+  "profiel": "Artrose, wil haar thuisuren aanpassen.",
+  "toestel": "430x932",
+  "taken": [
+   "thuis-momenten aanpassen",
+   "moment wissen"
+  ],
+  "gelukt": [
+   "Uren aanpasbaar"
+  ],
+  "vastgelopen": [
+   "Instellingen: 17:30 naar 09:00 kostte 16 tikken op '-' (30 min per tik)",
+   "'weg' wist een moment meteen, zonder vraag of ongedaan maken"
+  ],
+  "ergernissen": [
+   "Rode woordje 'weg' vlak onder de tijdknoppen"
+  ],
+  "mist": [
+   "Uur intikken, ongedaan maken"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 4,
+  "citaat": "Zestien keer duwen, en dan tik ik per ongeluk 'weg' en is mijn maandag kwijt."
+ },
+ {
+  "id": "G4-17",
+  "naam": "Luc Bogaerts",
+  "leeftijd": 65,
+  "profiel": "Slechtziend, kijkt alles na in Instellingen.",
+  "toestel": "iPhone SE 375x667, zoom 1,3",
+  "taken": [
+   "Instellingen doorlopen"
+  ],
+  "gelukt": [
+   "Geen horizontale overloop in Instellingen"
+  ],
+  "vastgelopen": [
+   "Instellingen: 28 tijdknoppen '-' en '+' zonder naam voor een schermlezer"
+  ],
+  "ergernissen": [
+   "Kleine uitlegtekst; 'Meldingen zijn nog niet ingesteld op de server' is jargon"
+  ],
+  "mist": [
+   "Eenvoudiger instellingen"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Wat bedoelen ze met 'de server'? Ik heb geen server."
+ },
+ {
+  "id": "G4-18",
+  "naam": "Bertha Van Hecke",
+  "leeftijd": 79,
+  "profiel": "Geen Engels, wil haar eigen recept zelf invullen.",
+  "toestel": "320x568",
+  "taken": [
+   "welkom 'Zelf invullen'"
+  ],
+  "gelukt": [
+   "Recepten-scherm opent"
+  ],
+  "vastgelopen": [
+   "Welkom: 'Zelf invullen' opent de lijst Recepten, niet het formulier; nog een tik op 'Recept zelf invullen' nodig"
+  ],
+  "ergernissen": [
+   "Kleine labels 11 tot 13 px op 320 breed"
+  ],
+  "mist": [],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Ik dacht dat ik meteen kon beginnen schrijven."
+ },
+ {
+  "id": "G4-19",
+  "naam": "Erik Vandenberghe",
+  "leeftijd": 62,
+  "profiel": "Werkt met een schermlezer, plant een bak.",
+  "toestel": "390x844",
+  "taken": [
+   "bak plannen",
+   "stappen nalopen"
+  ],
+  "gelukt": [
+   "Stappen zijn vinkjes met volledige naam (uur, dag, stap)"
+  ],
+  "vastgelopen": [
+   "Plan: '-1 u', '-', '+', '+1 u' hebben geen rol en zeggen enkel 'min' of 'plus'",
+   "Elke wekker heet enkel 'wekker' (12 keer), zonder stap"
+  ],
+  "ergernissen": [
+   "Gekozen dag niet aangekondigd"
+  ],
+  "mist": [
+   "Wekkerlabel met stapnaam en uur"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 3,
+  "citaat": "Twaalf keer 'wekker, schakelaar', maar voor welke stap?"
+ },
+ {
+  "id": "G4-20",
+  "naam": "Simonne Dierickx",
+  "leeftijd": 67,
+  "profiel": "Groot lettertype, wil foto van haar kruim bewaren.",
+  "toestel": "430x932, zoom 1,3",
+  "taken": [
+   "bak afvinken",
+   "brood bijhouden met foto"
+  ],
+  "gelukt": [
+   "Fotokiezer opent",
+   "brood met 'volgende keer' bewaard en getoond"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Afvinken vóór het uur gaf rare uren in het schema (09:59 na 12:24)"
+  ],
+  "mist": [],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 7,
+  "citaat": "Mijn brood staat erin met een zinnetje voor de volgende keer, dat vind ik plezant."
+ }
+]
