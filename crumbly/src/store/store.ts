@@ -7,6 +7,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { defaultSettings, defaultStarter, exampleRecipe } from '../domain/defaults';
+import { cleanFlour } from '../domain/flour';
 import { autoFeedId, newId } from '../domain/ids';
 import type { PeerData } from '../domain/peers';
 import { feederName, type HouseholdState } from '../domain/household';
@@ -54,7 +55,7 @@ export interface CrumblyState {
   /** Verwijdert een extra starter (hij blijft in de cloud als verwijderd, zodat een ander toestel hem ook weghaalt). */
   deleteExtraStarter: (id: string) => void;
   /** Noteert een voeding en geeft haar id (om ongedaan te maken). */
-  feedNow: (at?: Date, ratio?: string, starterId?: string) => string;
+  feedNow: (at?: Date, ratio?: string, starterId?: string, flour?: string) => string;
   /** Zet de starter in de koelkast of op kamertemperatuur, met het moment in het logboek. */
   moveStarterTo: (to: StarterLocation, at?: Date, starterId?: string) => void;
   /** "Ik ben weg" met de starter in de koelkast: noteer dat hij bij vertrek in de koelkast ging. */
@@ -208,7 +209,7 @@ export const useCrumbly = create<CrumblyState>()(
             touch(s, 'starter_extra', id);
           }),
 
-        feedNow: (at = new Date(), ratio, starterId) => {
+        feedNow: (at = new Date(), ratio, starterId, flour) => {
           const id = newId();
           set((s) => {
             const t = findStarter(s, starterId);
@@ -216,6 +217,7 @@ export const useCrumbly = create<CrumblyState>()(
             const f: Feed = {
               id, fedAt: at.toISOString(), ratio: ratio ?? t?.st.defaultRatio ?? '1:5:5',
               ...(t && t.kind === 'starter_extra' ? { starterId: t.st.id } : {}),
+              ...(cleanFlour(flour) ? { flour: cleanFlour(flour) } : {}),
               ...(by ? { by } : {}), updatedAt: nowIso(),
             };
             if (t?.kind === 'starter_extra') { s.extraFeeds.push(f); touch(s, 'feed_extra', f.id); }

@@ -162,5 +162,5 @@ export function bakeProcess(process: ProcessStep[], starter: Starter | null, ref
 export function feedSummary(f: Feed): string {
   const h = hoursToPeak(f);
   const peak = h ? `verdubbeld ${f.peakApprox ? 'binnen' : 'na'} ${formatHours(h)}` : f.peakAt ? 'verdubbeld-tijd klopt niet, pas aan' : f.peakSkipped ? 'niet bekeken' : 'nog niet verdubbeld aangeduid';
-  return `${f.ratio}${f.auto ? ' · automatisch genoteerd' : ''}${f.by ? ` · door ${f.by}` : ''} · ${peak}`;
+  return `${f.ratio}${f.flour ? ` · ${f.flour}` : ''}${f.auto ? ' · automatisch genoteerd' : ''}${f.by ? ` · door ${f.by}` : ''} · ${peak}`;
 }

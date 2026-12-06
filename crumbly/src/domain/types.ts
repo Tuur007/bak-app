@@ -53,6 +53,8 @@ export interface Feed {
   /** Moment dat de starter op zijn piek was (verdubbeld), als je dat aanduidde. */
   peakAt?: string;
   ratio: string;
+  /** Welk meel je gebruikte (vrije tekst, bv. "Roggemeel"). Leeg = niet genoteerd. */
+  flour?: string;
   note?: string;
   /** Door Crumbly genoteerd op het vaste voeduur. */
   auto?: boolean;
