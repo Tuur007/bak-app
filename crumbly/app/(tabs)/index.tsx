@@ -160,7 +160,6 @@ export default function Vandaag() {
           {/* Voeden hoort ook tijdens een bak bereikbaar te zijn (bv. de levain voeden). */}
           {starter.autoFeedAt && starter.location !== 'koelkast' ? null : (
             <>
-              <Button v="outline" label={`${starter.name} is gevoed`} onPress={() => feed()} />
               {feedNote}
               <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
             </>
@@ -186,9 +185,8 @@ export default function Vandaag() {
               {r.waitingForPeak ? (
                 <Button v="green" label={`${starter.name} is verdubbeld`} onPress={() => markPeak()} />
               ) : null}
-              <Button label={`${starter.name} is gevoed`} onPress={() => feed()} />
               {feedNote}
-              <Txt v="note">Eén tik. Zelfde verhouding als altijd ({starter.defaultRatio}).{hasFeeds ? '' : ' Pas ze aan bij je starter.'}</Txt>
+              <Txt v="note">Voed je hem? Tik bovenaan op "{starter.name} is gevoed": één tik, zelfde verhouding als altijd ({starter.defaultRatio}).{hasFeeds ? '' : ' Pas ze aan bij je starter.'}</Txt>
               <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
               {starter.location !== 'koelkast' && suggestAutoFeed(feeds) ? (
                 <Button

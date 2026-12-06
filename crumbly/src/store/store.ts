@@ -77,6 +77,8 @@ export interface CrumblyState {
   shiftBakeForReturn: (bakeId: string, returnAt: Date) => number;
   cancelBake: (bakeId: string) => void;
   finishBake: (bakeId: string, result: Omit<BakeResult, 'at'>) => void;
+  /** Een brood noteren dat je zonder bakplan bakte (of waarvan je het plan niet bijhield). Geeft de id van de bak. */
+  addLooseBread: (name: string, bakedAt: Date, result: Omit<BakeResult, 'at'>, recipeId?: string) => string;
   addAway: (p: Omit<AwayPeriod, 'id' | 'updatedAt'>) => void;
   deleteAway: (id: string) => void;
   updateSettings: (patch: Partial<Settings>) => void;
@@ -388,6 +390,22 @@ export const useCrumbly = create<CrumblyState>()(
             b.status = 'klaar';
             b.result = { ...result, at: nowIso() };
           }),
+
+        addLooseBread: (name, bakedAt, result, recipeId) => {
+          const id = newId();
+          set((s) => {
+            const r = recipeId ? s.recipes.find((x) => x.id === recipeId && !x.deletedAt) : undefined;
+            const hydration = r ? computeRatios({ flourG: r.flours.reduce((a, f) => a + f.grams, 0), waterG: r.waterG, starterG: r.starterG, starterHydration: r.starterHydration, saltG: r.saltG }).hydration : 0;
+            const t = nowIso();
+            const b: Bake = {
+              id, recipeId: r?.id ?? '', recipeName: name.trim() || r?.name || 'Brood', hydration, steps: [],
+              endAt: bakedAt.toISOString(), status: 'klaar', result: { ...result, at: t }, createdAt: t, updatedAt: t,
+            };
+            s.bakes.push(b);
+            touch(s, 'bake', id);
+          });
+          return id;
+        },
 
         addAway: (p) =>
           set((s) => {

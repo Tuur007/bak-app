@@ -49,6 +49,9 @@ Crumbly vanaf het beginscherm geopend. Zet na elke proef een vinkje.
 - [ ] De herinnering "Tijd om <naam> te voeden" komt voor de nieuwe starter, met een tik opent ze zijn scherm.
 - [ ] Een gekoppelde ander ziet enkel je eerste starter (de extra's zijn niet zichtbaar voor hen).
 
+## Brood zonder bakplan
+- [ ] Broden, "Een brood noteren zonder bakplan": kies een recept, noteer korst en kruim: het brood staat tussen de broden en Vandaag toont geen "Je bak is voorbij".
+
 ## Recept uit het boek
 - [ ] "Tekst scannen" (cameraicoon in het tekstvak) op een bladzijde uit haar boek: de ingrediënten en tijden kloppen, of de afwijkingen staan bij "Nakijken".
 - [ ] Een stap zonder tijd krijgt een wachttijd van 1 uur en de markering "Nakijken"; na het invullen van de echte tijd verdwijnt de markering.

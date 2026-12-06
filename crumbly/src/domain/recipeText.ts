@@ -170,7 +170,11 @@ function paragraphs(rawText: string): { text: string; numbered: boolean }[] {
 }
 
 function sentencesOf(paragraph: string): string[] {
-  return paragraph.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý(])/).map((s) => s.trim()).filter(Boolean);
+  return paragraph.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý(])/).map((s) => s.trim()).filter(Boolean).flatMap((s) => {
+    // "Rest 1 hour, then fold every 30 minutes for 2 hours": de rust is een eigen stap, de herhaling begint bij "fold".
+    const m = /^(.+?)(?:,\s*(?:then\s+|and\s+)?|;\s*|\s+then\s+)((?:[A-Za-z]+\s+){0,3}every\s.+\sfor\s.+)$/i.exec(s);
+    return m && durationMinutes(m[1]) ? [`${m[1]}.`, cap(m[2])] : [s];
+  });
 }
 
 /** Verwijzingen ("(zie handtechniek ... op blz. 71)", "(zie hiernaast)") horen niet in de naam van een stap. */

@@ -91,7 +91,7 @@ export function ExtraStarter({ id, top }: { id: string; top: ReactNode }) {
           <NumberField style={st.flex} label="Klaar binnen (uur)" value={x.thresholdHours} min={1} onCommit={(n) => patch({ thresholdHours: n })} />
         </Row>
         <NumberField label="Zoveel keer op rij" value={x.streakNeeded} min={1} integer onCommit={(n) => patch({ streakNeeded: n })} />
-        <Toggle value={!!x.alreadyStrong} onChange={(on) => patch({ alreadyStrong: on || undefined })} label={`${x.name} is al sterk`} note="Alleen als hij echt al sterk is: een nieuwe starter van 10 g moet eerst zelf bewijzen dat hij verdubbelt." />
+        <Toggle value={!!x.alreadyStrong} onChange={(on) => patch({ alreadyStrong: on || undefined })} label={`${x.name} is al sterk`} note="Alleen als hij echt al sterk is. Een nieuwe starter van 10 g toont dan meteen als klaar, tenzij zijn laatste voeding traag was." />
       </Card>
 
       <Card>

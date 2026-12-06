@@ -49,6 +49,63 @@ function ResultForm({ bake }: { bake: Bake }) {
   );
 }
 
+/** Een brood noteren zonder bakplan: gisteren of vandaag gebakken, met naam, korst, kruim en een zin voor de volgende keer. */
+function LooseBread() {
+  const addLooseBread = useCrumbly((s) => s.addLooseBread);
+  const recipes = useCrumbly((s) => s.recipes);
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [daysAgo, setDaysAgo] = useState(0);
+  const [crust, setCrust] = useState(2);
+  const [crumb, setCrumb] = useState<CrumbKind>('gelijkmatig');
+  const [next, setNext] = useState('');
+  const [photo, setPhoto] = useState<string | undefined>(undefined);
+  const [recipeId, setRecipeId] = useState<string | undefined>(undefined);
+  const live = recipes.filter((r) => !r.deletedAt);
+  const save = (): void => {
+    const at = new Date(Date.now() - daysAgo * 86_400_000);
+    addLooseBread(name, at, { crust, crumb, nextTime: next.trim(), photo }, recipeId);
+    setOpen(false); setName(''); setNext(''); setPhoto(undefined); setDaysAgo(0); setCrust(2); setCrumb('gelijkmatig'); setRecipeId(undefined);
+  };
+  if (!open) return <Button v="outline" label="Een brood noteren zonder bakplan" onPress={() => setOpen(true)} style={b.photoBtn} />;
+  return (
+    <Card>
+      <Txt v="folio">Een brood noteren</Txt>
+      <Txt v="note" style={b.mt}>Voor een brood dat je bakte zonder plan in Crumbly.</Txt>
+      <Txt v="label" style={b.mt}>Welk recept?</Txt>
+      <Row style={b.wrap}>
+        {live.map((r) => <Chip key={r.id} label={r.name} on={recipeId === r.id} onPress={() => { setRecipeId(recipeId === r.id ? undefined : r.id); if (name.trim() === '') setName(r.name); }} />)}
+      </Row>
+      <Field label="Naam van het brood" value={name} onChange={setName} placeholder="bv. Bâtard van zaterdag" />
+      <Txt v="label">Wanneer gebakken?</Txt>
+      <Row style={b.wrap}>
+        {[{ d: 0, l: 'Vandaag' }, { d: 1, l: 'Gisteren' }, { d: 2, l: '2 dagen geleden' }, { d: 7, l: 'Een week geleden' }].map((o) => <Chip key={o.d} label={o.l} on={daysAgo === o.d} onPress={() => setDaysAgo(o.d)} />)}
+      </Row>
+      <Txt v="label" style={b.mt}>Korstkleur</Txt>
+      <View style={b.crust}>
+        {colors.crust.map((c, i) => (
+          <Pressable key={c} onPress={() => setCrust(i)} style={[b.swatch, { backgroundColor: c }, crust === i && b.swatchOn]} accessibilityRole="radio" accessibilityState={{ selected: crust === i }} accessibilityLabel={CRUST[i]} />
+        ))}
+      </View>
+      <Txt v="label">Kruim</Txt>
+      <Row style={b.wrap}>
+        {CRUMBS.map((c) => <Chip key={c.v} label={c.label} on={crumb === c.v} onPress={() => setCrumb(c.v)} />)}
+      </Row>
+      <Field label="Volgende keer" value={next} onChange={setNext} placeholder="bv. bulk 30 min langer" />
+      {canPickPhoto() ? (
+        <>
+          {photo ? <Image source={{ uri: photo }} style={b.photo} accessibilityLabel="foto van het brood" /> : null}
+          <Button small v="outline" label={photo ? 'Andere foto' : 'Foto van de kruim toevoegen'} onPress={async () => { const p = await pickPhoto(); if (p) setPhoto(p); }} style={b.photoBtn} />
+        </>
+      ) : null}
+      <Row>
+        <Button label="Bewaar het brood" onPress={save} disabled={name.trim() === '' && !recipeId} />
+        <Button v="ghost" label="Annuleer" onPress={() => setOpen(false)} />
+      </Row>
+    </Card>
+  );
+}
+
 export default function Broden() {
   const now = useNow(60_000);
   const bakes = useCrumbly((s) => s.bakes);
@@ -59,10 +116,11 @@ export default function Broden() {
   return (
     <Screen folio="Mijn broden" title="Broden" sub="Na het snijden: korstkleur, kruim en een zin voor de volgende keer.">
       {open.map((x) => <ResultForm key={x.id} bake={x} />)}
+      <LooseBread />
       {done.length === 0 && open.length === 0 ? (
         <Card tone="blush">
           <Txt v="h2">Nog geen broden</Txt>
-          <Txt style={b.mt}>Na je eerste bak hou je hier in drie tikken bij hoe hij werd. Wat je bij "volgende keer" schrijft, zie je terug op het startscherm.</Txt>
+          <Txt style={b.mt}>Na je eerste bak hou je hier in drie tikken bij hoe hij werd, of noteer je hierboven een brood dat je zonder plan bakte. Wat je bij "volgende keer" schrijft, zie je terug op het startscherm.</Txt>
         </Card>
       ) : null}
       {done.map((x) => (
@@ -71,7 +129,7 @@ export default function Broden() {
             <View style={[b.dot, { backgroundColor: colors.crust[x.result?.crust ?? 2] }]} />
             <View style={b.flex}>
               <Txt v="h2">{x.recipeName}</Txt>
-              <Txt v="note">{fmtDay(new Date(x.endAt), now)} · hydratatie {formatPct(x.hydration)}{x.result ? ` · ${x.result.crumb} kruim` : ''}</Txt>
+              <Txt v="note">{fmtDay(new Date(x.endAt), now)}{x.hydration > 0 ? ` · hydratatie ${formatPct(x.hydration)}` : ''}{x.result ? ` · ${x.result.crumb} kruim` : ''}</Txt>
             </View>
           </Row>
           {x.result?.photo ? <Image source={{ uri: x.result.photo }} style={b.photo} accessibilityLabel={`foto van ${x.recipeName}`} /> : null}

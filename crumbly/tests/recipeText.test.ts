@@ -392,3 +392,9 @@ test('een starter in lepels krijgt een waarschuwing in plaats van 0 gram', () =>
   assert.equal(r.starterG, 0);
   assert.ok(r.warnings.some((w) => w.includes('starter staat in lepels')));
 });
+
+test('Engels: een rust vóór "fold every 30 minutes for 2 hours" blijft een eigen stap', () => {
+  const r = parseRecipeText('Ingredients\n500 g flour\n350 g water\n100 g starter\n10 g salt\nInstructions\nMix. Rest 1 hour, then fold every 30 minutes for 2 hours. Bake 45 minutes.');
+  assert.ok(r.process.some((p) => p.minutes === 60 && /rest/i.test(p.name)), 'de rust van 1 uur is er nog');
+  assert.equal(r.process.filter((p) => /fold/i.test(p.name)).length, 4);
+});

@@ -34,11 +34,16 @@ export function NieuweStarter({ starter }: { starter: Starter }) {
       <Button small v="outline" label={open ? 'Verberg de uitleg' : 'Toon wat je nodig hebt'} onPress={() => setOpen(!open)} />
       {open ? (
         <View>
-          <Txt v="label" style={st.mt}>Verhouding voor de nieuwe starter</Txt>
-          <RatioPicker value={ratio} onPick={setRatio} customLabel="Andere verhouding, dan het veld verlaten" />
+          <Txt v="label" style={st.mt}>Verhouding voor het recept van de eerste keer (enkel voor de hoeveelheden hieronder)</Txt>
+          <RatioPicker value={ratio} onPick={setRatio} customLabel="Andere verhouding, bv. 1:3:3" actionLabel="Gebruik deze verhouding" />
           <Txt v="bold">{a ? `10 g van ${starter.name}, ${str(a.flour)} g meel en ${str(a.water)} g water.` : 'Kies een verhouding.'}</Txt>
           <Txt style={st.mt}>Meng alles in een schone pot, met water van ongeveer 30 °C. Laat hem ongeveer 2 uur op kamertemperatuur tot hij "aan" is (zo staat het in het bakboek) en zet hem daarna in de koelkast, met het deksel losjes op de pot.</Txt>
-          <Txt v="note" style={st.mt}>De eerste dagen verdubbelt een nieuwe starter trager. In Crumbly begint hij vandaag opnieuw te tellen: hij staat op "nog niet klaar" tot hij drie keer op rij verdubbelt en 14 dagen oud is. Komt hij van een sterke starter en wil je dat overslaan, zet dan op zijn scherm "al sterk" aan.</Txt>
+          <Txt v="note" style={st.mt}>
+            De eerste dagen verdubbelt een nieuwe starter trager.{' '}
+            {starter.alreadyStrong
+              ? `${starter.name} staat op "al sterk", dus de nieuwe starter ook: hij toont meteen als klaar. Wil je dat hij eerst zelf bewijst dat hij verdubbelt, zet dan op zijn scherm "al sterk" uit.`
+              : 'In Crumbly begint hij vandaag opnieuw te tellen: hij staat op "nog niet klaar" tot hij drie keer op rij verdubbelt en 14 dagen oud is. Komt hij van een sterke starter en wil je dat overslaan, zet dan op zijn scherm "al sterk" aan.'}
+          </Txt>
           <Gap />
           <Txt v="label">Houd je hem zelf bij? Voeg hem hier toe. Hij krijgt dezelfde standaardverhouding en klaar-drempel als {starter.name}; je past ze op zijn scherm aan.</Txt>
           <Field label="Naam van de nieuwe starter" value={name} onChange={setName} placeholder={`bv. ${starter.name} 2`} />
