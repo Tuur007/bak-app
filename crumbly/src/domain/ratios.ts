@@ -109,3 +109,17 @@ export function recipeRatios(r: { flours: { grams: number }[]; waterG: number; s
   const flourG = r.flours.reduce((a, f) => a + (Number.isFinite(f.grams) ? f.grams : 0), 0);
   return computeRatios({ flourG, waterG: r.waterG, starterG: r.starterG, starterHydration: r.starterHydration, saltG: r.saltG });
 }
+
+/**
+ * Een vriendelijke waarschuwing als de getallen van een recept er onwaarschijnlijk uitzien (een tikfout, een vergeten
+ * eenheid). De app weigert niets: ze vraagt enkel "klopt dit?". Grenzen zijn ruim, voor gewoon brood (roggebrood tot
+ * ciabatta), en dus geen advies.
+ */
+export function recipeSanityWarnings(r: Ratios): string[] {
+  const w: string[] = [];
+  if (r.totalFlour <= 0) { w.push('Er staat geen meel in het recept. Vul het meel in.'); return w; }
+  if (r.hydration > 0 && (r.hydration < 40 || r.hydration > 120)) w.push(`Een hydratatie van ${formatPct(r.hydration)} is ongewoon voor brood. Klopt het water en het meel?`);
+  if (r.saltPct > 4) w.push(`${formatPct(r.saltPct)} zout is veel (gewoon brood heeft ongeveer 2%). Staat het zout in gram?`);
+  if (r.starterPct > 60) w.push(`${formatPct(r.starterPct)} starter is veel (meestal 10 tot 30%). Klopt het?`);
+  return w;
+}

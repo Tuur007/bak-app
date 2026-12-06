@@ -4,6 +4,7 @@
 // 14 dagen nodig. De drempel en het aantal keer zijn instelbaar. Getest in tests/starter.test.ts.
 
 import { countsForReadiness, feedIntervalHours, locationAt } from './location';
+import { parseFeedRatio } from './ratios';
 import { isAwayAt } from './schedule';
 import type { AwayPeriod, Feed, Starter } from './types';
 
@@ -35,6 +36,38 @@ export function hoursToPeak(feed: Feed): number | null {
   return Number.isFinite(h) && h >= MIN_PEAK_HOURS ? h : null;
 }
 
+/**
+ * Grove schatting van na hoeveel uur een gezonde starter op kamertemperatuur zijn piek haalt, naar hoeveel meel er per deel
+ * starter bijkomt (1:1:1 = 1, 1:5:5 = 5). Gebaseerd op wat bakkersbronnen noemen (1:1:1 vier tot zes uur, 1:2:2 vijf tot
+ * acht, 1:5:5 acht tot veertien, 1:10:10 twaalf tot zeventien); de bronnen verschillen tot een factor twee, dus dit is
+ * enkel om feitelijk verschillende voedingen eerlijk te vergelijken, niet om iets te voorspellen.
+ */
+const PEAK_BY_DILUTION: [number, number][] = [[1, 5], [2, 6.5], [5, 11], [10, 14.5], [20, 18]];
+
+function expectedPeakHours(ratio: string): number | null {
+  const p = parseFeedRatio(ratio);
+  if (!p) return null;
+  const d = Math.min(20, Math.max(1, p[1] / p[0]));
+  for (let i = 1; i < PEAK_BY_DILUTION.length; i++) {
+    const [d0, h0] = PEAK_BY_DILUTION[i - 1];
+    const [d1, h1] = PEAK_BY_DILUTION[i];
+    if (d <= d1) return h0 + ((d - d0) / (d1 - d0)) * (h1 - h0);
+  }
+  return PEAK_BY_DILUTION[PEAK_BY_DILUTION.length - 1][1];
+}
+
+/**
+ * "Klaar binnen zoveel uur" geldt bij de standaardverhouding van de starter. Een voeding met een andere verhouding
+ * (bv. 1:2:2 terwijl de standaard 1:5:5 is) heeft een andere drempel: een rijkere voeding piekt later, een armere vroeger.
+ * Bij de standaardverhouding zelf, of een onleesbare verhouding, blijft de drempel gewoon `thresholdHours`.
+ */
+export function thresholdFor(starter: Starter, ratio: string): number {
+  const mine = expectedPeakHours(ratio);
+  const base = expectedPeakHours(starter.defaultRatio);
+  if (mine === null || base === null) return starter.thresholdHours;
+  return Math.round(((starter.thresholdHours * mine) / base) * 10) / 10;
+}
+
 export function liveFeeds(feeds: Feed[]): Feed[] {
   return feeds.filter((f) => !f.deletedAt).sort((a, b) => a.fedAt.localeCompare(b.fedAt));
 }
@@ -61,14 +94,14 @@ export function readiness(starter: Starter, feeds: Feed[], now: Date): Readiness
   let streak = 0;
   for (let i = measuredList.length - 1; i >= 0; i--) {
     const h = hoursToPeak(measuredList[i]);
-    if (h !== null && h <= starter.thresholdHours) streak++;
+    if (h !== null && h <= thresholdFor(starter, measuredList[i].ratio)) streak++;
     else break;
   }
   const age = ageDays(starter.startedOn, now);
   const lastMeasured = measuredList[measuredList.length - 1];
   // "Mijn starter is al sterk": de leeftijd en de reeks metingen tellen niet, tenzij de laatste meting traag was.
   const lastH = lastMeasured ? hoursToPeak(lastMeasured) : null;
-  const strong = !!starter.alreadyStrong && !(lastH !== null && lastH > starter.thresholdHours);
+  const strong = !!starter.alreadyStrong && !(lastH !== null && lastMeasured && lastH > thresholdFor(starter, lastMeasured.ratio));
   return {
     streak,
     needed: starter.streakNeeded,

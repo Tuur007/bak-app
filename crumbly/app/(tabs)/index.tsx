@@ -70,7 +70,9 @@ export default function Vandaag() {
   const r = readiness(starter, feeds, now);
   const earliest = earliestBakeDay(starter, feeds, now);
   const nextFeed = nextFeedDue(starter, feeds);
-  const bake = bakes[0];
+  // Een bak waarvan het einde voorbij is, is geen bakplan meer: dan wacht het brood op jouw notitie, niet de stap "Starter voeden".
+  const finishedBake = bakes.find((b) => new Date(b.endAt).getTime() <= now.getTime());
+  const bake = bakes.find((b) => new Date(b.endAt).getTime() > now.getTime());
   const st = bake ? stepState(bake.steps, now) : null;
   const awayNow = activeAway(away, now);
   const awaySoon = upcomingAway(away, now).filter((p) => p !== awayNow)[0];
@@ -125,6 +127,16 @@ export default function Vandaag() {
       </Arch>
 
       <PeakQuestion now={now} />
+
+      {finishedBake ? (
+        <Card tone="blush">
+          <Txt v="folio">Je bak is voorbij</Txt>
+          <Txt v="bold" style={s.mt}>{finishedBake.recipeName}</Txt>
+          <Txt style={s.mt}>Hoe is hij geworden? Noteer het brood, dan verdwijnt dit bakplan en zie je de volgende keer wat je wilde veranderen.</Txt>
+          <Gap />
+          <Button label="Noteer het brood" onPress={() => router.push('/broden')} />
+        </Card>
+      ) : null}
 
       {bake && st?.step ? (
         <>

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { addDays, fmtDayTime, fmtLongDate, toDayString } from '../../src/domain/dates';
 import { peerName } from '../../src/domain/peers';
 import { feedAmounts, parseFeedRatio } from '../../src/domain/ratios';
-import { ageDays, liveFeeds, parseDay, peakSeries, readiness } from '../../src/domain/starter';
+import { ageDays, liveFeeds, parseDay, peakSeries, readiness, thresholdFor } from '../../src/domain/starter';
 import type { Feed } from '../../src/domain/types';
 import { useCrumbly } from '../../src/store/store';
 import { Button, Card, Field, Gap, num, NumberField, Row, Screen, Segmented, str, Txt } from '../../src/ui/kit';
@@ -199,11 +199,11 @@ function MijnStarter({ top }: { top: ReactNode }) {
         <Gap />
         <Row>
           <NumberField style={st.flex} label="Voeden om de (uur)" value={starter.feedIntervalHours} min={1} onCommit={(n) => updateStarter({ feedIntervalHours: n })} />
-          <NumberField style={st.flex} label="Klaar binnen (uur)" value={starter.thresholdHours} min={1} onCommit={(n) => updateStarter({ thresholdHours: n })} />
+          <NumberField style={st.flex} label="Klaar binnen (uur, bij je standaardverhouding)" value={starter.thresholdHours} min={1} onCommit={(n) => updateStarter({ thresholdHours: n })} />
         </Row>
         <NumberField label="Zoveel keer op rij" value={starter.streakNeeded} min={1} integer onCommit={(n) => updateStarter({ streakNeeded: n })} />
         <Toggle value={!!starter.alreadyStrong} onChange={(on) => updateStarter({ alreadyStrong: on || undefined })} label={`${starter.name} is al sterk`} note="Bak je er al lang mee? Dan hoeft hij niet eerst drie keer te bewijzen dat hij verdubbelt. Crumbly toont hem dan als klaar, tenzij zijn laatste voeding traag was." />
-        <Txt v="note">"Klaar" is een schatting volgens bakkersbronnen: hij verdubbelt een paar keer op rij binnen enkele uren, en is minstens 14 dagen oud. Jij beslist.</Txt>
+        <Txt v="note">"Klaar" is een schatting volgens bakkersbronnen: hij verdubbelt een paar keer op rij binnen enkele uren, en is minstens 14 dagen oud. Voed je met een andere verhouding dan je standaard, dan rekent Crumbly de drempel om: met 1:2:2 is dat ongeveer {str(thresholdFor(starter, '1:2:2'))} uur. Jij beslist.</Txt>
       </Card>
     </Screen>
   );

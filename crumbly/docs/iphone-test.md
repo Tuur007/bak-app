@@ -37,6 +37,8 @@ Crumbly vanaf het beginscherm geopend. Zet na elke proef een vinkje.
 - [ ] Logboek, een voeding aanpassen: de verhouding kan achteraf nog veranderd worden.
 - [ ] Een eigen verhouding typen (bv. 1:3:3) en het veld verlaten: ze wordt bewaard; "1:" geeft een foutmelding en verandert niets.
 - [ ] Een bakplan met "Starter voeden" (5 uur): vink die stap 3 uur te vroeg af. "Mengen" begint niet meteen, maar pas na de rest van de 5 uur.
+- [ ] Een bak waarvan het einde voorbij is: Vandaag toont "Je bak is voorbij" met een knop naar Broden.
+- [ ] Na een nieuwe versie van de app opent ze zonder oude bestanden mee te slepen (herlaad twee keer, de app blijft werken ook offline).
 - [ ] Instellingen, Privacy: de verklaring opent en de mailknop opent de mailapp.
 
 ## Recept uit het boek

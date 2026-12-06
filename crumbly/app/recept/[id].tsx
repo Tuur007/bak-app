@@ -5,7 +5,7 @@ import { batardProcess } from '../../src/domain/defaults';
 import { fmtDuration } from '../../src/domain/dates';
 import { newId } from '../../src/domain/ids';
 import { clearRecipeDraft, peekRecipeDraft, stepsToCheck } from '../../src/domain/recipeDraft';
-import { computeRatios, factorForDoughWeight, formatPct, roundGrams } from '../../src/domain/ratios';
+import { computeRatios, factorForDoughWeight, formatPct, recipeSanityWarnings, roundGrams } from '../../src/domain/ratios';
 import { totalMinutes } from '../../src/domain/schedule';
 import type { ProcessStep, Recipe } from '../../src/domain/types';
 import { useCrumbly } from '../../src/store/store';
@@ -141,6 +141,7 @@ export default function ReceptBewerken() {
           <View style={s.resBox}><Txt style={s.resNum}>{formatPct(q.starterPct)}</Txt><Txt v="label">Starter</Txt></View>
           <View style={s.resBox}><Txt style={s.resNum}>{formatPct(q.saltPct)}</Txt><Txt v="label">Zout</Txt></View>
         </View>
+        {recipeSanityWarnings(q).map((w) => <Txt key={w} v="bold" style={s.sanity}>{w}</Txt>)}
         <Txt v="note">Totaal {Math.round(q.doughWeight)} g deeg, {Math.round(q.totalFlour)} g meel. Alles op het totale meel, het meel en water uit de starter tellen mee.</Txt>
         <Gap />
         <Row>
@@ -190,6 +191,7 @@ export default function ReceptBewerken() {
 }
 
 const s = StyleSheet.create({
+  sanity: { color: colors.bor, marginTop: 8 },
   flex: { flex: 1 },
   flex2: { flex: 2 },
   wrap: { flexWrap: 'wrap', marginBottom: 4 },

@@ -151,6 +151,13 @@ gradients of harde schaduwen. Icoon: tarwe-aar met boog (`crumbly/public/icons/i
 - Receptparser, ingrediënten op één regel (`splitIngredientList`, `recipeText.ts`): "500 gr bloem, 350 ml water, 1 el zout" of
   "Deeg: 250 g desem, 600 g bloem" wordt één ingrediënt per regel, enkel als de regel met een hoeveelheid begint (na een kopje met dubbele punt)
   en er minstens twee in staan; bereidingszinnen en genummerde stappen blijven heel. Ook "flour" en "salt" tellen als meel en zout.
+- "Klaar" per verhouding (`thresholdFor`, `starter.ts`): `thresholdHours` geldt bij de standaardverhouding; een voeding met een andere
+  verhouding krijgt een omgerekende drempel (grove tabel van bakkersbronnen: 1:1:1 ongeveer 5 u tot 1:10:10 ongeveer 14,5 u, de bronnen
+  verschillen tot een factor twee). Bij de standaardverhouding verandert er niets.
+- Een bak waarvan het einde voorbij is toont op Vandaag "Je bak is voorbij" met een knop naar Broden, in plaats van de laatste stap.
+- Receptcontrole (`recipeSanityWarnings`, `ratios.ts`): een vraag, geen weigering, bij onwaarschijnlijke getallen (geen meel, hydratatie
+  buiten 40 tot 120%, zout boven 4%, starter boven 60%).
+- Service worker (`public/sw.js`): na een nieuwe schil worden de bundels gewist die de nieuwe pagina niet meer noemt.
 - Nieuwe starter: de kaart "Een nieuwe starter maken" (starterscherm) toont 10 g + meel + water volgens de gekozen verhouding
   (bakboek blz. 44: 1:10:10, 30 °C, ongeveer 2 uur). Crumbly kent nog steeds één starter per account; wie hem krijgt maakt een
   eigen account op een eigen toestel en vult "Gesplitst van" in. Meerdere starters in één account is een groot werk (zie het verslag).
