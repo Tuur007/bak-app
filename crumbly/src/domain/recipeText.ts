@@ -40,6 +40,21 @@ const HEADING_STEPS = /^\s*(bereiding|bereidingswijze|werkwijze|instructies|meth
 /** Is dit een zin uit de bereiding (met een tijd) en geen ingrediënt? Voorkomt valse waarschuwingen. */
 const stepsAt_isStep = (l: string): boolean => durationMinutes(l) !== null && /\b(laat|bak|meng|vouw|rust|rijs|verwarm)\w*/i.test(l);
 
+const QTY_UNIT = '(?:kg|gram|gr\\.?|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?)(?![a-zà-ÿ])';
+/**
+ * Ingrediënten op één regel ("500 gr bloem, 350 ml water, 1 el zout" of "Deeg: 250 g desem, 600 g bloem") worden één per regel.
+ * Enkel als de regel met een hoeveelheid begint (na een kopje met dubbele punt) en er minstens twee in staan; een
+ * bereidingszin ("Meng 500 g bloem en 300 g water") of een genummerde stap ("1 Meng ...") blijft zoals ze is.
+ */
+export function splitIngredientList(line: string): string[] {
+  const body = line.replace(/^\s*[^\d:]{0,25}:\s*/, '');
+  const startsWithQty = new RegExp(`^\\s*(?:[-*•·–]\\s*)?\\d+(?:[.,]\\d+)?\\s*${QTY_UNIT}`, 'i').test(body);
+  const count = (body.match(new RegExp(`\\d+(?:[.,]\\d+)?\\s*${QTY_UNIT}`, 'gi')) ?? []).length;
+  if (!startsWithQty || count < 2) return [line];
+  const parts = body.split(/\s*[,;]\s*(?=\d)/).map((x) => x.trim()).filter(Boolean);
+  return parts.length >= 2 ? parts : [line];
+}
+
 const toNum = (s: string): number => Number(s.replace(',', '.'));
 
 const FRACTIONS: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
@@ -398,7 +413,7 @@ function buildSteps(text: string): Built {
 export function parseRecipeText(input: string): ParsedRecipe {
   const warnings: string[] = [];
   const ignored: string[] = [];
-  const lines = input.replace(/\r/g, '').split('\n').map((l) => l.trim());
+  const lines = input.replace(/\r/g, '').split('\n').map((l) => l.trim()).flatMap(splitIngredientList);
   const nonEmpty = lines.filter(Boolean);
 
   // --- naam
@@ -446,12 +461,12 @@ export function parseRecipeText(input: string): ParsedRecipe {
       starterG += ing.grams;
       const h = /(\d+)\s*%\s*(?:hydratatie|water)/i.exec(l);
       if (h) starterHydration = Number(h[1]);
-    } else if (/zout\b/.test(low)) {
+    } else if (/zout\b|\bsalt\b/.test(low)) {
       if (ing.grams > 0) saltG += ing.grams;
       else { ignored.push(l); warnings.push('Het zout staat in lepels. Vul het in gram in (ongeveer 6 g per afgestreken theelepel, maar weeg het liefst).'); }
     } else if (/\bwater\b/.test(low) && ing.grams > 0) {
       waterG += ing.grams;
-    } else if (/(bloem|meel|volkoren|spelt|rogge|tarwe|durum|griesmeel)/.test(low) && ing.grams > 0) {
+    } else if (/(bloem|meel|flour|volkoren|spelt|rogge|tarwe|durum|griesmeel)/.test(low) && ing.grams > 0) {
       flours.push({ id: newId(), name: cap(ing.rest.replace(/\s*\(.*?\)\s*$/, '').trim() || ing.rest), grams: ing.grams });
     } else {
       ignored.push(l);

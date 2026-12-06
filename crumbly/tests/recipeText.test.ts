@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { durationMinutes, normalizeNumbers, parseIngredientLine, parseRecipeText } from '../src/domain/recipeText.ts';
+import { durationMinutes, normalizeNumbers, parseIngredientLine, parseRecipeText, splitIngredientList } from '../src/domain/recipeText.ts';
 
 const SAMPLE1 = `Klassieke bâtard
 
@@ -296,4 +296,44 @@ test('gescande bladzijde: regels breken midden in een zin en woorden zijn afgebr
   assert.ok(r.process.some((s) => /kamertemperatuur/.test(s.name) && s.minutes === 15), 'afgebroken woord weer heel');
   assert.equal(r.process.filter((s) => /stretch & fold/.test(s.name)).length, 3, 'herhaling over een regelbreuk');
   assert.equal(r.process.filter((s) => s.kind === 'wacht' && s.minutes === 45).length, 3);
+});
+
+// ---- ingrediënten op één regel (gevonden bij de test met fictieve gebruikers, 5 december 2026)
+
+test('ingrediënten op één regel, gescheiden door komma\'s, worden elk een ingrediënt', () => {
+  const r = parseRecipeText('500 gr bloem, 350 ml water, 1 el zout, 2 el desem\nMeng alles. Laat 4 à 5 uur rijzen. Vorm het brood en zet een nacht in de koelkast. Bak 45 minuten.');
+  assert.equal(r.flours.length, 1);
+  assert.equal(r.flours[0].grams, 500);
+  assert.equal(r.waterG, 350);
+  assert.equal(r.starterG, 0, 'de bloem is geen starter meer');
+  assert.ok(r.warnings.some((w) => w.startsWith('Het zout staat in lepels')));
+});
+
+test('twee meelsoorten met een komma ertussen: allebei geteld, ook met een spatie voor de komma', () => {
+  const r = parseRecipeText('Landbrood\n450gr bloem T65 , 50 g volkoren\n350 g water\n100 g desem\n10 g zout\nBereiding\nMeng alles. Laat 4 tot 5 uur bulk rijzen. Vorm, en laat de hele nacht in de koelkast rijzen. Bak 45 min.');
+  assert.deepEqual(r.flours.map((f) => f.grams), [450, 50]);
+  assert.equal(r.process.length, 5, 'de bulk, het vormen en de nacht in de koelkast blijven stappen');
+});
+
+test('een kopje met dubbele punt voor de ingrediënten ("Deeg: 250 g hoofddesem, 600 g bloem, ...")', () => {
+  const r = parseRecipeText('Rogge\nDeeg: 250 g hoofddesem, 600 g bloem, 400 g water, 12 g zout\nMeng en laat 2 uur rusten. Retard 14 u in de koelkast. Bak 40 minuten.');
+  assert.equal(r.starterG, 250);
+  assert.equal(r.flours[0].grams, 600);
+  assert.equal(r.waterG, 400);
+  assert.equal(r.saltG, 12);
+  assert.ok(!r.process.some((s) => /hoofddesem/.test(s.name)), 'de ingrediënten komen niet in een stap terecht');
+  assert.equal(r.process.find((s) => /Retard/.test(s.name))?.kind, 'wacht');
+});
+
+test('een bereidingszin met twee hoeveelheden wordt niet als ingrediëntenlijst gesplitst', () => {
+  assert.deepEqual(splitIngredientList('Meng 500 g bloem, 300 g water en laat 30 minuten rusten'), ['Meng 500 g bloem, 300 g water en laat 30 minuten rusten']);
+  assert.deepEqual(splitIngredientList('1 Meng 500 g bloem, 300 g water'), ['1 Meng 500 g bloem, 300 g water']);
+  assert.deepEqual(splitIngredientList('500 g bloem'), ['500 g bloem']);
+});
+
+test('Engelse woorden voor meel en zout worden herkend', () => {
+  const r = parseRecipeText('Ingredients: 500 g bread flour, 350 g water, 100 g levain, 10 g salt');
+  assert.equal(r.flours[0].grams, 500);
+  assert.equal(r.starterG, 100);
+  assert.equal(r.saltG, 10);
 });

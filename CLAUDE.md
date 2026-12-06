@@ -148,6 +148,9 @@ gradients of harde schaduwen. Icoon: tarwe-aar met boog (`crumbly/public/icons/i
 - `starter.alreadyStrong` ("al sterk"): de leeftijd en de reeks metingen tellen niet voor "klaar om te bakken", tenzij de laatste meting traag was.
 - Privacyverklaring: `src/domain/privacy.ts` en `src/ui/Privacy.tsx` (Instellingen en aanmeldscherm). Wissen gaat per mail
   (het account is gedeeld met Recepten, Tuin en Op Pad). Klopt de tekst niet meer met wat de app doet, pas hem dan aan.
+- Receptparser, ingrediënten op één regel (`splitIngredientList`, `recipeText.ts`): "500 gr bloem, 350 ml water, 1 el zout" of
+  "Deeg: 250 g desem, 600 g bloem" wordt één ingrediënt per regel, enkel als de regel met een hoeveelheid begint (na een kopje met dubbele punt)
+  en er minstens twee in staan; bereidingszinnen en genummerde stappen blijven heel. Ook "flour" en "salt" tellen als meel en zout.
 - Nieuwe starter: de kaart "Een nieuwe starter maken" (starterscherm) toont 10 g + meel + water volgens de gekozen verhouding
   (bakboek blz. 44: 1:10:10, 30 °C, ongeveer 2 uur). Crumbly kent nog steeds één starter per account; wie hem krijgt maakt een
   eigen account op een eigen toestel en vult "Gesplitst van" in. Meerdere starters in één account is een groot werk (zie het verslag).
