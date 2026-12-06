@@ -44,7 +44,7 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
         <Button style={st.flex} v="green" label="Verdubbeld" onPress={() => markPeak()} disabled={!r.waitingForPeak} />
       </Row>
       <Txt v="note" style={st.hint}>
-        {r.waitingForPeak ? `Tik op "Verdubbeld" zodra ${starter.name} dubbel zo hoog staat. Te laat getikt? Pas het uur aan in de lijst.` : `Na het voeden tik je op "Gevoed". Zo leert de app hoe snel ${starter.name} is.`}
+        {r.waitingForPeak ? `Staat ${starter.name} dubbel zo hoog als bij het voeden? Tik dan op "Verdubbeld". Te laat getikt? Pas het uur aan in het logboek.` : `Na het voeden tik je op "Gevoed". Zo leert de app hoe snel ${starter.name} is.`}
       </Txt>
 
       {feedNote}
@@ -73,7 +73,7 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
         <Gap />
         <LocationControl starter={starter} now={now} />
         <Gap />
-        <NumberField label="In de koelkast voeden om de (dagen)" value={starter.fridgeFeedDays ?? DEFAULT_FRIDGE_FEED_DAYS} min={1} integer onCommit={(n) => updateStarter({ fridgeFeedDays: n })} />
+        <NumberField label="Voeden in de koelkast: om de hoeveel dagen?" value={starter.fridgeFeedDays ?? DEFAULT_FRIDGE_FEED_DAYS} min={1} integer onCommit={(n) => updateStarter({ fridgeFeedDays: n })} />
         <Txt v="note">In de koelkast komt de herinnering om te voeden niet elke dag maar om de zoveel dagen. Voedingen in de koelkast, en de eerste erna, tellen niet mee voor "klaar om te bakken".</Txt>
       </Card>
 
@@ -144,7 +144,7 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
         ) : null}
         <Gap />
         <Row>
-          <NumberField style={st.flex} label="Voeden om de (uur)" value={starter.feedIntervalHours} min={1} onCommit={(n) => updateStarter({ feedIntervalHours: n })} />
+          <NumberField style={st.flex} label="Herinnering om te voeden: om de hoeveel uur?" value={starter.feedIntervalHours} min={1} onCommit={(n) => updateStarter({ feedIntervalHours: n })} />
           <NumberField style={st.flex} label="Klaar binnen (uur, bij je standaardverhouding)" value={starter.thresholdHours} min={1} onCommit={(n) => updateStarter({ thresholdHours: n })} />
         </Row>
         <NumberField label="Zoveel keer op rij" value={starter.streakNeeded} min={1} integer onCommit={(n) => updateStarter({ streakNeeded: n })} />

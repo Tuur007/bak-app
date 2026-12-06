@@ -29,6 +29,7 @@ export function StepCard({ bake, now, showName, showPlanLink }: { bake: Bake; no
     <Card tone={loud ? 'punch' : 'card'}>
       <Txt v="folio" style={loud ? c.onPunchMuted : undefined}>{h.label}{showName ? ` · ${bake.recipeName}` : ''}</Txt>
       <Txt v="h2" style={[c.mt, light]}>{h.title}</Txt>
+      {h.label !== 'Nu' && h.msUntil !== null && h.msUntil > 0 && h.msUntil < 6 * 3600_000 ? <Txt v="note" style={[c.mt, light]}>Nog te gaan</Txt> : null}
       <Txt v="title" style={[c.count, light]}>{count}</Txt>
       {h.waiting && h.at ? <Txt v="note" style={c.mb}>{h.nextName ? `Daarna: ${h.nextName.toLowerCase()}, gepland om ${fmtTime(h.at)}.` : `Gepland tot ${fmtTime(h.at)}.`}</Txt> : null}
 

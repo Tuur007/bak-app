@@ -181,6 +181,8 @@ gradients of harde schaduwen. Icoon: tarwe-aar met boog (`crumbly/public/icons/i
 
 - Ronde 2 na de proef met nieuwe gebruikers (6 december 2026): elke starter op Vandaag heeft dezelfde bediening ("X is gevoed", plek); "Nieuwe starter maken" staat op Vandaag en opent het tabblad Starter met de kaart open, de naam is verplicht; het tabblad heet "Starters" zodra er extra's zijn; "Met een andere verhouding voeden" laat het uur kiezen (nu, 1 of 2 uur geleden); de standaardverhouding heet "Voor elke voeding vanaf nu". Op het starterscherm: plek vóór logboek.
 
+- Ronde 3 en 4 (6 december 2026): knoppen "Ik heb X gevoed" en "X staat dubbel zo hoog" (op Jean blijft "Verdubbeld", het woord uit haar bakboek, met uitleg), "Nog te gaan" bij de aftelling; iconen in de onderbalk en tekeningen voor lege schermen en recepten (`src/ui/Illustrations.tsx`); venster "Wat is er nieuw" (`src/domain/whatsNew.ts`, `src/ui/WhatsNew.tsx`, per toestel onthouden in AsyncStorage `crumbly.whatsNewSeen`; een nieuwe nota = bovenaan `NOTES` met hoger `id`, pas schrijven als het live staat).
+
 ## Online
 Vercel-project `crumbly` (team tuur007s-projects), Root Directory `crumbly`, Node 22.
 Productie: https://crumbly.vercel.app (na merge naar main). Previews achter de Vercel-login.

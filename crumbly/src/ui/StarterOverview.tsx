@@ -41,7 +41,7 @@ function ExtraRow({ x, now }: { x: Starter; now: Date }) {
         <Tag label={household?.role === 'lid' || household?.role === 'eigenaar' ? 'Van het gezin' : 'Van jou'} tone="own" />
       </View>
       <Row style={st.mt}>
-        <Button small label={`${x.name} is gevoed`} onPress={() => feed()} />
+        <Button small label={`Ik heb ${x.name} gevoed`} onPress={() => feed()} />
       </Row>
       {note}
       <View style={st.loc}>
@@ -82,7 +82,7 @@ export function StarterOverview({ now }: { now: Date }) {
         <Tag label={household?.role === 'lid' ? 'Van het gezin' : household?.role === 'eigenaar' ? 'Van het gezin' : 'Van jou'} tone="own" />
       </Pressable>
       <Row style={st.mt}>
-        <Button small label={`${starter.name} is gevoed`} onPress={() => feedOwn()} />
+        <Button small label={`Ik heb ${starter.name} gevoed`} onPress={() => feedOwn()} />
       </Row>
       {ownNote}
       <View style={st.loc}>
@@ -115,14 +115,11 @@ export function StarterOverview({ now }: { now: Date }) {
           <Field label="Naam van jouw starter" value={starter.name} onChange={(v) => updateStarter({ name: v })} onBlur={() => { if (starter.name.trim() === '') updateStarter({ name: 'Jean' }); }} />
           {naming ? <Button small v="green" label="Klaar" onPress={() => setNaming(false)} /> : null}
         </View>
-      ) : generic ? (
-        <Row style={st.mt}>
-          <Button small v="ghost" label="Eigen naam kiezen" onPress={() => setNaming(true)} />
-        </Row>
       ) : null}
 
       <Row style={st.actions}>
         <Button small v="outline" label="Nieuwe starter maken" onPress={() => router.navigate({ pathname: '/jean', params: { nieuw: '1' } })} />
+        {!shouldName && generic && mine.length === 0 ? <Button small v="ghost" label="Eigen naam kiezen" onPress={() => setNaming(true)} /> : null}
         {peers.length === 0 && (!household || household.role === 'geen') ? <Button small v="ghost" label="Delen of koppelen" onPress={() => router.push('/koppelen')} /> : null}
       </Row>
     </Card>

@@ -8,6 +8,7 @@ import { useCrumbly } from '../../src/store/store';
 import { Button, Card, Chip, Field, Row, Screen, Txt } from '../../src/ui/kit';
 import { colors, space } from '../../src/ui/theme';
 import { useNow } from '../../src/ui/widgets';
+import { WheatArch } from '../../src/ui/Illustrations';
 
 const CRUMBS: { v: CrumbKind; label: string }[] = [
   { v: 'dicht', label: 'Dicht' },
@@ -127,6 +128,7 @@ export default function Broden() {
       <LooseBread />
       {done.length === 0 && open.length === 0 && running.length === 0 ? (
         <Card tone="blush">
+          <View style={b.art}><WheatArch size={80} /></View>
           <Txt v="h2">Nog geen broden</Txt>
           <Txt style={b.mt}>Na je eerste bak hou je hier in drie tikken bij hoe hij werd, of noteer je hierboven een brood dat je zonder plan bakte. Wat je bij "volgende keer" schrijft, zie je terug op het startscherm.</Txt>
         </Card>
@@ -150,6 +152,7 @@ export default function Broden() {
 }
 
 const b = StyleSheet.create({
+  art: { alignItems: 'center', marginBottom: space(1) },
   flex: { flex: 1 },
   mt: { marginTop: space(1) },
   wrap: { flexWrap: 'wrap', gap: 0 },

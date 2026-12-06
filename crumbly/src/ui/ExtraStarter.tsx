@@ -41,7 +41,7 @@ export function ExtraStarter({ id, top }: { id: string; top: ReactNode }) {
         <Button style={st.flex} v="green" label="Verdubbeld" onPress={() => markPeak(undefined, id)} disabled={!r.waitingForPeak} />
       </Row>
       <Txt v="note" style={st.hint}>
-        {r.waitingForPeak ? `Tik op "Verdubbeld" zodra ${x.name} dubbel zo hoog staat. Te laat getikt? Pas het uur aan in de lijst.` : `Na het voeden tik je op "Gevoed". Crumbly noteert de voeding van ${x.name} niet zelf.`}
+        {r.waitingForPeak ? `Staat ${x.name} dubbel zo hoog als bij het voeden? Tik dan op "Verdubbeld". Te laat getikt? Pas het uur aan in het logboek.` : `Na het voeden tik je op "Gevoed". Crumbly noteert de voeding van ${x.name} niet zelf.`}
       </Txt>
       {feedNote}
       <FeedOtherRatio feed={feed} feeds={feeds} starter={x} />
@@ -79,7 +79,7 @@ export function ExtraStarter({ id, top }: { id: string; top: ReactNode }) {
         <Gap />
         <LocationControl starter={x} now={now} />
         <Gap />
-        <NumberField label="In de koelkast voeden om de (dagen)" value={x.fridgeFeedDays ?? DEFAULT_FRIDGE_FEED_DAYS} min={1} integer onCommit={(n) => patch({ fridgeFeedDays: n })} />
+        <NumberField label="Voeden in de koelkast: om de hoeveel dagen?" value={x.fridgeFeedDays ?? DEFAULT_FRIDGE_FEED_DAYS} min={1} integer onCommit={(n) => patch({ fridgeFeedDays: n })} />
       </Card>
 
       <Card>
@@ -87,7 +87,7 @@ export function ExtraStarter({ id, top }: { id: string; top: ReactNode }) {
         <Txt v="label" style={st.mt}>Standaardverhouding (voor "Gevoed")</Txt>
         <RatioPicker value={x.defaultRatio} onPick={(rr) => patch({ defaultRatio: rr })} customLabel="Andere standaard, dan het veld verlaten" />
         <Row>
-          <NumberField style={st.flex} label="Voeden om de (uur)" value={x.feedIntervalHours} min={1} onCommit={(n) => patch({ feedIntervalHours: n })} />
+          <NumberField style={st.flex} label="Herinnering om te voeden: om de hoeveel uur?" value={x.feedIntervalHours} min={1} onCommit={(n) => patch({ feedIntervalHours: n })} />
           <NumberField style={st.flex} label="Klaar binnen (uur)" value={x.thresholdHours} min={1} onCommit={(n) => patch({ thresholdHours: n })} />
         </Row>
         <NumberField label="Zoveel keer op rij" value={x.streakNeeded} min={1} integer onCommit={(n) => patch({ streakNeeded: n })} />

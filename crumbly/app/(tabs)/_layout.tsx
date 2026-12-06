@@ -3,6 +3,7 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCrumbly } from '../../src/store/store';
+import { TabIcon, type TabIconName } from '../../src/ui/Illustrations';
 import { colors, fonts } from '../../src/ui/theme';
 
 const LABELS: Record<string, string> = { index: 'Vandaag', jean: 'Starter', recepten: 'Recepten', plan: 'Plan', broden: 'Broden' };
@@ -29,6 +30,7 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
             style={t.tab}
           >
             <View style={[t.mark, on && t.markOn]} />
+            <TabIcon name={r.name as TabIconName} color={on ? colors.ter : colors.mut} />
             <Text style={[t.label, on && t.labelOn]} numberOfLines={1}>{label}</Text>
           </Pressable>
         );
@@ -51,8 +53,8 @@ export default function TabsLayout() {
 
 const t = StyleSheet.create({
   bar: { flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 6 },
-  tab: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
-  mark: { width: 24, height: 4, borderRadius: 2, marginBottom: 6, backgroundColor: 'transparent' },
+  tab: { flex: 1, minHeight: 60, alignItems: 'center', justifyContent: 'center' },
+  mark: { width: 24, height: 4, borderRadius: 2, marginBottom: 4, backgroundColor: 'transparent' },
   markOn: { backgroundColor: colors.bor },
   label: { fontFamily: fonts.bold, fontSize: 12, color: colors.mut },
   labelOn: { color: colors.ter },
