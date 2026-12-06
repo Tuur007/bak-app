@@ -171,10 +171,10 @@ gradients of harde schaduwen. Icoon: tarwe-aar met boog (`crumbly/public/icons/i
   Een extra starter heeft wel wekker (`voeden:<id>:<tijd>`), plek (koelkast), logboek, verhouding per voeding en een eigen "klaar"; GEEN automatische
   voeding, geen vraag naar de verdubbeling (`PeakQuestion`), geen gekoppelde weergave (`bak_get_linked` geeft enkel `starter` en `feed`; de
   ander ziet dus enkel je eerste starter) en geen bakplan op een andere starter dan de eerste (`bakProcess`, wekkers en opfrissen gaan over de eerste).
-  Hoogstens 8 extra's (`MAX_EXTRA_STARTERS`), verwijderen zet `deletedAt`. **Databank:** migratie `20261206120000_crumbly_meer_starters.sql` (enkel de
-  CHECK op `bak_items.kind` wordt ruimer, test `supabase/tests/crumbly_meer_starters_test.sql`, ook in `run-local.sh`). Zolang ze niet is toegepast
+  Hoogstens 8 extra's (`MAX_EXTRA_STARTERS`), verwijderen zet `deletedAt`. **Databank:** migratie `20261206120000_crumbly_meer_starters.sql` (toegepast; enkel de
+  CHECK op `bak_items.kind` wordt ruimer, test `supabase/tests/crumbly_meer_starters_test.sql`, ook in `run-local.sh`). Zolang ze niet staat (bv. in een andere omgeving)
   versturen `syncCore.ts` de extra soorten apart: de databank weigert ze, ze blijven in de wachtrij en de rest synchroniseert gewoon
-  (regressietest in `tests/sync.test.ts`). Toepassen vraagt Tuurs ok.
+  (regressietest in `tests/sync.test.ts`). Toegepast op 6 december 2026 (na een proef in een teruggedraaide transactie).
 
 - Receptparser, Engelse recepten (6 december 2026): `recipeText.ts` leest ook Engelse kopjes (Ingredients, Instructions, Method), eenheden (tbsp, tsp, oz, lb; oz en lb worden gram), tijden (hours, mins, half an hour, overnight) en bevelen (mix, fold, shape, retard, bake, preheat). Stapnamen blijven in de taal van de tekst; de waarschuwingen zijn Nederlands. Een losse "rest of the water" is geen wachtstap (enkel "let rest", "rest for", "rise", "proof" e.d.). Cups blijven niet ondersteund: de regel krijgt de waarschuwing "niet in gram of ml".
 
