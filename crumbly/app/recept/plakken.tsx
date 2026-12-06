@@ -7,6 +7,7 @@ import { formatPct, recipeRatios } from '../../src/domain/ratios';
 import { parseRecipeText } from '../../src/domain/recipeText';
 import { setRecipeDraft } from '../../src/domain/recipeDraft';
 import { totalMinutes } from '../../src/domain/schedule';
+import { asLink, fetchRecipeText } from '../../src/services/recipeLink';
 import { Button, Card, Field, Gap, Screen, Txt } from '../../src/ui/kit';
 import { colors, space } from '../../src/ui/theme';
 
@@ -14,6 +15,24 @@ import { colors, space } from '../../src/ui/theme';
 export default function ReceptPlakken() {
   const router = useRouter();
   const [text, setText] = useState('');
+  const [source, setSource] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const link = asLink(text);
+  const fetchLink = async (): Promise<void> => {
+    if (!link) return;
+    setBusy(true);
+    setErr('');
+    try {
+      const r = await fetchRecipeText(link);
+      setText(r.text);
+      setSource(link);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Ophalen is niet gelukt. Plak de tekst van het recept.');
+    } finally {
+      setBusy(false);
+    }
+  };
   const parsed = useMemo(() => (text.trim().length > 20 ? parseRecipeText(text) : null), [text]);
 
   // Niet bewaren: eerst nakijken en verbeteren in de editor. Pas daar bewaar je het recept.
@@ -22,8 +41,8 @@ export default function ReceptPlakken() {
     setRecipeDraft({
       recipe: {
         id: newId(),
-        name: parsed.name || 'Recept uit mijn boek',
-        source: 'Uit tekst gemaakt',
+        name: parsed.name || 'Nieuw recept',
+        source: source ?? 'Uit tekst gemaakt',
         flours: parsed.flours.length > 0 ? parsed.flours : [{ id: newId(), name: 'Bloem', grams: 0 }],
         waterG: parsed.waterG,
         starterG: parsed.starterG,
@@ -43,12 +62,20 @@ export default function ReceptPlakken() {
   const q = parsed ? recipeRatios({ flours: parsed.flours, waterG: parsed.waterG, starterG: parsed.starterG, starterHydration: parsed.starterHydration, saltG: parsed.saltG }) : null;
 
   return (
-    <Screen folio="Recept" title="Recept uit je boek" sub="Plak de tekst, Crumbly maakt er een bakschema van. Jij kijkt het na." right={<Button small v="ghost" label="Sluiten" onPress={() => router.back()} />}>
+    <Screen folio="Recept" title="Recept toevoegen" sub="Plak een link of de tekst van een recept, uit een boek, een website of een bericht. Crumbly maakt er een bakschema van. Jij kijkt het na." right={<Button small v="ghost" label="Sluiten" onPress={() => router.back()} />}>
       <Card tone="blush">
-        <Txt v="bold">Foto van de bladzijde?</Txt>
+        <Txt v="bold">Foto van een bladzijde of een scherm?</Txt>
         <Txt style={st.mt}>Tik in het vak hieronder en kies "Tekst scannen" (het cameraicoon), of houd je vinger in het vak. Richt je iPhone op de bladzijde en tik op "Voeg in". Lukt dat niet: kopieer de tekst uit een foto in de Foto's-app (houd je vinger op de tekst), en plak ze hier.</Txt>
       </Card>
-      <Field label="Het recept (ingrediënten en bereiding)" value={text} onChange={setText} multiline placeholder={'Klassieke bâtard\n\nIngrediënten\n500 g bloem\n350 g water\n100 g starter\n10 g zout\n\nBereiding\n1. Meng ... en laat 30 minuten rusten.'} />
+      <Field label="Een link, of de tekst van het recept" value={text} onChange={(v) => { setText(v); setSource(null); setErr(''); }} multiline placeholder={'Klassieke bâtard\n\nIngrediënten\n500 g bloem\n350 g water\n100 g starter\n10 g zout\n\nBereiding\n1. Meng ... en laat 30 minuten rusten.'} />
+
+      {link ? (
+        <>
+          <Button label={busy ? 'Even geduld...' : 'Haal het recept op'} onPress={() => void fetchLink()} disabled={busy} />
+          <Txt v="note">Crumbly leest de ingrediënten en de bereiding van de pagina. Lukt dat niet (sommige websites laten dat niet toe), plak dan de tekst van het recept.</Txt>
+        </>
+      ) : null}
+      {err ? <Card tone="blush"><Txt>{err}</Txt></Card> : null}
 
       {parsed && q ? (
         <>
@@ -92,8 +119,8 @@ export default function ReceptPlakken() {
           <Button label="Nakijken en verbeteren" onPress={review} />
           <Txt v="note" style={st.center}>Er wordt nog niets bewaard. In het volgende scherm pas je ingrediënten, tijden, volgorde en wekkers aan, en bewaar je het recept zelf.</Txt>
         </>
-      ) : (
-        <Txt v="note">Plak eerst de tekst van je recept (minstens een paar regels).</Txt>
+      ) : link ? null : (
+        <Txt v="note">Plak een link of de tekst van je recept (minstens een paar regels).</Txt>
       )}
       <Gap />
     </Screen>

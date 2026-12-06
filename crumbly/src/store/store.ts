@@ -50,7 +50,7 @@ export interface CrumblyState {
   /** `starterId`: een extra starter; zonder = de eerste starter. */
   updateStarter: (patch: Partial<Starter>, starterId?: string) => void;
   /** Maakt een nieuwe starter van een beetje van `parentId` (standaard de eerste). Geeft zijn id, of null bij te veel starters. */
-  addExtraStarter: (name: string, parentId?: string) => string | null;
+  addExtraStarter: (name: string, parentId?: string, fresh?: boolean) => string | null;
   /** Verwijdert een extra starter (hij blijft in de cloud als verwijderd, zodat een ander toestel hem ook weghaalt). */
   deleteExtraStarter: (id: string) => void;
   /** Noteert een voeding en geeft haar id (om ongedaan te maken). */
@@ -188,10 +188,10 @@ export const useCrumbly = create<CrumblyState>()(
             touch(s, t.kind, t.st.id);
           }),
 
-        addExtraStarter: (name, parentId) => {
+        addExtraStarter: (name, parentId, fresh = false) => {
           const parent = (parentId ? findStarter(get(), parentId)?.st : null) ?? get().starter;
           if (!parent || liveExtras(get().extras).length >= MAX_EXTRA_STARTERS) return null;
-          const x = newExtraStarter(parent, name);
+          const x = newExtraStarter(parent, name, new Date(), fresh);
           set((s) => {
             s.extras.push(x);
             touch(s, 'starter_extra', x.id);

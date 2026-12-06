@@ -173,6 +173,8 @@ export interface AwayPeriod {
 export interface Settings {
   homeWindows: HomeWindow[];
   feedReminder: boolean;
+  /** Bij het voeden altijd zelf de verhouding kiezen (standaard aan: leeg telt als aan). */
+  askRatio?: boolean;
   /** Eerste-keer-hulp is gezien. */
   onboarded?: boolean;
   /** Laatst gebruikte keukentemperatuur. */

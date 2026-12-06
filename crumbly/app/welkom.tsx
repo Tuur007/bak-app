@@ -162,9 +162,9 @@ export default function Welkom() {
 
       <Card>
         <Txt v="folio">4. Je eigen recept</Txt>
-        <Txt style={st.mt}>Crumbly bevat een voorbeeld, maar de tijden daarin zijn een vertrekpunt. Zet het recept uit je boek om: plak de tekst of scan de bladzijde, en Crumbly maakt er een bakschema van.</Txt>
+        <Txt style={st.mt}>Crumbly bevat een voorbeeld, maar de tijden daarin zijn een vertrekpunt. Voeg een eigen recept toe: plak een link of de tekst, of scan een bladzijde, en Crumbly maakt er een bakschema van.</Txt>
         <Gap />
-        <Button label="Recept uit mijn boek omzetten" onPress={() => done('/recept/plakken')} />
+        <Button label="Recept toevoegen" onPress={() => done('/recept/plakken')} />
         <Button v="outline" label="Zelf invullen" onPress={() => done('/recepten')} />
         <Button v="outline" label="Eerst rondkijken" onPress={() => done('/')} />
       </Card>

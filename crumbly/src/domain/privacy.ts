@@ -29,6 +29,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
       'Op je toestel, zodat de app ook zonder internet werkt.',
       'Bij Supabase, in een datacenter in Ierland (Europese Unie), zodat je gegevens op elk toestel dezelfde zijn.',
       'De web-app komt van Vercel. Zoals bij elke website ziet die server je IP-adres.',
+      'Plak je een link van een recept, dan haalt onze server bij Vercel die pagina één keer op om het recept te lezen. De link en de pagina worden niet bewaard.',
       'Meldingen gaan via de pushdienst van je toestel (Apple of Google). Die ziet dat er een melding komt, maar de tekst gaat versleuteld mee.',
       'Maak je een nieuw account, dan krijgt de maker een e-mail met je e-mailadres (verstuurd via Resend), zodat hij weet dat er een nieuwe gebruiker is.',
     ],

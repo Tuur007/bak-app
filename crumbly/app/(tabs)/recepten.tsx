@@ -33,11 +33,11 @@ export default function Recepten() {
       {recipes.every((r) => r.isExample) ? (
         <View style={s.empty}>
           <WheatArch />
-          <Txt v="bold" style={s.center}>Begin met een recept uit je eigen boek</Txt>
-          <Txt v="note" style={s.center}>Neem een foto van de bladzijde of plak de tekst. Crumbly zet hem om in stappen en gram, en jij kijkt na.</Txt>
+          <Txt v="bold" style={s.center}>Begin met een eigen recept</Txt>
+          <Txt v="note" style={s.center}>Plak een link of de tekst, of neem een foto van een bladzijde. Crumbly zet het om in stappen en gram, en jij kijkt na.</Txt>
         </View>
       ) : null}
-      <Button label="Recept uit mijn boek omzetten" onPress={() => router.push('/recept/plakken')} />
+      <Button label="Recept toevoegen (link, tekst of foto)" onPress={() => router.push('/recept/plakken')} />
       <Button v="outline" label="Recept zelf invullen" onPress={() => router.push('/recept/nieuw')} />
     </Screen>
   );

@@ -9,7 +9,7 @@ import { ageDays, liveFeeds, readiness } from '../domain/starter';
 import { locationLabel, locationSince } from '../domain/location';
 import { feedsOfExtra, liveExtras } from '../domain/extras';
 import type { Starter } from '../domain/types';
-import { LocationControl, useFeedWithUndo } from './StarterActions';
+import { FeedButton, LocationControl } from './StarterActions';
 import { useCrumbly } from '../store/store';
 import { Button, Card, Field, Row, Txt } from './kit';
 import { colors, radius, space } from './theme';
@@ -28,7 +28,6 @@ function ExtraRow({ x, now }: { x: Starter; now: Date }) {
   const household = useCrumbly((s) => s.household);
   const extraFeeds = useCrumbly((s) => s.extraFeeds);
   const feeds = feedsOfExtra(extraFeeds, x.id);
-  const { feed, note } = useFeedWithUndo(x.id);
   const r = readiness(x, feeds, now);
   const last = liveFeeds(feeds).pop();
   return (
@@ -40,10 +39,9 @@ function ExtraRow({ x, now }: { x: Starter; now: Date }) {
         </Pressable>
         <Tag label={household?.role === 'lid' || household?.role === 'eigenaar' ? 'Van het gezin' : 'Van jou'} tone="own" />
       </View>
-      <Row style={st.mt}>
-        <Button small label={`Ik heb ${x.name} gevoed`} onPress={() => feed()} />
-      </Row>
-      {note}
+      <View style={st.mt}>
+        <FeedButton label={`Ik heb ${x.name} gevoed`} starter={x} feeds={feeds} starterId={x.id} />
+      </View>
       <View style={st.loc}>
         <LocationControl starter={x} now={now} compact />
       </View>
@@ -60,7 +58,6 @@ export function StarterOverview({ now }: { now: Date }) {
   const updateStarter = useCrumbly((s) => s.updateStarter);
   const household = useCrumbly((s) => s.household);
   const [naming, setNaming] = useState(false);
-  const { feed: feedOwn, note: ownNote } = useFeedWithUndo();
   if (!starter) return null;
 
   const own = readiness(starter, feeds, now);
@@ -81,10 +78,9 @@ export function StarterOverview({ now }: { now: Date }) {
         </View>
         <Tag label={household?.role === 'lid' ? 'Van het gezin' : household?.role === 'eigenaar' ? 'Van het gezin' : 'Van jou'} tone="own" />
       </Pressable>
-      <Row style={st.mt}>
-        <Button small label={`Ik heb ${starter.name} gevoed`} onPress={() => feedOwn()} />
-      </Row>
-      {ownNote}
+      <View style={st.mt}>
+        <FeedButton label={`Ik heb ${starter.name} gevoed`} starter={starter} feeds={feeds} />
+      </View>
       <View style={st.loc}>
         <LocationControl starter={starter} now={now} compact />
       </View>

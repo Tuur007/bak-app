@@ -13,7 +13,7 @@ import { liveRecipes, plannedBakes, useCrumbly } from '../../src/store/store';
 import { Button, Card, Gap, Row, Screen, Txt } from '../../src/ui/kit';
 import { space } from '../../src/ui/theme';
 import { StarterOverview } from '../../src/ui/StarterOverview';
-import { FeedOtherRatio, LocationControl, useFeedWithUndo } from '../../src/ui/StarterActions';
+import { FeedButton, FeedOtherRatio, LocationControl, useFeedWithUndo } from '../../src/ui/StarterActions';
 import { backFromAwayWithFridge, DEFAULT_FRIDGE_FEED_DAYS } from '../../src/domain/location';
 import { PeakQuestion } from '../../src/ui/PeakQuestion';
 import { StepCard } from '../../src/ui/StepCard';
@@ -189,7 +189,7 @@ export default function Vandaag() {
           {starter.autoFeedAt && starter.location !== 'koelkast' ? (
             <>
               <Txt v="note" style={s.mt}>Crumbly noteert de voeding zelf, elke dag om {starter.autoFeedAt}. Af en toe vraagt hij hoe snel {starter.name} verdubbelde. Voedde je op een ander moment of met een andere verhouding? Noteer dan zelf een voeding.</Txt>
-              <Button small v="outline" label={`Ik heb ${starter.name} extra gevoed`} onPress={() => feed()} style={s.left} />
+              <FeedButton label={`Ik heb ${starter.name} extra gevoed`} starter={starter} feeds={feeds} v="outline" />
               {feedNote}
               <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
             </>

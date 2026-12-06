@@ -4,6 +4,16 @@ export interface Note { id: number; title: string; items: string[] }
 /** Nieuwste bovenaan, met een hoger `id`. Schrijf er pas een bij als de verandering echt live staat. */
 export const NOTES: Note[] = [
   {
+    id: 3,
+    title: 'Nieuw in Crumbly',
+    items: [
+      'De starterpagina heeft tegels: Logboek, Waar staat hij, Nieuwe pot, Voeden, Grafiek en Over. Tik op een tegel om dat onderdeel te openen.',
+      'Een nieuwe pot met 10 g van je starter blijft dezelfde starter: je noteert hem als voeding bij Jeanine of Jean. Alleen een starter die je met enkel bloem en water begint, is een aparte starter.',
+      'Na "Ik heb gevoed" kies je zelf het uur en de verhouding. Er wordt niets meer automatisch genoteerd. Wil je liever één tik, zet het uit in Instellingen.',
+      'Een recept toevoegen kan met een link of met geplakte tekst. Crumbly maakt er een bakschema van en jij kijkt het na.',
+    ],
+  },
+  {
     id: 2,
     title: 'Wat is er nieuw',
     items: [

@@ -10,7 +10,7 @@ import type { Feed, Starter } from './types';
 export const MAX_EXTRA_STARTERS = 8;
 
 /** Een nieuwe starter, gemaakt van een beetje van `parent` (bakboek blz. 44: 10 g, meel en water). */
-export function newExtraStarter(parent: Starter, name: string, now: Date = new Date()): Starter {
+export function newExtraStarter(parent: Starter, name: string, now: Date = new Date(), fresh = false): Starter {
   const clean = name.trim() === '' ? `${parent.name} 2` : name.trim();
   const day = toDayString(now);
   return {
@@ -22,11 +22,10 @@ export function newExtraStarter(parent: Starter, name: string, now: Date = new D
     thresholdHours: parent.thresholdHours,
     streakNeeded: parent.streakNeeded,
     // Komt hij van een starter die al sterk was, dan is hij het ook (de gebruiker kan het uitzetten).
-    ...(parent.alreadyStrong ? { alreadyStrong: true } : {}),
+    ...(parent.alreadyStrong && !fresh ? { alreadyStrong: true } : {}),
     location: 'kamer',
-    parentId: parent.id,
-    splitFrom: parent.name,
-    splitOn: day,
+    // Een echt nieuwe starter (enkel bloem en water) is van niemand gesplitst.
+    ...(fresh ? {} : { parentId: parent.id, splitFrom: parent.name, splitOn: day }),
     updatedAt: now.toISOString(),
   };
 }

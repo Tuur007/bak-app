@@ -85,11 +85,41 @@ export function DefaultRatioControl({ value, onPick }: { value: string; onPick: 
   );
 }
 
-/** "Met een andere verhouding voeden": elke keuze noteert meteen een voeding met die verhouding, enkel voor deze keer. */
-export function FeedOtherRatio({ feed, feeds, starter }: { feed: (ratio?: string, minutesAgo?: number) => void; feeds: Feed[]; starter: Starter }) {
+/**
+ * De knop om te noteren dat je voedde. Met "altijd de verhouding vragen" (standaard) kies je na de tik zelf wanneer en met welke
+ * verhouding; er wordt niets automatisch genoteerd. Staat dat uit, dan noteert één tik de standaardverhouding.
+ */
+export function FeedButton({ label, starter, feeds, starterId, small = true, v = 'primary' }: { label: string; starter: Starter; feeds: Feed[]; starterId?: string; small?: boolean; v?: 'primary' | 'green' | 'outline' }) {
+  const ask = useCrumbly((s) => s.settings.askRatio !== false);
+  const { feed, note } = useFeedWithUndo(starterId);
   const [open, setOpen] = useState(false);
   const [ago, setAgo] = useState(0);
   const lastRatio = liveFeeds(feeds).slice(-1)[0]?.ratio;
+  return (
+    <View>
+      <Button small={small} v={v} label={open ? 'Toch niet voeden' : label} onPress={() => { if (ask) { setOpen(!open); setAgo(0); } else feed(); }} />
+      {open ? (
+        <View style={st.mt}>
+          <Txt v="label">Wanneer voedde je?</Txt>
+          <Row style={st.wrapRow}>
+            {[[0, 'Nu'], [60, '1 uur geleden'], [120, '2 uur geleden']].map(([m, l]) => <Chip key={String(m)} label={String(l)} on={ago === m} onPress={() => setAgo(Number(m))} />)}
+          </Row>
+          <Txt v="label">Met welke verhouding (starter:meel:water)?</Txt>
+          <RatioPicker onPick={(r) => { feed(r, ago); setOpen(false); setAgo(0); }} extra={lastRatio ? [lastRatio] : []} customLabel="Andere verhouding, bv. 1:3:3" actionLabel="Noteer deze verhouding" />
+        </View>
+      ) : null}
+      {note}
+    </View>
+  );
+}
+
+/** "Met een andere verhouding voeden": elke keuze noteert meteen een voeding met die verhouding, enkel voor deze keer. */
+export function FeedOtherRatio({ feed, feeds, starter }: { feed: (ratio?: string, minutesAgo?: number) => void; feeds: Feed[]; starter: Starter }) {
+  const ask = useCrumbly((s) => s.settings.askRatio !== false);
+  const [open, setOpen] = useState(false);
+  const [ago, setAgo] = useState(0);
+  const lastRatio = liveFeeds(feeds).slice(-1)[0]?.ratio;
+  if (ask) return null; // de knop "Ik heb gevoed" vraagt de verhouding zelf
   return (
     <View style={st.mt}>
       <Button small v="ghost" label={open ? 'Verhouding verbergen' : `Met een andere verhouding voeden (standaard ${starter.defaultRatio})`} onPress={() => setOpen(!open)} style={st.left} />
