@@ -15,7 +15,7 @@ import { computeRatios } from '../domain/ratios';
 import { completeStep, delayOpen, endOf, finishWaitNow, planBackward, reopenStep, shiftForReturn, startNow } from '../domain/schedule';
 import { adjustForTemperature } from '../domain/temperature';
 import { dueAutoFeeds, liveFeeds } from '../domain/starter';
-import { MAX_EXTRA_STARTERS, feedsOfExtra, liveExtras, newExtraStarter } from '../domain/extras';
+import { MAX_EXTRA_STARTERS, feedsOfExtra, liveExtras, newExtraStarter, newSplitStarter, type SplitInput } from '../domain/extras';
 import { awayFridgeMove, bakeProcess, moveStarter } from '../domain/location';
 import { mergeRemote, stampForRestore, type Kind, type RemoteItem } from './merge';
 import type { AwayPeriod, Bake, BakeResult, Feed, PlannedStep, Recipe, Settings, Starter, StarterLocation } from '../domain/types';
@@ -52,6 +52,8 @@ export interface CrumblyState {
   updateStarter: (patch: Partial<Starter>, starterId?: string) => void;
   /** Maakt een nieuwe starter van een beetje van `parentId` (standaard de eerste). Geeft zijn id, of null bij te veel starters. */
   addExtraStarter: (name: string, parentId?: string, fresh?: boolean) => string | null;
+  /** Een gesplitste starter met een eigen leeftijd en herkomst (niet op dag 0). Geeft zijn id, of null bij te veel starters. */
+  addSplitStarter: (input: SplitInput) => string | null;
   /** Verwijdert een extra starter (hij blijft in de cloud als verwijderd, zodat een ander toestel hem ook weghaalt). */
   deleteExtraStarter: (id: string) => void;
   /** Noteert een voeding en geeft haar id (om ongedaan te maken). */
@@ -193,6 +195,17 @@ export const useCrumbly = create<CrumblyState>()(
           const parent = (parentId ? findStarter(get(), parentId)?.st : null) ?? get().starter;
           if (!parent || liveExtras(get().extras).length >= MAX_EXTRA_STARTERS) return null;
           const x = newExtraStarter(parent, name, new Date(), fresh);
+          set((s) => {
+            s.extras.push(x);
+            touch(s, 'starter_extra', x.id);
+          });
+          return x.id;
+        },
+
+        addSplitStarter: (input) => {
+          const base = get().starter;
+          if (!base || liveExtras(get().extras).length >= MAX_EXTRA_STARTERS) return null;
+          const x = newSplitStarter(base, input, new Date());
           set((s) => {
             s.extras.push(x);
             touch(s, 'starter_extra', x.id);

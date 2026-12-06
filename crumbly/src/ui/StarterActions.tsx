@@ -114,7 +114,7 @@ export function FeedButton({ label, starter, feeds, starterId, small = true, v =
           <RatioPicker value={ratio ?? undefined} onPick={setRatio} extra={lastRatio ? [lastRatio] : []} customLabel="Andere verhouding, bv. 1:3:3" />
           <Txt v="label">Welk meel? (mag leeg blijven)</Txt>
           <Row style={st.wrapRow}>
-            {flourChoices(feeds).map((c) => <Chip key={c} label={c} on={flourText.trim() === '' && flourPick === c} onPress={() => { setFlourText(''); setFlourPick(flourPick === c ? null : c); }} />)}
+            {flourChoices(feeds, starter.defaultFlour).map((c) => <Chip key={c} label={c} on={flourText.trim() === '' && flourPick === c} onPress={() => { setFlourText(''); setFlourPick(flourPick === c ? null : c); }} />)}
           </Row>
           <Field label="Of typ een ander meel" value={flourText} onChange={(t) => setFlourText(t.slice(0, MAX_FLOUR_LENGTH))} placeholder="bv. T80 van de molenaar" />
           <Button small v="green" label="Noteer deze voeding" onPress={() => { if (ratio) { feed(ratio, ago, flour); reset(); } }} disabled={!ratio} accessibilityLabel={ratio ? `Noteer deze voeding met ${ratio}${flour ? ` en ${flour}` : ''}` : 'Kies eerst een verhouding'} />

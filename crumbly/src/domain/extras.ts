@@ -2,7 +2,8 @@
 // item (kind 'starter_extra') met eigen voedingen (kind 'feed_extra', met `starterId`). Zo negeert een oudere versie van
 // de app ze gewoon en haalt hij ze nooit door elkaar met de eerste starter. Getest in tests/extras.test.ts.
 
-import { toDayString } from './dates';
+import { addDays, toDayString } from './dates';
+import { cleanFlour } from './flour';
 import { newId } from './ids';
 import type { Feed, Starter } from './types';
 
@@ -26,6 +27,53 @@ export function newExtraStarter(parent: Starter, name: string, now: Date = new D
     location: 'kamer',
     // Een echt nieuwe starter (enkel bloem en water) is van niemand gesplitst.
     ...(fresh ? {} : { parentId: parent.id, splitFrom: parent.name, splitOn: day }),
+    updatedAt: now.toISOString(),
+  };
+}
+
+/** Hoe oud een gesplitste starter ongeveer is: de keuzes bij "Ik hou een gesplitste starter bij" (dagen). */
+export const SPLIT_AGES: { label: string; days: number }[] = [
+  { label: 'Een paar dagen', days: 3 },
+  { label: 'Ongeveer een week', days: 7 },
+  { label: 'Ongeveer een maand', days: 30 },
+  { label: 'Ongeveer 3 maanden', days: 90 },
+  { label: 'Ongeveer een jaar', days: 365 },
+  { label: 'Meer dan 2 jaar', days: 730 },
+];
+
+export interface SplitInput {
+  name: string;
+  /** Waarvan en van wie: vrije tekst ("Jean", "de starter van Sofie"). */
+  from: string;
+  /** Hoe oud de starter ongeveer is, in dagen (de leeftijd blijft tellen vanaf de oorspronkelijke start). */
+  ageDays: number;
+  /** Hoe hij gevoed wordt: verhouding en meel. */
+  ratio: string;
+  flour?: string;
+  /** Het id van een eigen starter waarvan hij gesplitst is, als dat zo is. */
+  parentId?: string;
+}
+
+/**
+ * Een gesplitste starter: een aparte starter met een eigen logboek die niet op dag 0 begint. De leeftijd volgt uit wat je
+ * vertelde, de herkomst staat erbij (`splitFrom`, vandaag `splitOn`) en hoe hij gevoed wordt wordt zijn standaard.
+ * Hij telt niet meteen als "al sterk": zijn eigen metingen bepalen wanneer hij klaar is.
+ */
+export function newSplitStarter(base: Starter, input: SplitInput, now: Date = new Date()): Starter {
+  const name = input.name.trim() === '' ? `${input.from.trim() || base.name} 2` : input.name.trim();
+  const flour = cleanFlour(input.flour);
+  return {
+    id: newId(),
+    name,
+    startedOn: toDayString(addDays(now, -Math.max(0, Math.round(input.ageDays)))),
+    defaultRatio: input.ratio,
+    feedIntervalHours: base.feedIntervalHours,
+    thresholdHours: base.thresholdHours,
+    streakNeeded: base.streakNeeded,
+    location: 'kamer',
+    ...(flour ? { defaultFlour: flour } : {}),
+    ...(input.from.trim() ? { splitFrom: input.from.trim().slice(0, 60), splitOn: toDayString(now) } : {}),
+    ...(input.parentId ? { parentId: input.parentId } : {}),
     updatedAt: now.toISOString(),
   };
 }

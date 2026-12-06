@@ -8,7 +8,7 @@ export const NOTES: Note[] = [
     title: 'Nieuw in Crumbly',
     items: [
       'De starterpagina heeft tegels: Logboek, Waar staat hij, Nieuwe pot, Voeden, Grafiek en Over. Tik op een tegel om dat onderdeel te openen.',
-      'Een nieuwe pot met 10 g van je starter blijft dezelfde starter: je noteert hem als voeding bij Jeanine of Jean. Alleen een starter die je met enkel bloem en water begint, is een aparte starter.',
+      'Een nieuwe pot met 10 g van je starter blijft dezelfde starter: je noteert hem als voeding bij Jeanine of Jean. Alleen een starter die je met enkel bloem en water begint, is een aparte starter. Kreeg of splitste je een starter die al een tijd bestaat? Hou hem dan bij als gesplitste starter: je vertelt waarvan en van wie, hoe oud hij is en hoe hij gevoed wordt.',
       'Na "Ik heb gevoed" kies je zelf het uur en de verhouding, en je kunt erbij zetten welk meel je gebruikte. Er wordt niets meer automatisch genoteerd. Wil je liever één tik, zet het uit in Instellingen.',
       'Een recept toevoegen kan met een link of met geplakte tekst. Crumbly maakt er een bakschema van en jij kijkt het na.',
     ],

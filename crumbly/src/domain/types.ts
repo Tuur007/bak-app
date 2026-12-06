@@ -34,6 +34,8 @@ export interface Starter {
   autoFeedSince?: string;
   /** De gebruiker zegt dat de starter al sterk is (ze bakt er al lang mee): dan telt de leeftijd en de reeks metingen niet. */
   alreadyStrong?: boolean;
+  /** Welk meel deze starter gewoonlijk krijgt (vrije tekst), bv. bij een gesplitste starter die je kreeg. */
+  defaultFlour?: string;
   /** Van wie deze starter afgesplitst is (bv. "Jean Flore"), enkel ter herinnering. */
   splitFrom?: string;
   /** Dag van het splitsen (YYYY-MM-DD). De leeftijd blijft tellen vanaf `startedOn`. */

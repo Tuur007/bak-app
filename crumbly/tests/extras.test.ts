@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultSettings, defaultStarter } from '../src/domain/defaults.ts';
-import { feedsOfExtra, liveExtras, newExtraStarter } from '../src/domain/extras.ts';
+import { feedsOfExtra, liveExtras, newExtraStarter, newSplitStarter } from '../src/domain/extras.ts';
 import { buildReminders } from '../src/domain/reminders.ts';
 import { peakAnswersFor, readiness, thresholdFor } from '../src/domain/starter.ts';
 import type { Feed } from '../src/domain/types.ts';
@@ -104,4 +104,17 @@ test('de antwoorden van de dagelijkse vraag volgen de drempel: bij elke verhoudi
     assert.ok(answers[answers.length - 1].hours > answers[answers.length - 2].hours, `${ratio}: "trager" is niet trager`);
     assert.equal(new Set(answers.map((a) => a.hours)).size, answers.length, `${ratio}: dubbele antwoorden`);
   }
+});
+
+test('een gesplitste starter begint niet op dag 0 en kent zijn herkomst en voeding', () => {
+  const x = newSplitStarter(parent, { name: ' Rosa ', from: 'de starter van Sofie', ageDays: 90, ratio: '1:3:3', flour: ' Roggemeel ' }, NOW);
+  assert.equal(x.name, 'Rosa');
+  assert.equal(x.startedOn, '2026-09-07');
+  assert.equal(x.splitFrom, 'de starter van Sofie');
+  assert.equal(x.splitOn, '2026-12-06');
+  assert.equal(x.defaultRatio, '1:3:3');
+  assert.equal(x.defaultFlour, 'Roggemeel');
+  assert.equal(x.parentId, undefined);
+  assert.equal(x.alreadyStrong, undefined);
+  assert.equal(newSplitStarter(parent, { name: '', from: 'Jean', ageDays: 7, ratio: '1:1:1', parentId: parent.id }, NOW).parentId, parent.id);
 });
