@@ -54,6 +54,7 @@ export async function runSync(client: SupabaseClient, userId: string, io: SyncIO
   const rows: (RemoteItem & { user_id: string; deleted_at: string | null })[] = [];
   const sentAt = new Map<string, string>(); // sleutel -> `updated_at` zoals verstuurd
   const rejected = new Set<string>(); // sleutels waarvoor de databank een nieuwere versie bewaarde
+  const notSent = new Set<string>(); // sleutels die niet verstuurd konden worden: blijven in de wachtrij
   for (const k of keys) {
     const it = io.itemFor(k);
     if (!it) continue;
@@ -61,11 +62,15 @@ export async function runSync(client: SupabaseClient, userId: string, io: SyncIO
     rows.push({ ...it, user_id: dataId, deleted_at: deleted });
     sentAt.set(k, it.updated_at);
   }
-  if (rows.length > 0) {
+  // Extra starters (kind 'starter_extra' en 'feed_extra') apart versturen: kent de databank die soorten nog niet (de
+  // migratie is niet toegepast), dan mogen ze de rest niet tegenhouden. Ze blijven dan in de wachtrij.
+  const isExtra = (r: { kind: string }): boolean => r.kind === 'starter_extra' || r.kind === 'feed_extra';
+  const upsertRows = async (list: typeof rows): Promise<void> => {
+    if (list.length === 0) return;
     // select(): de databank geeft de rijen terug zoals ze bewaard werden. Een oudere wijziging wordt door de trigger
     // geweigerd en dan komt de nieuwere cloudversie terug: die nemen we meteen over, anders blijft dit toestel op een
     // verouderde versie werken (de ophaalronde komt er niet meer langs als de cursor al voorbij die rij staat).
-    const { data: stored, error } = await client.from('bak_items').upsert(rows, { onConflict: 'user_id,id' }).select('id, kind, data, updated_at, server_updated_at');
+    const { data: stored, error } = await client.from('bak_items').upsert(list, { onConflict: 'user_id,id' }).select('id, kind, data, updated_at, server_updated_at');
     if (error) throw new Error(error.message);
     const kept = ((stored ?? []) as RemoteItem[]).filter((r) => {
       const sent = sentAt.get(`${r.kind}:${r.id}`);
@@ -73,12 +78,21 @@ export async function runSync(client: SupabaseClient, userId: string, io: SyncIO
     });
     for (const r of kept) rejected.add(`${r.kind}:${r.id}`);
     if (kept.length > 0) io.applyRemote(kept, null);
+  };
+  await upsertRows(rows.filter((r) => !isExtra(r)));
+  const extraRows = rows.filter(isExtra);
+  try {
+    await upsertRows(extraRows);
+  } catch {
+    // Niet versturen lukte niet: laat ze in de wachtrij staan en ga door met de rest.
+    for (const r of extraRows) notSent.add(`${r.kind}:${r.id}`);
   }
   // Enkel wat nog onveranderd is, is verstuurd. Is een item tijdens het versturen opnieuw aangepast, dan blijft het
   // in de wachtrij, anders gaat die tweede wijziging verloren.
   io.clearDirty(keys.filter((k) => {
     const it = io.itemFor(k);
     const sent = sentAt.get(k);
+    if (notSent.has(k)) return false;
     return !it || sent === undefined || rejected.has(k) || sameInstant(it.updated_at, sent);
   }));
 

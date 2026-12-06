@@ -159,8 +159,22 @@ gradients of harde schaduwen. Icoon: tarwe-aar met boog (`crumbly/public/icons/i
   buiten 40 tot 120%, zout boven 4%, starter boven 60%).
 - Service worker (`public/sw.js`): na een nieuwe schil worden de bundels gewist die de nieuwe pagina niet meer noemt.
 - Nieuwe starter: de kaart "Een nieuwe starter maken" (starterscherm) toont 10 g + meel + water volgens de gekozen verhouding
-  (bakboek blz. 44: 1:10:10, 30 °C, ongeveer 2 uur). Crumbly kent nog steeds één starter per account; wie hem krijgt maakt een
-  eigen account op een eigen toestel en vult "Gesplitst van" in. Meerdere starters in één account is een groot werk (zie het verslag).
+  (bakboek blz. 44: 1:10:10, 30 °C, ongeveer 2 uur). Wie de nieuwe starter zelf bijhoudt, voegt hem met de knop op die kaart toe
+  (zie "Meerdere starters" hieronder); wie hem aan een ander geeft, laat die een eigen account maken en "Gesplitst van" invullen.
+- Meerdere starters in één account (6 december 2026): `store.starter` blijft de eerste starter, ongewijzigd. Elke extra starter is een eigen
+  item `starter_extra` met eigen voedingen `feed_extra` (`Feed.starterId`), in `store.extras` en `store.extraFeeds`
+  (`src/domain/extras.ts`, getest in `tests/extras.test.ts`). Aparte soorten, geen extra veld op de bestaande rijen, zodat de oudere app
+  ze negeert en nooit met de eerste starter verwart. De winkelfuncties nemen een optionele `starterId` (`updateStarter`, `feedNow`,
+  `moveStarterTo`, `markPeak`); `updateFeed`/`deleteFeed`/`answerPeak` zoeken de voeding in beide lijsten (`findFeed`). Scherm:
+  `src/ui/ExtraStarter.tsx` (tabblad Starter, keuze bovenaan met de eerste, de extra's en de gekoppelde starters), kaartjes met "Gevoed" op het
+  startscherm (`StarterOverview`), aanmaken via `NieuweStarter` (`src/ui/NieuweStarter.tsx`, ook op het scherm van een extra: een starter van een starter).
+  Een extra starter heeft wel wekker (`voeden:<id>:<tijd>`), plek (koelkast), logboek, verhouding per voeding en een eigen "klaar"; GEEN automatische
+  voeding, geen vraag naar de verdubbeling (`PeakQuestion`), geen gekoppelde weergave (`bak_get_linked` geeft enkel `starter` en `feed`; de
+  ander ziet dus enkel je eerste starter) en geen bakplan op een andere starter dan de eerste (`bakProcess`, wekkers en opfrissen gaan over de eerste).
+  Hoogstens 8 extra's (`MAX_EXTRA_STARTERS`), verwijderen zet `deletedAt`. **Databank:** migratie `20261206120000_crumbly_meer_starters.sql` (enkel de
+  CHECK op `bak_items.kind` wordt ruimer, test `supabase/tests/crumbly_meer_starters_test.sql`, ook in `run-local.sh`). Zolang ze niet is toegepast
+  versturen `syncCore.ts` de extra soorten apart: de databank weigert ze, ze blijven in de wachtrij en de rest synchroniseert gewoon
+  (regressietest in `tests/sync.test.ts`). Toepassen vraagt Tuurs ok.
 
 - Receptparser, Engelse recepten (6 december 2026): `recipeText.ts` leest ook Engelse kopjes (Ingredients, Instructions, Method), eenheden (tbsp, tsp, oz, lb; oz en lb worden gram), tijden (hours, mins, half an hour, overnight) en bevelen (mix, fold, shape, retard, bake, preheat). Stapnamen blijven in de taal van de tekst; de waarschuwingen zijn Nederlands. Een losse "rest of the water" is geen wachtstap (enkel "let rest", "rest for", "rise", "proof" e.d.). Cups blijven niet ondersteund: de regel krijgt de waarschuwing "niet in gram of ml".
 

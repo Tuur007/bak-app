@@ -38,11 +38,17 @@ export interface Starter {
   splitFrom?: string;
   /** Dag van het splitsen (YYYY-MM-DD). De leeftijd blijft tellen vanaf `startedOn`. */
   splitOn?: string;
+  /** Alleen bij een extra starter: de starter waarvan hij gemaakt is (de eerste starter of een andere extra). */
+  parentId?: string;
+  /** Alleen bij een extra starter: verwijderd (de rij blijft, zodat een ander toestel het ook merkt). */
+  deletedAt?: string;
   updatedAt: string;
 }
 
 export interface Feed {
   id: Id;
+  /** Alleen bij een voeding van een extra starter: welke. Zonder = de eerste starter. */
+  starterId?: Id;
   fedAt: string;
   /** Moment dat de starter op zijn piek was (verdubbeld), als je dat aanduidde. */
   peakAt?: string;

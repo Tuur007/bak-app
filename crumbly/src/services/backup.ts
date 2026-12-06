@@ -37,7 +37,12 @@ export function parseBackup(text: string): BackupData | null {
   try {
     const j = JSON.parse(text) as { app?: string; data?: BackupData };
     if (j.app !== 'crumbly' || !j.data || !Array.isArray(j.data.feeds) || !Array.isArray(j.data.recipes) || !Array.isArray(j.data.bakes)) return null;
-    return { ...j.data, away: Array.isArray(j.data.away) ? j.data.away : [] };
+    return {
+      ...j.data,
+      away: Array.isArray(j.data.away) ? j.data.away : [],
+      ...(Array.isArray(j.data.extras) ? { extras: j.data.extras } : {}),
+      ...(Array.isArray(j.data.extraFeeds) ? { extraFeeds: j.data.extraFeeds } : {}),
+    };
   } catch {
     return null;
   }

@@ -41,9 +41,18 @@ Crumbly vanaf het beginscherm geopend. Zet na elke proef een vinkje.
 - [ ] Na een nieuwe versie van de app opent ze zonder oude bestanden mee te slepen (herlaad twee keer, de app blijft werken ook offline).
 - [ ] Instellingen, Privacy: de verklaring opent en de mailknop opent de mailapp.
 
+## Meerdere starters (december 2026, pas testen nadat de migratie is toegepast)
+- [ ] Starter, "Een nieuwe starter maken": geef een naam en tik "Voeg de nieuwe starter toe": het scherm van de nieuwe starter opent.
+- [ ] Vandaag toont beide starters; "Gevoed" bij de nieuwe noteert enkel bij hem een voeding (de eerste starter blijft zoals hij was).
+- [ ] Op de iPad (zelfde account) verschijnt de nieuwe starter na de sync, met zijn voedingen; verwijderen op één toestel haalt hem ook op het andere weg.
+- [ ] Zet de nieuwe starter in de koelkast en dan terug: het logboek van die starter noteert het, dat van de eerste niet.
+- [ ] De herinnering "Tijd om <naam> te voeden" komt voor de nieuwe starter, met een tik opent ze zijn scherm.
+- [ ] Een gekoppelde ander ziet enkel je eerste starter (de extra's zijn niet zichtbaar voor hen).
+
 ## Recept uit het boek
 - [ ] "Tekst scannen" (cameraicoon in het tekstvak) op een bladzijde uit haar boek: de ingrediënten en tijden kloppen, of de afwijkingen staan bij "Nakijken".
 - [ ] Een stap zonder tijd krijgt een wachttijd van 1 uur en de markering "Nakijken"; na het invullen van de echte tijd verdwijnt de markering.
+- [ ] Een Engels recept plakken ("Ingredients", "Instructions", "Bulk ferment 4 hours"): de ingrediënten en tijden kloppen, of de afwijkingen staan bij "Nakijken".
 
 ## Noteer
 Per proef: toestel, iOS-versie, wat er gebeurde en hoe laat. Een melding die niet kwam: kijk eerst of de wekker in

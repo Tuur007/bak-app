@@ -85,7 +85,7 @@ export async function syncNow(): Promise<SyncStatus> {
       applyPeers: (peers: Parameters<ReturnType<typeof useCrumbly.getState>['setPeers']>[0]) => useCrumbly.getState().setPeers(peers),
       wantedReminders: () => {
         const s = useCrumbly.getState();
-        return buildReminders({ bakes: s.bakes, feeds: s.feeds, starter: s.starter, settings: s.settings, away: s.away }, new Date());
+        return buildReminders({ bakes: s.bakes, feeds: s.feeds, starter: s.starter, settings: s.settings, away: s.away, extras: s.extras, extraFeeds: s.extraFeeds }, new Date());
       },
     };
     // Gegevens van een ander (ook mijn eigen als ik in een gezin kom) gaan nooit door elkaar. Maar wisselen wist wat dit

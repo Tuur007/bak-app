@@ -7,7 +7,9 @@ import { fmtDayTime } from '../domain/dates';
 import { peerName } from '../domain/peers';
 import { ageDays, liveFeeds, readiness } from '../domain/starter';
 import { locationLabel, locationSince } from '../domain/location';
-import { LocationControl } from './StarterActions';
+import { feedsOfExtra, liveExtras } from '../domain/extras';
+import type { Starter } from '../domain/types';
+import { LocationControl, useFeedWithUndo } from './StarterActions';
 import { useCrumbly } from '../store/store';
 import { Button, Card, Field, Gap, Row, Txt } from './kit';
 import { colors, radius, space } from './theme';
@@ -20,11 +22,34 @@ function Tag({ label, tone }: { label: string; tone: 'own' | 'peer' }) {
   );
 }
 
+/** Een extra starter op het startscherm: wanneer gevoed, en meteen "Gevoed" tikken. */
+function ExtraRow({ x, now }: { x: Starter; now: Date }) {
+  const router = useRouter();
+  const extraFeeds = useCrumbly((s) => s.extraFeeds);
+  const feeds = feedsOfExtra(extraFeeds, x.id);
+  const { feed, note } = useFeedWithUndo(x.id);
+  const r = readiness(x, feeds, now);
+  const last = liveFeeds(feeds).pop();
+  return (
+    <View>
+      <View style={st.item}>
+        <Pressable style={st.flex} onPress={() => router.navigate({ pathname: '/jean', params: { view: x.id } })} accessibilityRole="button" accessibilityLabel={`${x.name} openen`}>
+          <Txt v="h3">{x.name}</Txt>
+          <Txt v="note">Dag {r.ageDays}. {last ? `Laatst gevoed ${fmtDayTime(new Date(last.fedAt), now)}.` : 'Nog niet gevoed.'}{r.ready ? ' Lijkt klaar.' : ''} Staat {locationLabel(x.location)}.</Txt>
+        </Pressable>
+        <Button small label="Gevoed" onPress={() => feed()} />
+      </View>
+      {note}
+    </View>
+  );
+}
+
 export function StarterOverview({ now }: { now: Date }) {
   const router = useRouter();
   const starter = useCrumbly((s) => s.starter);
   const feeds = useCrumbly((s) => s.feeds);
   const peers = useCrumbly((s) => s.peers);
+  const extras = useCrumbly((s) => s.extras);
   const updateStarter = useCrumbly((s) => s.updateStarter);
   const household = useCrumbly((s) => s.household);
   const [naming, setNaming] = useState(false);
@@ -36,9 +61,10 @@ export function StarterOverview({ now }: { now: Date }) {
   const generic = starter.name.trim().toLowerCase() === 'jean';
   const shouldName = naming || clash || (generic && peers.length > 0);
 
+  const mine = liveExtras(extras);
   return (
     <Card>
-      <Txt v="folio">{peers.length > 0 ? 'Jullie starters' : 'Je starter'}</Txt>
+      <Txt v="folio">{peers.length > 0 ? 'Jullie starters' : mine.length > 0 ? 'Je starters' : 'Je starter'}</Txt>
 
       <Pressable style={st.item} onPress={() => router.navigate('/jean')} accessibilityRole="button" accessibilityLabel={`${starter.name} openen`}>
         <View style={st.flex}>
@@ -50,6 +76,8 @@ export function StarterOverview({ now }: { now: Date }) {
       <View style={st.loc}>
         <LocationControl starter={starter} now={now} compact />
       </View>
+
+      {mine.map((x) => <ExtraRow key={x.id} x={x} now={now} />)}
 
       {peers.map((p) => {
         const pr = p.starter ? readiness(p.starter, p.feeds, now) : null;

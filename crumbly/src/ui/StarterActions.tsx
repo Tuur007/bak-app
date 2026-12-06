@@ -16,7 +16,7 @@ import { colors, radius, space } from './theme';
  * starter; met een verhouding enkel voor deze keer (de standaard verandert nooit, want de automatische voeding gebruikt die).
  * Twee tikken vlak na elkaar (dubbel getikt) noteren één voeding, niet twee.
  */
-export function useFeedWithUndo(): { feed: (ratio?: string) => void; note: ReactNode } {
+export function useFeedWithUndo(starterId?: string): { feed: (ratio?: string) => void; note: ReactNode } {
   const feedNow = useCrumbly((s) => s.feedNow);
   const deleteFeed = useCrumbly((s) => s.deleteFeed);
   const [last, setLast] = useState<{ id: string; at: Date; ratio?: string } | null>(null);
@@ -28,7 +28,7 @@ export function useFeedWithUndo(): { feed: (ratio?: string) => void; note: React
   const feed = (ratio?: string): void => {
     const at = new Date();
     if (last && at.getTime() - last.at.getTime() < 10_000 && last.ratio === ratio) return;
-    setLast({ id: feedNow(at, ratio), at, ratio });
+    setLast({ id: feedNow(at, ratio, starterId), at, ratio });
   };
   const note = last ? (
     <View style={st.undo} accessibilityLiveRegion="polite">
@@ -99,7 +99,7 @@ export function LocationControl({ starter, now, compact }: { starter: Starter; n
           small
           v={fridge ? 'green' : 'outline'}
           label={fridge ? 'Haal uit de koelkast' : 'Zet in de koelkast'}
-          onPress={() => { moveStarterTo(fridge ? 'kamer' : 'koelkast'); setJustOut(fridge); }}
+          onPress={() => { moveStarterTo(fridge ? 'kamer' : 'koelkast', undefined, starter.id); setJustOut(fridge); }}
         />
       </Row>
       {justOut && !fridge ? (

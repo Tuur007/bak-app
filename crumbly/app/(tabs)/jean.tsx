@@ -1,80 +1,23 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { addDays, fmtDayTime, fmtLongDate, toDayString } from '../../src/domain/dates';
+import { StyleSheet, View } from 'react-native';
+import { addDays, fmtLongDate, toDayString } from '../../src/domain/dates';
+import { liveExtras } from '../../src/domain/extras';
 import { peerName } from '../../src/domain/peers';
 import { feedAmounts, parseFeedRatio } from '../../src/domain/ratios';
 import { ageDays, liveFeeds, parseDay, peakSeries, readiness, thresholdFor } from '../../src/domain/starter';
-import type { Feed } from '../../src/domain/types';
 import { useCrumbly } from '../../src/store/store';
 import { Button, Card, Field, Gap, num, NumberField, Row, Screen, Segmented, str, Txt } from '../../src/ui/kit';
+import { ExtraStarter } from '../../src/ui/ExtraStarter';
+import { FeedRow } from '../../src/ui/FeedRow';
+import { NieuweStarter } from '../../src/ui/NieuweStarter';
 import { PeerView } from '../../src/ui/PeerView';
 import { FeedOtherRatio, LocationControl, RatioPicker, StarterLog, useFeedWithUndo } from '../../src/ui/StarterActions';
-import { DEFAULT_FRIDGE_FEED_DAYS, feedSummary } from '../../src/domain/location';
+import { DEFAULT_FRIDGE_FEED_DAYS } from '../../src/domain/location';
 import { colors, space } from '../../src/ui/theme';
 import { PeakQuestion } from '../../src/ui/PeakQuestion';
 import { HhmmStepper, PeakChart, TimeStepper, useNow } from '../../src/ui/widgets';
 import { Toggle } from '../../src/ui/kit';
-
-function FeedRow({ f, now }: { f: Feed; now: Date }) {
-  const [open, setOpen] = useState(false);
-  const updateFeed = useCrumbly((s) => s.updateFeed);
-  const deleteFeed = useCrumbly((s) => s.deleteFeed);
-  return (
-    <View style={st.feed}>
-      <Pressable onPress={() => setOpen(!open)} style={st.feedHead} accessibilityRole="button" accessibilityLabel="voeding aanpassen">
-        <View style={st.flex}>
-          <Txt v="bold">{fmtDayTime(new Date(f.fedAt), now)}</Txt>
-          <Txt v="note">{feedSummary(f)}</Txt>
-          {f.note ? <Txt v="note">{f.note}</Txt> : null}
-        </View>
-        <Txt v="note">{open ? 'sluiten' : 'aanpassen'}</Txt>
-      </Pressable>
-      {open ? (
-        <View style={st.feedEdit}>
-          <Txt v="label">Gevoed om</Txt>
-          <TimeStepper value={new Date(f.fedAt)} onChange={(d) => updateFeed(f.id, { fedAt: d.toISOString() })} />
-          <Txt v="label">Verdubbeld om</Txt>
-          {f.peakAt ? (
-            <TimeStepper value={new Date(f.peakAt)} onChange={(d) => updateFeed(f.id, { peakAt: d.toISOString() })} />
-          ) : (
-            <Button small v="outline" label="Nu aanduiden" onPress={() => updateFeed(f.id, { peakAt: new Date().toISOString() })} />
-          )}
-          <Gap />
-          <Txt v="label">Verhouding (nu {f.ratio})</Txt>
-          <RatioPicker value={f.ratio} onPick={(r) => updateFeed(f.id, { ratio: r })} extra={[f.ratio]} />
-          <Field label="Notitie" value={f.note ?? ''} onChange={(v) => updateFeed(f.id, { note: v })} placeholder="bv. rogge erbij, warm in de keuken" />
-          <Button small v="danger" label="Voeding verwijderen" onPress={() => deleteFeed(f.id)} />
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-/** Een nieuwe starter maken van een beetje van deze (zoals het bakboek, blz. 44): 10 g, meel en water, 2 uur warm. */
-function NieuweStarter({ name }: { name: string }) {
-  const [open, setOpen] = useState(false);
-  const [ratio, setRatio] = useState('1:10:10');
-  const a = feedAmounts(ratio, 10);
-  return (
-    <Card>
-      <Txt v="folio">Een nieuwe starter maken van {name}</Txt>
-      <Txt v="note" style={st.mt}>Je hebt maar een klein beetje nodig: ongeveer 10 g, een volle theelepel.</Txt>
-      <Gap />
-      <Button small v="outline" label={open ? 'Verberg de uitleg' : 'Toon wat je nodig hebt'} onPress={() => setOpen(!open)} />
-      {open ? (
-        <View>
-          <Txt v="label" style={st.mt}>Verhouding voor de nieuwe starter</Txt>
-          <RatioPicker value={ratio} onPick={setRatio} customLabel="Andere verhouding, dan het veld verlaten" />
-          <Txt v="bold">{a ? `10 g van ${name}, ${str(a.flour)} g meel en ${str(a.water)} g water.` : 'Kies een verhouding.'}</Txt>
-          <Txt style={st.mt}>Meng alles in een schone pot, met water van ongeveer 30 °C. Laat hem ongeveer 2 uur op kamertemperatuur tot hij "aan" is (zo staat het in het bakboek) en zet hem daarna in de koelkast, met het deksel losjes op de pot.</Txt>
-          <Txt style={st.mt}>Geef je hem aan iemand anders? Die maakt zelf een account in Crumbly, op haar eigen telefoon, en vult bij "Gesplitst van" de naam {name} in. Willen jullie elkaars starter zien, koppel dan via Delen. Crumbly houdt per account één starter bij.</Txt>
-          <Txt v="note" style={st.mt}>Een nieuwe starter heeft geen 14 dagen nodig: hij komt van een sterke starter. De eerste voedingen verdubbelt hij wel trager.</Txt>
-        </View>
-      ) : null}
-    </Card>
-  );
-}
 
 function MijnStarter({ top }: { top: ReactNode }) {
   const now = useNow(30_000);
@@ -159,7 +102,7 @@ function MijnStarter({ top }: { top: ReactNode }) {
         <Txt v="note">Een starter op 1:5:5 piekt in een koele keuken pas na 10 tot 14 uur. Het bakboek (blz. 44) voedt 1:2:2 met warm water van 36 °C: dan is hij na ongeveer 2 uur aan. Kies de verhouding die bij jouw ritme past.</Txt>
       </Card>
 
-      <NieuweStarter name={starter.name} />
+      <NieuweStarter starter={starter} />
 
       <Card>
         <Txt v="folio">Uren tot verdubbeling</Txt>
@@ -211,19 +154,27 @@ function MijnStarter({ top }: { top: ReactNode }) {
 
 export default function Starter() {
   const peers = useCrumbly((s) => s.peers);
+  const extras = useCrumbly((s) => s.extras);
   const ownName = useCrumbly((s) => s.starter?.name);
   const params = useLocalSearchParams<{ view?: string }>();
   const [view, setView] = useState<string>(params.view ?? 'mine');
   useEffect(() => { setView(params.view ?? 'mine'); }, [params.view]);
+  const mine = liveExtras(extras);
   const peer = peers.find((p) => p.userId === view);
-  if (peers.length === 0) return <MijnStarter top={null} />;
+  const extra = mine.find((x) => x.id === view);
+  if (peers.length === 0 && mine.length === 0) return <MijnStarter top={null} />;
   const top = (
     <Segmented
-      options={[{ value: 'mine', label: ownName ?? 'Mijn starter' }, ...peers.map((p) => ({ value: p.userId, label: peerName(p, ownName) }))]}
-      value={peer ? view : 'mine'}
+      options={[
+        { value: 'mine', label: ownName ?? 'Mijn starter' },
+        ...mine.map((x) => ({ value: x.id, label: x.name })),
+        ...peers.map((p) => ({ value: p.userId, label: peerName(p, ownName) })),
+      ]}
+      value={peer || extra ? view : 'mine'}
       onChange={setView}
     />
   );
+  if (extra) return <ExtraStarter id={extra.id} top={top} />;
   return peer ? <PeerView peer={peer} top={top} /> : <MijnStarter top={top} />;
 }
 

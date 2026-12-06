@@ -14,6 +14,7 @@ import { computeRatios } from '../domain/ratios';
 import { completeStep, delayOpen, endOf, finishWaitNow, planBackward, reopenStep, shiftForReturn, startNow } from '../domain/schedule';
 import { adjustForTemperature } from '../domain/temperature';
 import { dueAutoFeeds, liveFeeds } from '../domain/starter';
+import { MAX_EXTRA_STARTERS, feedsOfExtra, liveExtras, newExtraStarter } from '../domain/extras';
 import { awayFridgeMove, bakeProcess, moveStarter } from '../domain/location';
 import { mergeRemote, stampForRestore, type Kind, type RemoteItem } from './merge';
 import type { AwayPeriod, Bake, BakeResult, Feed, PlannedStep, Recipe, Settings, Starter, StarterLocation } from '../domain/types';
@@ -25,6 +26,9 @@ export interface CrumblyState {
   seeded: boolean;
   starter: Starter | null;
   feeds: Feed[];
+  /** Extra starters (naast de eerste) en hun voedingen. Zie domain/extras.ts. */
+  extras: Starter[];
+  extraFeeds: Feed[];
   recipes: Recipe[];
   bakes: Bake[];
   away: AwayPeriod[];
@@ -43,14 +47,19 @@ export interface CrumblyState {
   ownerName: string | null;
 
   seedIfEmpty: () => void;
-  updateStarter: (patch: Partial<Starter>) => void;
+  /** `starterId`: een extra starter; zonder = de eerste starter. */
+  updateStarter: (patch: Partial<Starter>, starterId?: string) => void;
+  /** Maakt een nieuwe starter van een beetje van `parentId` (standaard de eerste). Geeft zijn id, of null bij te veel starters. */
+  addExtraStarter: (name: string, parentId?: string) => string | null;
+  /** Verwijdert een extra starter (hij blijft in de cloud als verwijderd, zodat een ander toestel hem ook weghaalt). */
+  deleteExtraStarter: (id: string) => void;
   /** Noteert een voeding en geeft haar id (om ongedaan te maken). */
-  feedNow: (at?: Date, ratio?: string) => string;
+  feedNow: (at?: Date, ratio?: string, starterId?: string) => string;
   /** Zet de starter in de koelkast of op kamertemperatuur, met het moment in het logboek. */
-  moveStarterTo: (to: StarterLocation, at?: Date) => void;
+  moveStarterTo: (to: StarterLocation, at?: Date, starterId?: string) => void;
   /** "Ik ben weg" met de starter in de koelkast: noteer dat hij bij vertrek in de koelkast ging. */
   ensureAwayFridge: (now?: Date) => void;
-  markPeak: (at?: Date) => void;
+  markPeak: (at?: Date, starterId?: string) => void;
   answerPeak: (feedId: string, answer: number | 'niet-gevoed' | 'niet-gekeken') => void;
   ensureAutoFeeds: (now?: Date) => number;
   updateFeed: (id: string, patch: Partial<Feed>) => void;
@@ -87,6 +96,9 @@ export interface CrumblyState {
 export interface BackupData {
   starter: Starter | null;
   feeds: Feed[];
+  /** Ontbreekt in oudere reservekopieën. */
+  extras?: Starter[];
+  extraFeeds?: Feed[];
   recipes: Recipe[];
   bakes: Bake[];
   away: AwayPeriod[];
@@ -96,6 +108,23 @@ export interface BackupData {
 const nowIso = (): string => new Date().toISOString();
 
 const key = (kind: Kind, id: string): string => `${kind}:${id}`;
+
+/** Een voeding zoeken in beide lijsten (de id's zijn uniek) en zeggen onder welke soort ze synchroniseert. */
+function findFeed(s: CrumblyState, id: string): { f: Feed; kind: Kind } | null {
+  const f = s.feeds.find((x) => x.id === id);
+  if (f) return { f, kind: 'feed' };
+  const e = s.extraFeeds.find((x) => x.id === id);
+  return e ? { f: e, kind: 'feed_extra' } : null;
+}
+
+/** De starter waar een actie over gaat: een extra starter als `id` er een is, anders de eerste. */
+function findStarter(s: CrumblyState, id?: string): { st: Starter; kind: Kind } | null {
+  if (id && s.starter?.id !== id) {
+    const e = s.extras.find((x) => x.id === id && !x.deletedAt);
+    return e ? { st: e, kind: 'starter_extra' } : null;
+  }
+  return s.starter ? { st: s.starter, kind: 'starter' } : null;
+}
 
 export const useCrumbly = create<CrumblyState>()(
   persist(
@@ -119,6 +148,8 @@ export const useCrumbly = create<CrumblyState>()(
         seeded: false,
         starter: null,
         feeds: [],
+        extras: [],
+        extraFeeds: [],
         recipes: [],
         bakes: [],
         away: [],
@@ -145,31 +176,58 @@ export const useCrumbly = create<CrumblyState>()(
             touch(s, 'settings', SETTINGS_ID);
           }),
 
-        updateStarter: (patch) =>
+        updateStarter: (patch, starterId) =>
           set((s) => {
-            if (!s.starter) return;
-            Object.assign(s.starter, patch, { updatedAt: nowIso() });
-            touch(s, 'starter', s.starter.id);
+            const t = findStarter(s, starterId);
+            if (!t) return;
+            Object.assign(t.st, patch, { updatedAt: nowIso() });
+            touch(s, t.kind, t.st.id);
           }),
 
-        feedNow: (at = new Date(), ratio) => {
+        addExtraStarter: (name, parentId) => {
+          const parent = (parentId ? findStarter(get(), parentId)?.st : null) ?? get().starter;
+          if (!parent || liveExtras(get().extras).length >= MAX_EXTRA_STARTERS) return null;
+          const x = newExtraStarter(parent, name);
+          set((s) => {
+            s.extras.push(x);
+            touch(s, 'starter_extra', x.id);
+          });
+          return x.id;
+        },
+
+        deleteExtraStarter: (id) =>
+          set((s) => {
+            const x = s.extras.find((e) => e.id === id);
+            if (!x) return;
+            x.deletedAt = nowIso();
+            x.updatedAt = x.deletedAt;
+            touch(s, 'starter_extra', id);
+          }),
+
+        feedNow: (at = new Date(), ratio, starterId) => {
           const id = newId();
           set((s) => {
+            const t = findStarter(s, starterId);
             const by = feederName(s.household, s.ownerName);
-            const f: Feed = { id, fedAt: at.toISOString(), ratio: ratio ?? s.starter?.defaultRatio ?? '1:5:5', ...(by ? { by } : {}), updatedAt: nowIso() };
-            s.feeds.push(f);
-            touch(s, 'feed', f.id);
+            const f: Feed = {
+              id, fedAt: at.toISOString(), ratio: ratio ?? t?.st.defaultRatio ?? '1:5:5',
+              ...(t && t.kind === 'starter_extra' ? { starterId: t.st.id } : {}),
+              ...(by ? { by } : {}), updatedAt: nowIso(),
+            };
+            if (t?.kind === 'starter_extra') { s.extraFeeds.push(f); touch(s, 'feed_extra', f.id); }
+            else { s.feeds.push(f); touch(s, 'feed', f.id); }
           });
           return id;
         },
 
-        moveStarterTo: (to, at = new Date()) =>
+        moveStarterTo: (to, at = new Date(), starterId) =>
           set((s) => {
-            if (!s.starter) return;
-            const patch = moveStarter(s.starter, to, at);
+            const t = findStarter(s, starterId);
+            if (!t) return;
+            const patch = moveStarter(t.st, to, at);
             if (!patch) return;
-            Object.assign(s.starter, patch, { updatedAt: nowIso() });
-            touch(s, 'starter', s.starter.id);
+            Object.assign(t.st, patch, { updatedAt: nowIso() });
+            touch(s, t.kind, t.st.id);
           }),
 
         ensureAwayFridge: (now = new Date()) => {
@@ -184,26 +242,29 @@ export const useCrumbly = create<CrumblyState>()(
           });
         },
 
-        markPeak: (at = new Date()) =>
+        markPeak: (at = new Date(), starterId) =>
           set((s) => {
-            const open = liveFeeds(s.feeds).filter((f) => !f.peakAt).pop();
+            const t = findStarter(s, starterId);
+            const list = t?.kind === 'starter_extra' ? feedsOfExtra(s.extraFeeds, t.st.id) : s.feeds;
+            const open = liveFeeds(list).filter((f) => !f.peakAt).pop();
             if (!open) return;
-            const f = s.feeds.find((x) => x.id === open.id);
-            if (!f) return;
-            f.peakAt = at.toISOString();
-            f.updatedAt = nowIso();
-            touch(s, 'feed', f.id);
+            const found = findFeed(s, open.id);
+            if (!found) return;
+            found.f.peakAt = at.toISOString();
+            found.f.updatedAt = nowIso();
+            touch(s, found.kind, found.f.id);
           }),
 
         answerPeak: (feedId, answer) =>
           set((s) => {
-            const f = s.feeds.find((x) => x.id === feedId);
-            if (!f) return;
+            const found = findFeed(s, feedId);
+            if (!found) return;
+            const f = found.f;
             if (answer === 'niet-gevoed') f.deletedAt = nowIso();
             else if (answer === 'niet-gekeken') f.peakSkipped = true;
             else { f.peakAt = new Date(new Date(f.fedAt).getTime() + answer * 3_600_000).toISOString(); f.peakApprox = true; }
             f.updatedAt = nowIso();
-            touch(s, 'feed', f.id);
+            touch(s, found.kind, f.id);
           }),
 
         ensureAutoFeeds: (now = new Date()) => {
@@ -227,19 +288,19 @@ export const useCrumbly = create<CrumblyState>()(
 
         updateFeed: (id, patch) =>
           set((s) => {
-            const f = s.feeds.find((x) => x.id === id);
-            if (!f) return;
-            Object.assign(f, patch, { updatedAt: nowIso() });
-            touch(s, 'feed', id);
+            const found = findFeed(s, id);
+            if (!found) return;
+            Object.assign(found.f, patch, { updatedAt: nowIso() });
+            touch(s, found.kind, id);
           }),
 
         deleteFeed: (id) =>
           set((s) => {
-            const f = s.feeds.find((x) => x.id === id);
-            if (!f) return;
-            f.deletedAt = nowIso();
-            f.updatedAt = f.deletedAt;
-            touch(s, 'feed', id);
+            const found = findFeed(s, id);
+            if (!found) return;
+            found.f.deletedAt = nowIso();
+            found.f.updatedAt = found.f.deletedAt;
+            touch(s, found.kind, id);
           }),
 
         saveRecipe: (r) =>
@@ -380,6 +441,8 @@ export const useCrumbly = create<CrumblyState>()(
             s.ownerId = userId;
             s.starter = defaultStarter();
             s.feeds = [];
+            s.extras = [];
+            s.extraFeeds = [];
             const r = exampleRecipe();
             s.recipes = [r];
             s.bakes = [];
@@ -406,6 +469,9 @@ export const useCrumbly = create<CrumblyState>()(
             const d = stampForRestore(data, nowIso());
             s.starter = d.starter;
             s.feeds = d.feeds;
+            // Een oudere reservekopie kent geen extra starters: dan blijven die van nu staan.
+            if (d.extras) s.extras = d.extras;
+            if (d.extraFeeds) s.extraFeeds = d.extraFeeds;
             s.recipes = d.recipes;
             s.bakes = d.bakes;
             s.away = d.away;
@@ -414,6 +480,9 @@ export const useCrumbly = create<CrumblyState>()(
             s.dirty = [];
             if (d.starter) touch(s, 'starter', d.starter.id);
             d.feeds.forEach((x) => touch(s, 'feed', x.id));
+            // Ook extra starters die niet in de reservekopie staan opnieuw versturen: `dirty` werd gewist.
+            s.extras.forEach((x) => touch(s, 'starter_extra', x.id));
+            s.extraFeeds.forEach((x) => touch(s, 'feed_extra', x.id));
             d.recipes.forEach((x) => touch(s, 'recipe', x.id));
             d.bakes.forEach((x) => touch(s, 'bake', x.id));
             d.away.forEach((x) => touch(s, 'away', x.id));
@@ -425,7 +494,7 @@ export const useCrumbly = create<CrumblyState>()(
       name: 'crumbly.v1',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (s) => ({
-        seeded: s.seeded, starter: s.starter, feeds: s.feeds, recipes: s.recipes, bakes: s.bakes,
+        seeded: s.seeded, starter: s.starter, feeds: s.feeds, extras: s.extras, extraFeeds: s.extraFeeds, recipes: s.recipes, bakes: s.bakes,
         away: s.away, settings: s.settings, dirty: s.dirty, lastPulledAt: s.lastPulledAt, lastPulledId: s.lastPulledId, peers: s.peers, ownerId: s.ownerId, household: s.household, ownerName: s.ownerName,
       }),
     },
@@ -440,6 +509,8 @@ export function itemForKey(s: CrumblyState, k: string): RemoteItem | null {
     case 'starter': data = s.starter?.id === id ? s.starter : null; break;
     case 'settings': data = s.settings; break;
     case 'feed': data = s.feeds.find((x) => x.id === id); break;
+    case 'starter_extra': data = s.extras.find((x) => x.id === id); break;
+    case 'feed_extra': data = s.extraFeeds.find((x) => x.id === id); break;
     case 'recipe': data = s.recipes.find((x) => x.id === id); break;
     case 'bake': data = s.bakes.find((x) => x.id === id); break;
     case 'away': data = s.away.find((x) => x.id === id); break;
@@ -449,7 +520,7 @@ export function itemForKey(s: CrumblyState, k: string): RemoteItem | null {
 }
 
 export function backupOf(s: CrumblyState): BackupData {
-  return { starter: s.starter, feeds: s.feeds, recipes: s.recipes, bakes: s.bakes, away: s.away, settings: s.settings };
+  return { starter: s.starter, feeds: s.feeds, extras: s.extras, extraFeeds: s.extraFeeds, recipes: s.recipes, bakes: s.bakes, away: s.away, settings: s.settings };
 }
 
 // Let op: selecteer in componenten de ruwe lijst (s.bakes) en filter daarna met deze
