@@ -21,6 +21,8 @@ export function newExtraStarter(parent: Starter, name: string, now: Date = new D
     feedIntervalHours: parent.feedIntervalHours,
     thresholdHours: parent.thresholdHours,
     streakNeeded: parent.streakNeeded,
+    // Komt hij van een starter die al sterk was, dan is hij het ook (de gebruiker kan het uitzetten).
+    ...(parent.alreadyStrong ? { alreadyStrong: true } : {}),
     location: 'kamer',
     parentId: parent.id,
     splitFrom: parent.name,

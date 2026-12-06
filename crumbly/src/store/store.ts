@@ -82,6 +82,8 @@ export interface CrumblyState {
   updateSettings: (patch: Partial<Settings>) => void;
   applyRemote: (items: RemoteItem[], pulledAt: string | null, lastId?: string | null) => void;
   clearDirty: (keys: string[]) => void;
+  /** Gooit de nog niet verstuurde wijzigingen weg, zodat het toestel kan wisselen van gegevens (de volgende sync haalt alles op uit de cloud). */
+  discardUnsent: () => void;
   setPeers: (peers: PeerData[]) => void;
   setHousehold: (h: HouseholdState | null, ownerName?: string | null) => void;
   /**
@@ -462,6 +464,8 @@ export const useCrumbly = create<CrumblyState>()(
         },
 
         clearDirty: (keys) => set((s) => { s.dirty = s.dirty.filter((k) => !keys.includes(k)); }),
+
+        discardUnsent: () => set((s) => { s.dirty = []; }),
 
         replaceAll: (data) =>
           set((s) => {

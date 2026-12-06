@@ -189,10 +189,14 @@ export function feedToAsk(feeds: Feed[], now: Date, starter?: Starter): Feed | n
   return list[list.length - 1] ?? null;
 }
 
-/** Antwoorden op "hoe snel verdubbelde hij?": het bovenste uur van het gekozen bereik. */
-export const PEAK_ANSWERS = [
-  { hours: 4, label: 'Binnen 4 u' },
-  { hours: 6, label: 'Binnen 6 u' },
-  { hours: 8, label: 'Binnen 8 u' },
-  { hours: 10, label: 'Trager dan 8 u' },
-] as const;
+/**
+ * Antwoorden op "hoe snel verdubbelde hij?": het bovenste uur van het gekozen bereik. De keuzes volgen de drempel van
+ * die voeding (`thresholdFor`): het tweede antwoord valt altijd binnen de drempel, anders kon bij 1:2:2 of 1:10:10 geen
+ * enkel antwoord ooit meetellen voor "klaar". Bij een drempel van 6 uur: 4, 6, 8 en "trager dan 8".
+ */
+export function peakAnswersFor(thresholdH: number): { hours: number; label: string }[] {
+  const w = Math.max(2, Math.floor(thresholdH));
+  const hours = Array.from(new Set([Math.max(1, Math.round((w * 2) / 3)), w, Math.round((w * 4) / 3)]));
+  const slow = hours[hours.length - 1];
+  return [...hours.map((h) => ({ hours: h, label: `Binnen ${h} u` })), { hours: slow + 2, label: `Trager dan ${slow} u` }];
+}

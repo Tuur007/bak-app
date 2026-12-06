@@ -69,10 +69,12 @@ export function Gap({ h = 1 }: { h?: number }) {
 type BtnVariant = 'primary' | 'green' | 'outline' | 'ghost' | 'danger';
 
 /** `light`: voor een donkere kaart (bordeaux): lichte rand en tekst. */
-export function Button({ label, onPress, v = 'primary', small, disabled, light, style }: { label: string; onPress: () => void; v?: BtnVariant; small?: boolean; disabled?: boolean; light?: boolean; style?: StyleProp<ViewStyle> }) {
+export function Button({ label, onPress, v = 'primary', small, disabled, light, style, accessibilityLabel }: { label: string; onPress: () => void; v?: BtnVariant; small?: boolean; disabled?: boolean; light?: boolean; style?: StyleProp<ViewStyle>; accessibilityLabel?: string }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: !!disabled }}
       onPress={disabled ? undefined : onPress}
       style={({ pressed }) => [s.btn, small && s.btnSmall, s[`btn_${v}`], disabled && s.disabled, pressed && s.pressed, style]}
     >
@@ -217,8 +219,8 @@ const s = StyleSheet.create({
   trackOn: { backgroundColor: colors.grn },
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.card },
   knobOn: { transform: [{ translateX: 20 }] },
-  seg: { flexDirection: 'row', backgroundColor: colors.line, borderRadius: radius.pill, padding: 4, marginBottom: 12 },
-  segBtn: { flex: 1, minHeight: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  seg: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.line, borderRadius: radius.pill, padding: 4, marginBottom: 12 },
+  segBtn: { flexGrow: 1, flexBasis: 90, minHeight: 44, paddingHorizontal: 8, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: colors.card },
   segText: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   field: { marginBottom: space(1) },

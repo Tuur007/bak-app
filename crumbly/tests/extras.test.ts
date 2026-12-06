@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { defaultSettings, defaultStarter } from '../src/domain/defaults.ts';
 import { feedsOfExtra, liveExtras, newExtraStarter } from '../src/domain/extras.ts';
 import { buildReminders } from '../src/domain/reminders.ts';
-import { readiness } from '../src/domain/starter.ts';
+import { peakAnswersFor, readiness, thresholdFor } from '../src/domain/starter.ts';
 import type { Feed } from '../src/domain/types.ts';
 import { mergeRemote, stampForRestore, type MergeTarget } from '../src/store/merge.ts';
 
@@ -88,4 +88,20 @@ test('wekkers: een extra starter krijgt een eigen herinnering met zijn id, de ee
   // een verwijderde extra starter geeft geen wekker meer
   const none = buildReminders({ bakes: [], feeds: [], starter: parent, settings: { ...defaultSettings(), feedReminder: true }, away: [], extras: [{ ...x, deletedAt: NOW.toISOString() }], extraFeeds: fx }, NOW);
   assert.equal(none.length, 0);
+});
+
+test('een nieuwe starter van een sterke starter is zelf ook "al sterk"', () => {
+  assert.equal(newExtraStarter({ ...parent, alreadyStrong: true }, 'X', NOW).alreadyStrong, true);
+  assert.equal(newExtraStarter(parent, 'X', NOW).alreadyStrong, undefined);
+});
+
+test('de antwoorden van de dagelijkse vraag volgen de drempel: bij elke verhouding telt minstens één antwoord mee', () => {
+  assert.deepEqual(peakAnswersFor(6).map((a) => a.hours), [4, 6, 8, 10]);
+  for (const ratio of ['1:1:1', '1:2:2', '1:5:5', '1:10:10', '1:20:20']) {
+    const th = thresholdFor({ ...parent, defaultRatio: '1:5:5', thresholdHours: 6 }, ratio);
+    const answers = peakAnswersFor(th);
+    assert.ok(answers.some((a) => a.hours <= th), `${ratio}: geen antwoord binnen ${th} u`);
+    assert.ok(answers[answers.length - 1].hours > answers[answers.length - 2].hours, `${ratio}: "trager" is niet trager`);
+    assert.equal(new Set(answers.map((a) => a.hours)).size, answers.length, `${ratio}: dubbele antwoorden`);
+  }
 });

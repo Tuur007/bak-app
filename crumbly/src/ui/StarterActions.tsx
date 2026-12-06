@@ -43,7 +43,7 @@ export function useFeedWithUndo(starterId?: string): { feed: (ratio?: string) =>
  * Keuzeknoppen voor een voedingsverhouding (starter:meel:water) en een eigen verhouding. Een getypte verhouding wordt pas
  * bewaard als je het veld verlaat en ze klopt (niet bij elke toets), zodat een halve tekst nooit een standaard wordt.
  */
-export function RatioPicker({ value, onPick, extra, customLabel = 'Andere verhouding' }: { value?: string; onPick: (ratio: string) => void; extra?: string[]; customLabel?: string }) {
+export function RatioPicker({ value, onPick, extra, customLabel = 'Andere verhouding', actionLabel }: { value?: string; onPick: (ratio: string) => void; extra?: string[]; customLabel?: string; /** Met een knop: een getypte verhouding wordt dan enkel met die knop genomen, niet bij het verlaten van het veld. */ actionLabel?: string }) {
   const [text, setText] = useState('');
   const [bad, setBad] = useState(false);
   const choices = [...FEED_RATIO_CHOICES, ...(extra ?? []).filter((r) => !(FEED_RATIO_CHOICES as readonly string[]).includes(r))];
@@ -58,7 +58,8 @@ export function RatioPicker({ value, onPick, extra, customLabel = 'Andere verhou
       <View style={st.chips}>
         {choices.map((r) => <Chip key={r} label={r} on={current === normalizeFeedRatio(r)} onPress={() => { setText(''); setBad(false); onPick(r); }} />)}
       </View>
-      <Field label={customLabel} value={text} onChange={(v) => { setText(v); setBad(false); }} onBlur={commit} placeholder="bv. 1:3:3" />
+      <Field label={customLabel} value={text} onChange={(v) => { setText(v); setBad(false); }} onBlur={actionLabel ? undefined : commit} placeholder="bv. 1:3:3" />
+      {actionLabel ? <Button small v="green" label={actionLabel} onPress={commit} disabled={text.trim() === ''} /> : null}
       {bad ? <Txt v="note" style={st.bad}>Schrijf de verhouding als starter:meel:water, bv. 1:3:3. Elk getal tussen 0,1 en 100.</Txt> : null}
     </View>
   );
@@ -74,7 +75,7 @@ export function FeedOtherRatio({ feed, feeds, starter }: { feed: (ratio?: string
       {open ? (
         <>
           <Txt v="note">Kies de verhouding en de voeding wordt meteen genoteerd, enkel voor deze keer. De standaard blijft {starter.defaultRatio}.</Txt>
-          <RatioPicker onPick={(r) => { feed(r); setOpen(false); }} extra={lastRatio ? [lastRatio] : []} customLabel="Andere verhouding (bv. 1:3:3), dan het veld verlaten" />
+          <RatioPicker onPick={(r) => { feed(r); setOpen(false); }} extra={lastRatio ? [lastRatio] : []} customLabel="Andere verhouding, bv. 1:3:3" actionLabel="Noteer de voeding met deze verhouding" />
         </>
       ) : null}
     </View>

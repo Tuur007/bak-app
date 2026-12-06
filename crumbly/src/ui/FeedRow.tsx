@@ -16,7 +16,7 @@ export function FeedRow({ f, now }: { f: Feed; now: Date }) {
   const deleteFeed = useCrumbly((s) => s.deleteFeed);
   return (
     <View style={st.feed}>
-      <Pressable onPress={() => setOpen(!open)} style={st.feedHead} accessibilityRole="button" accessibilityLabel="voeding aanpassen">
+      <Pressable onPress={() => setOpen(!open)} style={st.feedHead} accessibilityRole="button" accessibilityHint="Past deze voeding aan">
         <View style={st.flex}>
           <Txt v="bold">{fmtDayTime(new Date(f.fedAt), now)}</Txt>
           <Txt v="note">{feedSummary(f)}</Txt>

@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { UNSENT_OTHER_ACCOUNT_TEXT } from '../../src/domain/household';
 import { StyleSheet, View } from 'react-native';
 import { fmtDay, fmtDayTime, fmtLongDate, fmtTime, toDayString } from '../../src/domain/dates';
 import type { Feed } from '../../src/domain/types';
@@ -47,6 +48,8 @@ export default function Vandaag() {
   const sessionEmail = useSessionEmail();
 
   const sync = useSyncStatus();
+  const discardUnsent = useCrumbly((s) => s.discardUnsent);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const onboarded = useCrumbly((s) => s.settings.onboarded);
   const lastPulledAt = useCrumbly((s) => s.lastPulledAt);
 
@@ -100,6 +103,19 @@ export default function Vandaag() {
           <Txt v="note" style={s.mt}>{dirtyCount > 0 ? `${dirtyCount} ${dirtyCount === 1 ? 'wijziging wacht' : 'wijzigingen wachten'} op dit toestel` : 'Alles staat op dit toestel'} en wordt verstuurd zodra het weer lukt.</Txt>
           <Gap />
           <Row><Button small v="green" label="Probeer opnieuw" onPress={() => void syncNow()} /></Row>
+          {sync.message === UNSENT_OTHER_ACCOUNT_TEXT && dirtyCount > 0 ? (
+            confirmDiscard ? (
+              <>
+                <Txt v="bold" style={s.mt}>Deze {dirtyCount === 1 ? 'wijziging gaat' : `${dirtyCount} wijzigingen gaan`} voorgoed verloren. Zeker? Je reservekopie maak je eerst in Instellingen.</Txt>
+                <Row style={s.mt}>
+                  <Button small v="danger" label="Ja, weggooien en doorgaan" onPress={() => { discardUnsent(); setConfirmDiscard(false); void syncNow(); }} />
+                  <Button small v="ghost" label="Nee" onPress={() => setConfirmDiscard(false)} />
+                </Row>
+              </>
+            ) : (
+              <Button small v="ghost" label="Wijzigingen op dit toestel weggooien" onPress={() => setConfirmDiscard(true)} style={s.left} />
+            )
+          ) : null}
         </Card>
       ) : null}
 

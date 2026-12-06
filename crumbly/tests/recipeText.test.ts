@@ -379,3 +379,16 @@ test('Engels: uren en minuten samen en half an hour', () => {
   assert.ok(r.process.some((s) => s.minutes === 90));
   assert.ok(r.process.some((s) => s.minutes === 30));
 });
+
+test('Engels: "fold every 30 minutes for 3 hours" wordt zes vouwstappen', () => {
+  const r = parseRecipeText('Ingredients\n500 g flour\n350 g water\n100 g starter\n10 g salt\nInstructions\nMix everything. Fold every 30 minutes for 3 hours. Bake 45 minutes.');
+  const folds = r.process.filter((p) => /^Fold/i.test(p.name));
+  assert.equal(folds.length, 6);
+  assert.ok(folds.every((p) => p.minutes === 30));
+});
+
+test('een starter in lepels krijgt een waarschuwing in plaats van 0 gram', () => {
+  const r = parseRecipeText('Ingredients\n500 g flour\n350 g water\n2 tbsp starter\n10 g salt\nInstructions\nMix. Rest 1 hour. Bake 45 minutes.');
+  assert.equal(r.starterG, 0);
+  assert.ok(r.warnings.some((w) => w.includes('starter staat in lepels')));
+});

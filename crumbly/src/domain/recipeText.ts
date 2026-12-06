@@ -218,6 +218,17 @@ const countOf = (s: string): number => (/^\d+$/.test(s) ? Number(s) : COUNT_WORD
 
 /** "Vouw het deeg 4 keer, elk half uur" -> 4 vouwstappen met elk een half uur ertussen. Null als de zin zo niet is. */
 function repeatedSteps(sentence: string): { name: string; times: number; every: number } | null {
+  // "Fold every 30 minutes for 3 hours" / "Vouw elk half uur gedurende 3 uur": zoveel keer als er in de totale tijd passen.
+  const f = /^(.*?)\b(?:every|elk|elke|om de|om het)\s+(.+?)\s+(?:for|gedurende|during)\s+(.+)$/i.exec(sentence.replace(/[.;,]\s*$/, ''));
+  if (f) {
+    const every = durationMinutes(f[2]);
+    const total = durationMinutes(f[3]);
+    const name = f[1].trim().replace(/[,;]$/, '').trim();
+    if (every && total && name && every.minutes > 0) {
+      const times = Math.round(total.minutes / every.minutes);
+      if (times >= 2 && times <= 8) return { name, times, every: every.minutes };
+    }
+  }
   const m = /^(.*?)\b(\d+|twee|drie|vier|vijf|zes|two|three|four|five|six)\s*(?:keer|maal|x|times|sets? of)\b[\s,;]*(?:(?:en\s+)?(?:telkens|steeds)\s+)?(?:elk|elke|om de|om het|iedere|per|every|each)\s+(.+)$/i.exec(sentence.replace(/[.;,]\s*$/, ''));
   if (!m) return null;
   const times = countOf(m[2]);
@@ -466,6 +477,7 @@ export function parseRecipeText(input: string): ParsedRecipe {
     const low = ing.rest.toLowerCase();
     if (/starter|desem|levain|zuurdesem|zuurdeeg|moederdeeg/.test(low)) {
       starterG += ing.grams;
+      if (ing.grams === 0) { ignored.push(l); warnings.push(`De starter staat in lepels ("${l.trim()}"). Vul de starter in gram in.`); }
       const h = /(\d+)\s*%\s*(?:hydratatie|water)/i.exec(l);
       if (h) starterHydration = Number(h[1]);
     } else if (/zout\b|\bsalt\b/.test(low)) {

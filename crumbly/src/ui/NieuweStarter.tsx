@@ -23,7 +23,6 @@ export function NieuweStarter({ starter }: { starter: Starter }) {
   const create = (): void => {
     const id = addExtraStarter(name, starter.id);
     if (id) {
-      useCrumbly.getState().updateStarter({ defaultRatio: ratio }, id);
       router.navigate({ pathname: '/jean', params: { view: id } });
     }
   };
@@ -39,9 +38,9 @@ export function NieuweStarter({ starter }: { starter: Starter }) {
           <RatioPicker value={ratio} onPick={setRatio} customLabel="Andere verhouding, dan het veld verlaten" />
           <Txt v="bold">{a ? `10 g van ${starter.name}, ${str(a.flour)} g meel en ${str(a.water)} g water.` : 'Kies een verhouding.'}</Txt>
           <Txt style={st.mt}>Meng alles in een schone pot, met water van ongeveer 30 °C. Laat hem ongeveer 2 uur op kamertemperatuur tot hij "aan" is (zo staat het in het bakboek) en zet hem daarna in de koelkast, met het deksel losjes op de pot.</Txt>
-          <Txt v="note" style={st.mt}>Een nieuwe starter heeft geen 14 dagen nodig: hij komt van een sterke starter. De eerste voedingen verdubbelt hij wel trager.</Txt>
+          <Txt v="note" style={st.mt}>De eerste dagen verdubbelt een nieuwe starter trager. In Crumbly begint hij vandaag opnieuw te tellen: hij staat op "nog niet klaar" tot hij drie keer op rij verdubbelt en 14 dagen oud is. Komt hij van een sterke starter en wil je dat overslaan, zet dan op zijn scherm "al sterk" aan.</Txt>
           <Gap />
-          <Txt v="label">Houd je hem zelf bij? Voeg hem hier toe.</Txt>
+          <Txt v="label">Houd je hem zelf bij? Voeg hem hier toe. Hij krijgt dezelfde standaardverhouding en klaar-drempel als {starter.name}; je past ze op zijn scherm aan.</Txt>
           <Field label="Naam van de nieuwe starter" value={name} onChange={setName} placeholder={`bv. ${starter.name} 2`} />
           <Button small v="green" label="Voeg de nieuwe starter toe" onPress={create} disabled={full} />
           {full ? <Txt v="note">Je hebt al {MAX_EXTRA_STARTERS} extra starters. Verwijder er eerst een.</Txt> : null}
