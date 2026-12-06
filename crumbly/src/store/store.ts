@@ -358,7 +358,11 @@ export const useCrumbly = create<CrumblyState>()(
             const now = new Date();
             if (step.starterAction === 'uit-koelkast') get().moveStarterTo('kamer', now);
             else if (step.starterAction === 'in-koelkast') get().moveStarterTo('koelkast', now);
-            else if (step.starterAction === 'voeden') get().feedNow(now, step.feedRatio);
+            else if (step.starterAction === 'voeden') {
+              // Heb je net zelf "Gevoed" getikt, dan niet nog eens noteren.
+              const recent = get().feeds.some((f) => !f.deletedAt && Math.abs(now.getTime() - new Date(f.fedAt).getTime()) < 30 * 60_000);
+              if (!recent) get().feedNow(now, step.feedRatio);
+            }
           }
         },
 

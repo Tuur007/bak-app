@@ -153,7 +153,7 @@ function NativeTime({ value, onChange, label, style }: { value: string; onChange
     value,
     'aria-label': label,
     onChange: (e: { target: { value: string } }) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) onChange(e.target.value); },
-    style: { ...(StyleSheet.flatten(style) as object), border: 'none', background: 'transparent', minHeight: 44, cursor: 'pointer' },
+    style: { ...(StyleSheet.flatten(style) as object), border: 'none', background: 'transparent', minHeight: 44, cursor: 'pointer', minWidth: 0, width: 0, flexGrow: 1, fontSize: 24 },
   });
 }
 
@@ -211,6 +211,6 @@ const w = StyleSheet.create({
   stepperSmall: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   stepBtn: { minWidth: 44, minHeight: 44, paddingHorizontal: 8, borderRadius: 22, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   stepBtnText: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
-  stepValue: { flex: 1, textAlign: 'center', fontFamily: fonts.title, fontSize: 30, color: colors.grn },
+  stepValue: { flex: 1, minWidth: 0, textAlign: 'center', fontFamily: fonts.title, fontSize: 26, color: colors.grn },
   stepValueSmall: { width: 56, textAlign: 'center', fontFamily: fonts.bold, fontSize: 16, color: colors.ink },
 });

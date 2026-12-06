@@ -111,13 +111,21 @@ export default function Broden() {
   const bakes = useCrumbly((s) => s.bakes);
   const live = bakes.filter((x) => !x.deletedAt);
   const open = live.filter((x) => x.status === 'gepland' && (new Date(x.endAt).getTime() <= now.getTime() || x.steps.every((s) => s.doneAt)));
+  const running = live.filter((x) => x.status === 'gepland' && !open.includes(x));
   const done = live.filter((x) => x.status === 'klaar').sort((a, c) => c.endAt.localeCompare(a.endAt));
 
   return (
     <Screen folio="Mijn broden" title="Broden" sub="Na het snijden: korstkleur, kruim en een zin voor de volgende keer.">
       {open.map((x) => <ResultForm key={x.id} bake={x} />)}
+      {running.map((x) => (
+        <Card key={x.id}>
+          <Txt v="folio">Je bak loopt</Txt>
+          <Txt v="h2">{x.recipeName}</Txt>
+          <Txt v="note">Klaar {fmtDay(new Date(x.endAt), now)}. Zodra hij klaar is, noteer je hier hoe hij werd.</Txt>
+        </Card>
+      ))}
       <LooseBread />
-      {done.length === 0 && open.length === 0 ? (
+      {done.length === 0 && open.length === 0 && running.length === 0 ? (
         <Card tone="blush">
           <Txt v="h2">Nog geen broden</Txt>
           <Txt style={b.mt}>Na je eerste bak hou je hier in drie tikken bij hoe hij werd, of noteer je hierboven een brood dat je zonder plan bakte. Wat je bij "volgende keer" schrijft, zie je terug op het startscherm.</Txt>

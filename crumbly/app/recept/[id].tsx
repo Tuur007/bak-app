@@ -145,9 +145,10 @@ export default function ReceptBewerken() {
         <Txt v="note">Totaal {Math.round(q.doughWeight)} g deeg, {Math.round(q.totalFlour)} g meel. Alles op het totale meel, het meel en water uit de starter tellen mee.</Txt>
         <Gap />
         <Row>
-          <Field style={s.flex} label="Schalen naar deeggewicht (g)" value={target} onChange={setTarget} numeric placeholder={String(Math.round(q.doughWeight * 2))} />
+          <Field style={s.flex} label="Schalen naar deeggewicht (g)" value={target} onChange={setTarget} numeric placeholder={`bv. ${Math.round(q.doughWeight * 2)}`} />
           <Button small v="outline" label="Schaal" onPress={scale} disabled={!(num(target) > 0)} style={s.scaleBtn} />
         </Row>
+        {!(num(target) > 0) ? <Txt v="note">Typ eerst het deeggewicht dat je wil, dan kan je op "Schaal" tikken.</Txt> : null}
       </Card>
 
       <Card>

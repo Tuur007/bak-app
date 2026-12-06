@@ -40,7 +40,7 @@ const s = (name: string, minutes: number, kind: 'hand' | 'wacht', workMinutes?: 
 /** Voorbeeldschema voor een bâtard met koude rijs. Tijden zijn een vertrekpunt. */
 export function batardProcess(): ProcessStep[] {
   return [
-    s('Starter voeden', 300, 'hand', 5),
+    { ...s('Starter voeden', 300, 'hand', 5), starterAction: 'voeden' as const },
     s('Mengen (meel en water)', 45, 'hand', 15),
     s('Starter en zout erbij', 30, 'hand', 10),
     s('Vouwen 1', 30, 'hand', 5),

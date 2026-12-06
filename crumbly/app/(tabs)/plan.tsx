@@ -252,7 +252,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
         </Card>
       ) : null}
       <Txt v="label">Brood klaar op</Txt>
-      <DayChips value={end} onChange={(d) => { setEnd(d); setMsg(''); }} start={now} days={14} />
+      <DayChips value={end} onChange={(d) => { setEnd(d); setMsg(''); }} start={now} days={28} />
       <TimeStepper value={end} onChange={(d) => { setEnd(d); setMsg(''); }} step={15} />
 
       <Card tone={tooEarly || conflicts.length > 0 ? 'blush' : 'card'}>

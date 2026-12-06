@@ -30,9 +30,11 @@ export function useFeedWithUndo(starterId?: string): { feed: (ratio?: string) =>
     if (last && at.getTime() - last.at.getTime() < 10_000 && last.ratio === ratio) return;
     setLast({ id: feedNow(at, ratio, starterId), at, ratio });
   };
-  const note = last ? (
+  const current = useCrumbly((s) => (last ? s.feeds.find((f) => f.id === last.id) ?? s.extraFeeds.find((f) => f.id === last.id) : undefined));
+  const live = last && current && !current.deletedAt ? current : null;
+  const note = last && live ? (
     <View style={st.undo} accessibilityLiveRegion="polite">
-      <Txt v="bold" style={st.undoText}>Voeding genoteerd om {fmtTime(last.at)}{last.ratio ? ` met ${last.ratio}` : ''}.</Txt>
+      <Txt v="bold" style={st.undoText}>Voeding genoteerd om {fmtTime(new Date(live.fedAt))}{live.ratio ? ` met ${live.ratio}` : ''}.</Txt>
       <Button small v="outline" light style={st.undoBtn} label="Ongedaan maken" onPress={() => { deleteFeed(last.id); setLast(null); }} />
     </View>
   ) : null;
