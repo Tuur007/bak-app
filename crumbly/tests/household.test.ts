@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { buildHousehold, feederName, householdErrorText, NO_HOUSEHOLD, resolveDataId, type HouseholdMemberRow } from '../src/domain/household.ts';
+import { buildHousehold, claimPlan, feederName, householdErrorText, NO_HOUSEHOLD, resolveDataId, type HouseholdMemberRow } from '../src/domain/household.ts';
 import { createHouseholdCode, fetchHousehold, joinHousehold, myHouseholdCode, removeMembership } from '../src/services/household.ts';
 import { feedSummary } from '../src/domain/location.ts';
 
@@ -87,4 +87,20 @@ test('joinen: lege invoer en fouten van de databank', async () => {
   const net = await joinHousehold(client({ rpc: { bak_join_household: { error: 'TypeError: Load failed' } } }).c, 'ABC', 'Louise');
   assert.ok('error' in net && /VPN/.test(net.error));
   assert.equal(await myHouseholdCode(client().c), null, 'oudere databank: geen code, geen fout');
+});
+
+test('wisselen van gegevensbron wist nooit stil wat nog niet verstuurd is', () => {
+  // niets te verliezen of niets dat verandert
+  assert.equal(claimPlan(null, TUUR, TUUR, 3), 'gewoon');
+  assert.equal(claimPlan(TUUR, TUUR, TUUR, 3), 'gewoon');
+  assert.equal(claimPlan(TUUR, TUUR, LOUISE, 0), 'gewoon');
+  // ik stap in het gezin van een ander met eigen onverstuurde voedingen: eerst naar mijn eigen gegevens sturen
+  assert.equal(claimPlan(LOUISE, LOUISE, TUUR, 2), 'eerst-versturen');
+  // het toestel had onverstuurde wijzigingen van een ander account: niet wissen
+  assert.equal(claimPlan(TUUR, LOUISE, LOUISE, 1), 'blokkeren');
+});
+
+test('na het weggooien van onverstuurde wijzigingen mag het toestel wisselen (de uitweg uit de blokkering)', () => {
+  assert.equal(claimPlan(TUUR, LOUISE, LOUISE, 3), 'blokkeren');
+  assert.equal(claimPlan(TUUR, LOUISE, LOUISE, 0), 'gewoon');
 });

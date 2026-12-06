@@ -27,18 +27,33 @@ export interface ParsedRecipe {
 }
 
 const NUM = '(\\d+(?:[.,]\\d+)?)';
-const ING_RE = new RegExp(`^\\s*(?:[-*•·–]\\s*)?${NUM}\\s*(kg|gram|gr\\.?|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?)(?![a-zà-ÿ])\\.?\\s*(?:van\\s+(?:de|het|een)\\s+)?(.+)$`, 'i');
-const HEADING_ING = /^\s*(ingredi[eë]nten|wat heb je nodig|benodigdheden)\b[^.]{0,24}$/i;
+const ING_RE = new RegExp(`^\\s*(?:[-*•·–]\\s*)?${NUM}\\s*(kg|grams?|gr\\.?|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|cups?)(?![a-zà-ÿ])\\.?\\s*(?:van\\s+(?:de|het|een)\\s+)?(.+)$`, 'i');
+const HEADING_ING = /^\s*(ingredi[eë]nten|ingredients|wat heb je nodig|benodigdheden)\b[^.]{0,24}$/i;
 /** Een kolomkop "gram" (bv. "Ingrediënten gram %"): dan staan de hoeveelheden in gram zonder eenheid per regel. */
 const TABLE_GRAMS = /^\s*(?:ingredi[eë]nten\s+)?(?:gram|gr|g)\b\s*(?:%|procent)?\s*$/i;
 /** Een subtotaal in een tabel ("meelmix 770 100") is geen extra meel. */
 const SUBTOTAL = /^(meelmix|meelmengsel|totaal|totaal deeg|deeg|deeggewicht)$/i;
 /** "500 + 60" -> 560 (water in twee keer toevoegen). */
 const sumPlus = (text: string): string => text.replace(/(\d+(?:[.,]\d+)?)(?:\s*\+\s*(\d+(?:[.,]\d+)?))+/g, (m) => String(m.split('+').reduce((a, x) => a + Number(x.trim().replace(',', '.')), 0)));
-const HEADING_STEPS = /^\s*(bereiding|bereidingswijze|werkwijze|instructies|methode|stappen|zo maak je het)\s*:?\s*$/i;
+const HEADING_STEPS = /^\s*(bereiding|bereidingswijze|werkwijze|instructies|methode|stappen|zo maak je het|instructions|directions|method|steps|preparation|procedure)\s*:?\s*$/i;
 
 /** Is dit een zin uit de bereiding (met een tijd) en geen ingrediënt? Voorkomt valse waarschuwingen. */
 const stepsAt_isStep = (l: string): boolean => durationMinutes(l) !== null && /\b(laat|bak|meng|vouw|rust|rijs|verwarm)\w*/i.test(l);
+
+const QTY_UNIT = '(?:kg|grams?|gr\\.?|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|cups?)(?![a-zà-ÿ])';
+/**
+ * Ingrediënten op één regel ("500 gr bloem, 350 ml water, 1 el zout" of "Deeg: 250 g desem, 600 g bloem") worden één per regel.
+ * Enkel als de regel met een hoeveelheid begint (na een kopje met dubbele punt) en er minstens twee in staan; een
+ * bereidingszin ("Meng 500 g bloem en 300 g water") of een genummerde stap ("1 Meng ...") blijft zoals ze is.
+ */
+export function splitIngredientList(line: string): string[] {
+  const body = line.replace(/^\s*[^\d:]{0,25}:\s*/, '');
+  const startsWithQty = new RegExp(`^\\s*(?:[-*•·–]\\s*)?\\d+(?:[.,]\\d+)?\\s*${QTY_UNIT}`, 'i').test(body);
+  const count = (body.match(new RegExp(`\\d+(?:[.,]\\d+)?\\s*${QTY_UNIT}`, 'gi')) ?? []).length;
+  if (!startsWithQty || count < 2) return [line];
+  const parts = body.split(/\s*[,;]\s*(?=\d)/).map((x) => x.trim()).filter(Boolean);
+  return parts.length >= 2 ? parts : [line];
+}
 
 const toNum = (s: string): number => Number(s.replace(',', '.'));
 
@@ -49,36 +64,37 @@ export function normalizeNumbers(text: string): string {
   const round = (n: number): string => String(Math.round(n * 1000) / 1000);
   return text
     .replace(/(?:(\d+)\s?)?([½¼¾⅓⅔⅛])/g, (_m, whole: string | undefined, f: string) => round((whole ? Number(whole) : 0) + FRACTIONS[f]))
-    .replace(/(^|[^\d/.,])(\d+)\s*\/\s*(\d+)(?=\s*(?:kg|gram|gr|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|kopjes?|kop)(?![a-zà-ÿ]))/gi, (_m, pre: string, a: string, b: string) => (Number(b) > 0 ? pre + round(Number(a) / Number(b)) : _m));
+    .replace(/(^|[^\d/.,])(\d+)\s+(\d+)\s*\/\s*(\d+)(?=\s*(?:kg|gram|gr|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|cups?|kopjes?|kop)(?![a-zà-ÿ]))/gi, (_m, pre: string, w: string, a: string, b: string) => (Number(b) > 0 ? pre + round(Number(w) + Number(a) / Number(b)) : _m))
+    .replace(/(^|[^\d/.,])(\d+)\s*\/\s*(\d+)(?=\s*(?:kg|gram|gr|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|cups?|kopjes?|kop)(?![a-zà-ÿ]))/gi, (_m, pre: string, a: string, b: string) => (Number(b) > 0 ? pre + round(Number(a) / Number(b)) : _m));
 }
 const cap = (s: string): string => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /** Aantal minuten in een stuk tekst, of null. Bereiken ("4 tot 5 uur") nemen we het gemiddelde van. */
 export function durationMinutes(text: string): { minutes: number; range: boolean; guessed: boolean } | null {
   // "1 uur en 30 minuten", "1u30", "1 u 30"
-  const comp = /(\d+(?:[.,]\d+)?)\s*(?:uur|uren|u)\s*(?:en\s*)?(\d{1,2})\s*(?:minuten|minuut|min\b)?(?![\d])/i.exec(text);
-  if (comp && (/\b(minuten|minuut|min)\b/i.test(comp[0]) || /u\s*\d{2}\b/i.test(comp[0]))) {
+  const comp = /(\d+(?:[.,]\d+)?)\s*(?:uur|uren|u|hours?|hrs?|h)\s*(?:(?:en|and)\s*)?(\d{1,2})\s*(?:minuten|minuut|minutes?|mins?\b)?(?![\d])/i.exec(text);
+  if (comp && (/\b(minuten|minuut|minutes?|mins?)\b/i.test(comp[0]) || /[uh]\s*\d{2}\b/i.test(comp[0]))) {
     return { minutes: Math.round(toNum(comp[1]) * 60 + Number(comp[2])), range: false, guessed: false };
   }
-  if (/\banderhalf\s*uur\b/i.test(text)) return { minutes: 90, range: false, guessed: false };
-  const m = /(\d+(?:[.,]\d+)?)(?:\s*(?:tot|à|-|–|of)\s*(\d+(?:[.,]\d+)?))?\s*(minuten|minuut|min\b|uren|uur|u\b)/i.exec(text);
+  if (/\banderhalf\s*uur\b|\ban hour and a half\b|\b1\.5 hours\b/i.test(text)) return { minutes: 90, range: false, guessed: false };
+  const m = /(\d+(?:[.,]\d+)?)(?:\s*(?:tot|à|-|–|of)\s*(\d+(?:[.,]\d+)?))?\s*(minuten|minuut|minutes?|mins?\b|uren|uur|hours?|hrs?\b|u\b|h\b)/i.exec(text);
   if (m) {
     const unit = m[3].toLowerCase().startsWith('m') ? 1 : 60;
     const a = toNum(m[1]);
     const b = m[2] ? toNum(m[2]) : a;
     return { minutes: Math.round(((a + b) / 2) * unit), range: !!m[2] && b !== a, guessed: false };
   }
-  if (/\b(hele nacht|een nacht|'s nachts|s nachts|overnacht|nachtje|volgende ochtend|tot de volgende dag)\b/i.test(text)) return { minutes: 720, range: false, guessed: true };
-  if (/\b(een )?half ?uur(tje)?\b/i.test(text)) return { minutes: 30, range: false, guessed: false };
-  if (/\been kwartier\b/i.test(text)) return { minutes: 15, range: false, guessed: false };
-  const words: Record<string, number> = { een: 1, twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, acht: 8 };
-  const w = /\b(een|twee|drie|vier|vijf|zes|zeven|acht) (uur|uren)\b/i.exec(text);
+  if (/\b(hele nacht|een nacht|'s nachts|s nachts|overnacht|overnight|over night|nachtje|volgende ochtend|tot de volgende dag)\b/i.test(text)) return { minutes: 720, range: false, guessed: true };
+  if (/\b(een )?half ?uur(tje)?\b|\bhalf an hour\b|\ba half[- ]hour\b/i.test(text)) return { minutes: 30, range: false, guessed: false };
+  if (/\been kwartier\b|\ba quarter of an hour\b/i.test(text)) return { minutes: 15, range: false, guessed: false };
+  const words: Record<string, number> = { een: 1, twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, acht: 8, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, an: 1 };
+  const w = /\b(een|twee|drie|vier|vijf|zes|zeven|acht|one|two|three|four|five|six|seven|eight|an) (uur|uren|hours?)\b/i.exec(text);
   if (w) return { minutes: words[w[1].toLowerCase()] * 60, range: false, guessed: false };
   return null;
 }
 
 // "Bloem 500 g", "Water: 350 ml", "bloem T65 500 g (bio)": de hoeveelheid staat achter de naam.
-const ING_NAME_FIRST_RE = new RegExp(`^\\s*(?:[-*•·–]\\s*)?([a-zà-ÿ][^\\d]*?(?:\\s+[a-zà-ÿ]+\\d+[a-zà-ÿ]*)?)\\s*[:\\-–]?\\s*(?<![\\d.,])${NUM}\\s*(kg|gram|gr\\.?|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?)(?![a-zà-ÿ])\\.?\\s*(\\(.*?\\))?\\s*$`, 'i');
+const ING_NAME_FIRST_RE = new RegExp(`^\\s*(?:[-*•·–]\\s*)?([a-zà-ÿ][^\\d]*?(?:\\s+[a-zà-ÿ]+\\d+[a-zà-ÿ]*)?)\\s*[:\\-–]?\\s*(?<![\\d.,])${NUM}\\s*(kg|grams?|gr\\.?|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|cups?)(?![a-zà-ÿ])\\.?\\s*(\\(.*?\\))?\\s*$`, 'i');
 
 export function parseIngredientLine(rawLine: string): { grams: number; rest: string; unit: string } | null {
   const line = sumPlus(normalizeNumbers(rawLine));
@@ -95,7 +111,15 @@ export function parseIngredientLine(rawLine: string): { grams: number; rest: str
   const unit = m[2].toLowerCase().replace('.', '');
   const rest = m[3].trim().replace(/[.;,]\s*$/, '');
   if (/^(kg)$/.test(unit)) return { grams: n * 1000, rest, unit };
-  if (/^(g|gr|gram)$/.test(unit)) return { grams: n, rest, unit };
+  if (/^(g|gr|grams?)$/.test(unit)) return { grams: n, rest, unit };
+  if (/^(oz|ounces?)$/.test(unit)) return { grams: Math.round(n * 28.35), rest, unit };
+  if (/^(lbs?|pounds?)$/.test(unit)) return { grams: Math.round(n * 453.6), rest, unit };
+  if (/^cups?$/.test(unit)) {
+    // Een kop is geen vaste maat: grove omrekening per soort (Amerikaanse cup), altijd met een waarschuwing om na te wegen.
+    const low = rest.toLowerCase();
+    const per = /water|milk|melk/.test(low) ? 240 : /starter|levain|desem/.test(low) ? 227 : /flour|bloem|meel|rye|wheat|rogge|spelt|volkoren/.test(low) ? 120 : 0;
+    return { grams: Math.round(n * per), rest, unit };
+  }
   if (unit === 'ml') return { grams: n, rest, unit };
   if (unit === 'cl') return { grams: n * 10, rest, unit };
   if (unit === 'dl') return { grams: n * 100, rest, unit };
@@ -103,13 +127,13 @@ export function parseIngredientLine(rawLine: string): { grams: number; rest: str
   return { grams: 0, rest, unit }; // el, tl: geen gram
 }
 
-const WAIT_WORDS = /\b(laat|laten|rijs|rijst|rijzen|rust|rusten|koelkast|afkoel\w*|wacht|staan|fermenteer\w*|proef|autolyse|bulk\w*)\b/i;
+const WAIT_WORDS = /\b(laat|laten|rijs|rijst|rijzen|rust|rusten|koelkast|afkoel\w*|wacht|staan|fermenteer\w*|proef|autolyse|bulk\w*|let|allow|rise|rises|proof\w*|retard\w*|chill|cool|sit|stand|ferment|refrigerate)\b/i;
 /** Een wachtstap zonder tijd ("laat rijzen tot het verdubbeld is"): enkel met woorden over rijzen of rusten. Een losse
  * "laat" is te weinig ("laat de pan door en door heet worden" is geen wachtstap). */
-const WAIT_NO_TIME = /\b(rijs|rijst|rijzen|rust|rusten|staan|fermenteer\w*|bulk\w*)\b/i;
-const PREHEAT = /\b(voorverwarm\w*|verwarm\w*\b.*\boven\b)/i;
+const WAIT_NO_TIME = /\b(rijs|rijst|rijzen|rust|rusten|staan|fermenteer\w*|bulk\w*|rise|rises|rising|proof\w*|retard\w*|ferment\w*)\b|\b(?:let|allow)\b.*\b(?:rest|sit|stand)\b|^(?:rest|autolyse)\b/i;
+const PREHEAT = /\b(voorverwarm\w*|preheat\w*|verwarm\w*\b.*\boven\b)/i;
 /** Een zin die met een opdracht begint ("Meng", "Vorm", "Laat", ...). Andere zinnen zonder tijd zijn uitleg. */
-const IMPERATIVE = /^(meng|mix|voeg|kneed|vorm|vouw|bol|verdeel|stort|leg|zet|haal|bak|verwarm|score|kerf|snij|snijd|spuit|besproei|doe|dek|bedek|giet|strooi|bestuif|keer|draai|laat|weeg|roer|neem|maak|verwijder|wacht|rek|plaats|smeer|klop|schep|controleer|kijk|duw|druk|knijp|was|vet)\b/i;
+const IMPERATIVE = /^(meng|mix|voeg|kneed|vorm|vouw|bol|verdeel|stort|leg|zet|haal|bak|verwarm|score|kerf|snij|snijd|spuit|besproei|doe|dek|bedek|giet|strooi|bestuif|keer|draai|laat|weeg|roer|neem|maak|verwijder|wacht|rek|plaats|smeer|klop|schep|controleer|kijk|duw|druk|knijp|was|vet|combine|add|fold|stir|knead|shape|pre-?shape|preheat|cover|divide|place|transfer|turn|dust|flour|pour|whisk|stretch|let|allow|rest|cool|chill|refrigerate|put|set|bring|cut|slice|dissolve|sprinkle|brush|spray|remove|take|cook|feed|autolyse|proof|ferment|bulk|retard|rub|tuck|flip|invert|slash|lower|load|steam|uncover|check|weigh|form|scrape|pinch|roll|degas|gently)\b/i;
 const PREHEAT_MINUTES = 45;
 const NAME_MAX = 80;
 
@@ -153,11 +177,15 @@ function paragraphs(rawText: string): { text: string; numbered: boolean }[] {
 }
 
 function sentencesOf(paragraph: string): string[] {
-  return paragraph.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý(])/).map((s) => s.trim()).filter(Boolean);
+  return paragraph.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý(])/).map((s) => s.trim()).filter(Boolean).flatMap((s) => {
+    // "Rest 1 hour, then fold every 30 minutes for 2 hours": de rust is een eigen stap, de herhaling begint bij "fold".
+    const m = /^(.+?)(?:,\s*(?:then\s+|and\s+)?|;\s*|\s+then\s+)((?:[A-Za-z]+\s+){0,3}every\s.+\sfor\s.+)$/i.exec(s);
+    return m && durationMinutes(m[1]) ? [`${m[1]}.`, cap(m[2])] : [s];
+  });
 }
 
 /** Verwijzingen ("(zie handtechniek ... op blz. 71)", "(zie hiernaast)") horen niet in de naam van een stap. */
-const tidy = (s: string): string => s.replace(/\s*\(zie[^)]*\)/gi, '').replace(/\s+/g, ' ').trim();
+const tidy = (s: string): string => s.replace(/\s*\(zie[^)]*\)/gi, '').replace(/(\d{3})\s*°\s*F\b/g, (_m, f: string) => `${Math.round(((Number(f) - 32) * 5) / 9)} °C`).replace(/\s+/g, ' ').trim();
 
 function stepName(text: string): string {
   const t = tidy(text).split(';')[0].replace(/[.;,]\s*$/, '').trim();
@@ -172,8 +200,8 @@ function stepName(text: string): string {
 function splitByDuration(sentence: string): string[] {
   // "1 uur en 30 minuten" is één tijd: de 'en' mag daar niet splitsen.
   const KEEP = '\u0001';
-  const protectedText = sentence.replace(/(\d+(?:[.,]\d+)?\s*(?:uur|uren|u))\s+en\s+(?=\d)/gi, `$1${KEEP}`);
-  const tokens = protectedText.split(/(\s*(?:,|;|\ben\b|\bdaarna\b|\bvervolgens\b|\bdan\b)\s+)/i).map((p) => p.split(KEEP).join(' en '));
+  const protectedText = sentence.replace(/(\d+(?:[.,]\d+)?\s*(?:uur|uren|u|hours?|hrs?|h))\s+(?:en|and)\s+(?=\d)/gi, `$1${KEEP}`);
+  const tokens = protectedText.split(/(\s*(?:,|;|\ben\b|\band\b|\bthen\b|\bafter that\b|\bdaarna\b|\bvervolgens\b|\bdan\b)\s+)/i).map((p) => p.split(KEEP).join(' en '));
   const out: string[] = [];
   let sep = '';
   for (let i = 0; i < tokens.length; i++) {
@@ -189,19 +217,30 @@ function splitByDuration(sentence: string): string[] {
     } else out.push(t);
   }
   // "Laat daarna 2 uur rijzen": een los "Laat" is geen eigen stap, plak het aan het volgende stuk.
-  if (out.length >= 2 && /^(laat|laten)\b/i.test(out[0].trim()) && !durationMinutes(out[0]) && out[0].trim().split(/\s+/).length <= 2 && durationMinutes(out[1])) {
+  if (out.length >= 2 && /^(laat|laten|let|allow)\b/i.test(out[0].trim()) && !durationMinutes(out[0]) && out[0].trim().split(/\s+/).length <= 2 && durationMinutes(out[1])) {
     const glue = /\bdaarna\b/i.test(sentence) && !/daarna/i.test(out[0]) ? ' daarna ' : ' ';
     out.splice(0, 2, `${out[0]}${glue}${out[1]}`);
   }
   return out;
 }
 
-const COUNT_WORDS: Record<string, number> = { een: 1, twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6 };
+const COUNT_WORDS: Record<string, number> = { een: 1, twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
 const countOf = (s: string): number => (/^\d+$/.test(s) ? Number(s) : COUNT_WORDS[s.toLowerCase()] ?? 0);
 
 /** "Vouw het deeg 4 keer, elk half uur" -> 4 vouwstappen met elk een half uur ertussen. Null als de zin zo niet is. */
 function repeatedSteps(sentence: string): { name: string; times: number; every: number } | null {
-  const m = /^(.*?)\b(\d+|twee|drie|vier|vijf|zes)\s*(?:keer|maal|x)\b[\s,;]*(?:(?:en\s+)?(?:telkens|steeds)\s+)?(?:elk|elke|om de|om het|iedere|per)\s+(.+)$/i.exec(sentence.replace(/[.;,]\s*$/, ''));
+  // "Fold every 30 minutes for 3 hours" / "Vouw elk half uur gedurende 3 uur": zoveel keer als er in de totale tijd passen.
+  const f = /^(.*?)\b(?:every|elk|elke|om de|om het)\s+(.+?)\s+(?:for|gedurende|during)\s+(.+)$/i.exec(sentence.replace(/[.;,]\s*$/, ''));
+  if (f) {
+    const every = durationMinutes(f[2]);
+    const total = durationMinutes(f[3]);
+    const name = f[1].trim().replace(/[,;]$/, '').trim();
+    if (every && total && name && every.minutes > 0) {
+      const times = Math.round(total.minutes / every.minutes);
+      if (times >= 2 && times <= 8) return { name, times, every: every.minutes };
+    }
+  }
+  const m = /^(.*?)\b(\d+|twee|drie|vier|vijf|zes|two|three|four|five|six)\s*(?:keer|maal|x|times|sets? of)\b[\s,;]*(?:(?:en\s+)?(?:telkens|steeds)\s+)?(?:elk|elke|om de|om het|iedere|per|every|each)\s+(.+)$/i.exec(sentence.replace(/[.;,]\s*$/, ''));
   if (!m) return null;
   const times = countOf(m[2]);
   const every = durationMinutes(m[3]);
@@ -212,9 +251,9 @@ function repeatedSteps(sentence: string): { name: string; times: number; every: 
 
 /** "Bulk 4 à 5 uur, met 4 keer stretch and fold om het halfuur": de vouwmomenten vallen BINNEN de bulk. */
 function foldsInBulk(sentence: string): { bulkName: string; bulk: number; what: string; times: number; every: number } | null {
-  const m = /^(.*?)\b(\d+|twee|drie|vier|vijf|zes)\s*(?:keer|maal|x)\s+(.+?)\s+(?:elk|elke|om de|om het|iedere|per)\s+(.+)$/i.exec(sentence.replace(/[.;]\s*$/, ''));
+  const m = /^(.*?)\b(\d+|twee|drie|vier|vijf|zes|two|three|four|five|six)\s*(?:keer|maal|x|times|sets? of)\s+(.+?)\s+(?:elk|elke|om de|om het|iedere|per|every|each)\s+(.+)$/i.exec(sentence.replace(/[.;]\s*$/, ''));
   if (!m) return null;
-  const pre = m[1].replace(/[\s,;]*(met|en|waarbij|tijdens)?\s*$/i, '').trim();
+  const pre = m[1].replace(/[\s,;]*(met|en|waarbij|tijdens|with|and|during|while)?\s*$/i, '').trim();
   const bulk = durationMinutes(pre);
   const every = durationMinutes(m[4]);
   const times = countOf(m[2]);
@@ -225,10 +264,15 @@ function foldsInBulk(sentence: string): { bulkName: string; bulk: number; what: 
 /** "bij 24 °C" in een zin over rijzen: de temperatuur waarbij de tijden van het recept gelden. */
 function findRefTemp(text: string): number | undefined {
   for (const sentence of text.replace(/\s*\n\s*/g, ' ').split(/(?<=[.!?;])\s+/)) {
-    if (!/(rijs|rijz|bulk|ferment|kamertemperatuur|rust)/i.test(sentence)) continue;
-    const m = /\bbij\s*(\d{2})(?:[.,]\d)?\s*(?:°\s*c?|graden)/i.exec(sentence);
+    if (!/(rijs|rijz|bulk|ferment|kamertemperatuur|rust|\brise|\bproof|room temp)/i.test(sentence)) continue;
+    const m = /\b(?:bij|at|around|about)\s*(\d{2})(?:[.,]\d)?\s*(?:°\s*c?|graden|degrees)/i.exec(sentence);
     if (m) {
       const t = Number(m[1]);
+      if (t >= 15 && t <= 32) return t;
+    }
+    const f = /\b(?:at|around|about)\s*(\d{2,3})\s*(?:°\s*f|degrees f)/i.exec(sentence);
+    if (f) {
+      const t = Math.round(((Number(f[1]) - 32) * 5) / 9);
       if (t >= 15 && t <= 32) return t;
     }
   }
@@ -267,7 +311,7 @@ function buildSteps(text: string): Built {
         continue;
       }
       // "Herhaal deze handeling nog twee keer": de stappen van deze alinea (of de laatste handeling) nog zoveel keer.
-      const rep = /\bherhaal\b[^.]*?\b(?:nog\s+)?(\d+|een|twee|drie|vier|vijf)\s*(?:keer|maal)\b/i.exec(clean);
+      const rep = /\b(?:herhaal|repeat)\b[^.]*?\b(?:nog\s+)?(\d+|een|twee|drie|vier|vijf|one|two|three|four|five)\s*(?:more\s+)?(?:keer|maal|times?)\b/i.exec(clean);
       if (rep && !durationMinutes(clean)) {
         const n = countOf(rep[1]);
         const block = process.slice(para.numbered ? paraStart : blockStart);
@@ -344,7 +388,7 @@ function buildSteps(text: string): Built {
         }
         if (waitsNoTime) {
           waitsWithoutTime++;
-          process.push({ id: newId(), name: stepName(piece), minutes: 60, kind: 'wacht', tempSensitive: /(rijs|rijz|rust|bulk|ferment)/i.test(piece) && !/koelkast/i.test(piece) ? true : undefined, alarm: false, check: 'Geen tijd in het recept: vul zelf in hoe lang dit duurt (ik zette 1 uur).' });
+          process.push({ id: newId(), name: stepName(piece), minutes: 60, kind: 'wacht', tempSensitive: /(rijs|rijz|rust|bulk|ferment|\brise|\bproof)/i.test(piece) && !/koelkast|fridge|refrigerat|retard/i.test(piece) ? true : undefined, alarm: false, check: 'Geen tijd in het recept: vul zelf in hoe lang dit duurt (ik zette 1 uur).' });
           open = null;
           continue;
         }
@@ -365,7 +409,7 @@ function buildSteps(text: string): Built {
           open = null;
           continue;
         }
-        const tempSensitive = kind === 'wacht' && !/koelkast/i.test(piece) && (/(rijs|rijz|bulk|ferment)/i.test(piece) || (/kamertemperatuur/i.test(piece) && minutes >= 30));
+        const tempSensitive = kind === 'wacht' && !/koelkast|fridge|refrigerat|retard/i.test(piece) && (/(rijs|rijz|bulk|ferment|\brise|\bproof)/i.test(piece) || (/kamertemperatuur|room temp/i.test(piece) && minutes >= 30));
         process.push({
           id: newId(),
           name: stepName(piece),
@@ -398,7 +442,7 @@ function buildSteps(text: string): Built {
 export function parseRecipeText(input: string): ParsedRecipe {
   const warnings: string[] = [];
   const ignored: string[] = [];
-  const lines = input.replace(/\r/g, '').split('\n').map((l) => l.trim());
+  const lines = input.replace(/\r/g, '').split('\n').map((l) => l.trim()).flatMap(splitIngredientList);
   const nonEmpty = lines.filter(Boolean);
 
   // --- naam
@@ -428,6 +472,7 @@ export function parseRecipeText(input: string): ParsedRecipe {
   let starterG = 0;
   let saltG = 0;
   let starterHydration = 100;
+  let cups = 0;
   const tableGrams = ingLines.some((l) => TABLE_GRAMS.test(l));
   for (const l of ingLines) {
     if (TABLE_GRAMS.test(l) || HEADING_ING.test(l)) continue;
@@ -435,28 +480,32 @@ export function parseRecipeText(input: string): ParsedRecipe {
     if (ing && SUBTOTAL.test(ing.rest.trim())) continue;
     if (!ing) {
       // Een hoeveelheid in een eenheid die we niet kennen (kopjes, cups, snufje): niet stil overslaan.
-      if (/^\s*(?:[-*•·–]\s*)?(?:\d|[½¼¾])/.test(l) && /(bloem|meel|water|zout|starter|desem|levain)/i.test(l) && !stepsAt_isStep(l)) {
+      if (/^\s*(?:[-*•·–]\s*)?(?:\d|[½¼¾])/.test(l) && /(bloem|meel|flour|water|zout|salt|starter|desem|levain)/i.test(l) && !stepsAt_isStep(l)) {
         ignored.push(l);
         warnings.push(`"${l.trim()}" staat niet in gram of ml. Wissel het om en vul het zelf in.`);
       }
       continue;
     }
     const low = ing.rest.toLowerCase();
+    if (ing.unit === 'cup' || ing.unit === 'cups') cups++;
     if (/starter|desem|levain|zuurdesem|zuurdeeg|moederdeeg/.test(low)) {
       starterG += ing.grams;
+      if (ing.grams === 0) { ignored.push(l); warnings.push(`De starter staat in lepels ("${l.trim()}"). Vul de starter in gram in.`); }
       const h = /(\d+)\s*%\s*(?:hydratatie|water)/i.exec(l);
       if (h) starterHydration = Number(h[1]);
-    } else if (/zout\b/.test(low)) {
+    } else if (/zout\b|\bsalt\b/.test(low)) {
       if (ing.grams > 0) saltG += ing.grams;
       else { ignored.push(l); warnings.push('Het zout staat in lepels. Vul het in gram in (ongeveer 6 g per afgestreken theelepel, maar weeg het liefst).'); }
     } else if (/\bwater\b/.test(low) && ing.grams > 0) {
       waterG += ing.grams;
-    } else if (/(bloem|meel|volkoren|spelt|rogge|tarwe|durum|griesmeel)/.test(low) && ing.grams > 0) {
+    } else if (/(bloem|meel|flour|volkoren|spelt|rogge|rye|wheat|tarwe|durum|griesmeel)/.test(low) && ing.grams > 0) {
       flours.push({ id: newId(), name: cap(ing.rest.replace(/\s*\(.*?\)\s*$/, '').trim() || ing.rest), grams: ing.grams });
     } else {
       ignored.push(l);
     }
   }
+  if (cups > 0) warnings.push('Kopjes (cups) zijn omgerekend: 1 kop meel is 120 g, water of melk 240 g, starter 227 g. Een kop is geen vaste maat, weeg het liefst na.');
+  if (flours.length === 0 && waterG === 0 && ingLines.some((l) => /\d+(?:[.,]\d+)?\s*%/.test(l))) warnings.push('Dit recept geeft bakkerspercentages in plaats van gram. Reken ze om met je eigen meelhoeveelheid (bv. 500 g meel × 70% = 350 g water) en vul de gram zelf in.');
   if (flours.length === 0) warnings.push('Ik vond geen meel in gram. Vul het meel zelf in.');
   if (waterG === 0) warnings.push('Ik vond geen water in gram of ml. Vul het water zelf in.');
   if (starterG === 0) warnings.push('Ik vond geen starter of desem in gram. Vul de starter zelf in.');

@@ -1,0 +1,2550 @@
+[
+ {
+  "naam": "Hanne Peeters",
+  "groep": "Beginners",
+  "breedte": 320,
+  "hoogte": 568,
+  "flags": [
+   "beginner",
+   "klein",
+   "se1"
+  ],
+  "score": 6,
+  "pains": [
+   "P1"
+  ],
+  "plus": [
+   "U1",
+   "U3"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Tine Smets",
+  "groep": "Beginners",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "beginner",
+   "boek",
+   "klein",
+   "oude_starter"
+  ],
+  "score": 6,
+  "pains": [
+   "P1",
+   "P4",
+   "P11",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2",
+   "U6"
+  ],
+  "foto": "bruikbaar",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Lars Quintyn",
+  "groep": "Beginners",
+  "breedte": 320,
+  "hoogte": 568,
+  "flags": [
+   "beginner",
+   "klein",
+   "se1"
+  ],
+  "score": 6,
+  "pains": [
+   "P1"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Bram Wuyts",
+  "groep": "Beginners",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "beginner",
+   "boek",
+   "oude_starter"
+  ],
+  "score": 7,
+  "pains": [
+   "P4",
+   "P11",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U6",
+   "U8"
+  ],
+  "foto": "bruikbaar",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Kato Wuyts",
+  "groep": "Beginners",
+  "breedte": 320,
+  "hoogte": 568,
+  "flags": [
+   "beginner",
+   "boek",
+   "klein",
+   "oude_starter",
+   "se1"
+  ],
+  "score": 7,
+  "pains": [
+   "P1",
+   "P10",
+   "P11"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2",
+   "U6"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Cato Jacobs",
+  "groep": "Beginners",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "beginner",
+   "klein",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P1",
+   "P15",
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Veerle Hertogs",
+  "groep": "Beginners",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "beginner",
+   "boek",
+   "oude_starter"
+  ],
+  "score": 7,
+  "pains": [
+   "P4",
+   "P2",
+   "P11"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U6",
+   "U8"
+  ],
+  "foto": "bruikbaar",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Eva Coppens",
+  "groep": "Beginners",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "beginner",
+   "weg_nodig"
+  ],
+  "score": 7,
+  "pains": [
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U8"
+  ],
+  "foto": "nee",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Yelle Zeeuws",
+  "groep": "Beginners",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "beginner",
+   "oude_starter"
+  ],
+  "score": 7,
+  "pains": [
+   "P11"
+  ],
+  "plus": [
+   "U1",
+   "U6",
+   "U8"
+  ],
+  "foto": "nee",
+  "ver": "nee",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Hanne Bogaert",
+  "groep": "Beginners",
+  "breedte": 320,
+  "hoogte": 568,
+  "flags": [
+   "beginner",
+   "klein",
+   "oude_starter",
+   "se1"
+  ],
+  "score": 6,
+  "pains": [
+   "P1",
+   "P11"
+  ],
+  "plus": [
+   "U1",
+   "U6",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "nee",
+  "ns": "deels"
+ },
+ {
+  "naam": "Quinten Evers",
+  "groep": "Beginners",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "beginner",
+   "klein"
+  ],
+  "score": 6,
+  "pains": [
+   "P1",
+   "P15",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Veerle Nuyts",
+  "groep": "Beginners",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "beginner"
+  ],
+  "score": 7,
+  "pains": [
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U7"
+  ],
+  "foto": "nee",
+  "ver": "nee",
+  "ns": "deels"
+ },
+ {
+  "naam": "Arne Coppens",
+  "groep": "Beginners",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "beginner",
+   "weg_nodig"
+  ],
+  "score": 7,
+  "pains": [
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Hanne Lemmens",
+  "groep": "Beginners",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "beginner"
+  ],
+  "score": 7,
+  "pains": [],
+  "plus": [
+   "U1",
+   "U2",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Jorre Wuyts",
+  "groep": "Beginners",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "beginner",
+   "klein"
+  ],
+  "score": 7,
+  "pains": [
+   "P1"
+  ],
+  "plus": [
+   "U1",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Ulrike Lemmens",
+  "groep": "Vaste bakkers",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "bakt_vaak",
+   "ervaren",
+   "oude_starter",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P2",
+   "P12",
+   "P11"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U6"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Gilles Bogaert",
+  "groep": "Vaste bakkers",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "bakt_vaak",
+   "ervaren",
+   "klein",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P2",
+   "P1",
+   "P15"
+  ],
+  "plus": [
+   "U1",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Quinten Jacobs",
+  "groep": "Vaste bakkers",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "bakt_vaak",
+   "ervaren",
+   "klein",
+   "oude_starter",
+   "pct",
+   "rogge"
+  ],
+  "score": 5,
+  "pains": [
+   "P4",
+   "P2",
+   "P1",
+   "P12",
+   "P15",
+   "P11"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U6",
+   "U7",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Daan Evers",
+  "groep": "Vaste bakkers",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "bakt_vaak",
+   "ervaren",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "nee"
+ },
+ {
+  "naam": "Sander Wuyts",
+  "groep": "Vaste bakkers",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "bakt_vaak",
+   "boek",
+   "ervaren",
+   "klein",
+   "oude_starter",
+   "pct",
+   "rogge"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P2",
+   "P1",
+   "P12",
+   "P11",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2",
+   "U6",
+   "U7"
+  ],
+  "foto": "bruikbaar",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Daan Zeeuws",
+  "groep": "Vaste bakkers",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "bakt_vaak",
+   "ervaren",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P2",
+   "P15"
+  ],
+  "plus": [
+   "U1",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Xavi Famaey",
+  "groep": "Vaste bakkers",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "bakt_vaak",
+   "boek",
+   "ervaren",
+   "oude_starter",
+   "pct",
+   "rogge"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P2",
+   "P12",
+   "P11"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U2",
+   "U6",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Quinten Bogaert",
+  "groep": "Vaste bakkers",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "bakt_vaak",
+   "boek",
+   "ervaren",
+   "oude_starter",
+   "pct",
+   "rogge"
+  ],
+  "score": 5,
+  "pains": [
+   "P4",
+   "P2",
+   "P12",
+   "P11"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U2",
+   "U6",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Lars Thys",
+  "groep": "Vaste bakkers",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "bakt_vaak",
+   "ervaren",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P2",
+   "P12"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Tine Thys",
+  "groep": "Vaste bakkers",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "bakt_vaak",
+   "ervaren",
+   "oude_starter",
+   "pct",
+   "rogge"
+  ],
+  "score": 5,
+  "pains": [
+   "P4",
+   "P2",
+   "P11"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U6",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Lars Jacobs",
+  "groep": "Vaste bakkers",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "bakt_vaak",
+   "boek",
+   "ervaren",
+   "oude_starter",
+   "pct",
+   "rogge"
+  ],
+  "score": 5,
+  "pains": [
+   "P4",
+   "P2",
+   "P15",
+   "P11",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U2",
+   "U6",
+   "U7",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Niels Smets",
+  "groep": "Vaste bakkers",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "bakt_vaak",
+   "boek",
+   "ervaren",
+   "klein",
+   "oude_starter",
+   "pct",
+   "rogge"
+  ],
+  "score": 5,
+  "pains": [
+   "P4",
+   "P2",
+   "P1",
+   "P11",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U2",
+   "U6",
+   "U7",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Wout Famaey",
+  "groep": "Vaste bakkers",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "bakt_vaak",
+   "boek",
+   "ervaren",
+   "klein",
+   "oude_starter",
+   "pct",
+   "rogge"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P2",
+   "P1",
+   "P12",
+   "P11"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U2",
+   "U6"
+  ],
+  "foto": "bruikbaar",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Xavi De Wolf",
+  "groep": "Vaste bakkers",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "bakt_vaak",
+   "ervaren",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P2",
+   "P12",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U2",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Anke Goossens",
+  "groep": "Vaste bakkers",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "bakt_vaak",
+   "ervaren",
+   "klein",
+   "pct"
+  ],
+  "score": 5,
+  "pains": [
+   "P4",
+   "P2",
+   "P1",
+   "P12"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Sander Maes",
+  "groep": "iPhone-nieuwelingen",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "beginner",
+   "nieuw_iphone"
+  ],
+  "score": 6,
+  "pains": [
+   "P10"
+  ],
+  "plus": [
+   "U1",
+   "U2"
+  ],
+  "foto": "nee",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Pien Yperman",
+  "groep": "iPhone-nieuwelingen",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "beginner",
+   "nieuw_iphone"
+  ],
+  "score": 6,
+  "pains": [
+   "P10",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U8"
+  ],
+  "foto": "nee",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Roos Nuyts",
+  "groep": "iPhone-nieuwelingen",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "beginner",
+   "boek",
+   "nieuw_iphone"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P10"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U2",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Pien Goossens",
+  "groep": "iPhone-nieuwelingen",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "beginner",
+   "klein",
+   "nieuw_iphone"
+  ],
+  "score": 6,
+  "pains": [
+   "P1",
+   "P10"
+  ],
+  "plus": [
+   "U1"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Fons Goossens",
+  "groep": "iPhone-nieuwelingen",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "beginner",
+   "boek",
+   "klein",
+   "nieuw_iphone"
+  ],
+  "score": 5,
+  "pains": [
+   "P1",
+   "P10",
+   "P2",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "nee"
+ },
+ {
+  "naam": "Dirk Roels",
+  "groep": "iPhone-nieuwelingen",
+  "breedte": 320,
+  "hoogte": 568,
+  "flags": [
+   "beginner",
+   "boek",
+   "klein",
+   "nieuw_iphone",
+   "se1"
+  ],
+  "score": 5,
+  "pains": [
+   "P1",
+   "P4",
+   "P10",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2"
+  ],
+  "foto": "bruikbaar",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Niels Jacobs",
+  "groep": "iPhone-nieuwelingen",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "beginner",
+   "boek",
+   "klein",
+   "nieuw_iphone"
+  ],
+  "score": 5,
+  "pains": [
+   "P1",
+   "P4",
+   "P10",
+   "P2",
+   "P15"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Hanne De Wolf",
+  "groep": "iPhone-nieuwelingen",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "beginner",
+   "klein",
+   "nieuw_iphone"
+  ],
+  "score": 5,
+  "pains": [
+   "P1",
+   "P10",
+   "P2",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "nee",
+  "ns": "deels"
+ },
+ {
+  "naam": "Sander Uyttenhove",
+  "groep": "iPhone-nieuwelingen",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "beginner",
+   "boek",
+   "nieuw_iphone"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P10"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Zita Evers",
+  "groep": "iPhone-nieuwelingen",
+  "breedte": 320,
+  "hoogte": 568,
+  "flags": [
+   "beginner",
+   "boek",
+   "klein",
+   "nieuw_iphone",
+   "se1"
+  ],
+  "score": 5,
+  "pains": [
+   "P1",
+   "P10"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2"
+  ],
+  "foto": "bruikbaar",
+  "ver": "nee",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Wout Thys",
+  "groep": "Gezin met twee personen",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "gezin",
+   "x"
+  ],
+  "score": 7,
+  "pains": [
+   "P15"
+  ],
+  "plus": [
+   "U1",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Wout Ilegems",
+  "groep": "Gezin met twee personen",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "boek",
+   "gezin",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P8",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2",
+   "U8"
+  ],
+  "foto": "bruikbaar",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Pien Wuyts",
+  "groep": "Gezin met twee personen",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "boek",
+   "gezin",
+   "klein",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P3",
+   "P1",
+   "P4",
+   "P2",
+   "P15",
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2",
+   "U7",
+   "U8"
+  ],
+  "foto": "bruikbaar",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Anke Hertogs",
+  "groep": "Gezin met twee personen",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "gezin",
+   "x"
+  ],
+  "score": 7,
+  "pains": [
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U2",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Mira Knaepen",
+  "groep": "Gezin met twee personen",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "boek",
+   "gezin",
+   "klein",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P3",
+   "P1",
+   "P2",
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2",
+   "U7"
+  ],
+  "foto": "bruikbaar",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Eva Bogaert",
+  "groep": "Gezin met twee personen",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "gezin",
+   "klein",
+   "x"
+  ],
+  "score": 6,
+  "pains": [
+   "P3",
+   "P1",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U2"
+  ],
+  "foto": "nee",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Anke Verhaegen",
+  "groep": "Gezin met twee personen",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "boek",
+   "gezin",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P3",
+   "P4",
+   "P15",
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2",
+   "U7"
+  ],
+  "foto": "bruikbaar",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Roos Hertogs",
+  "groep": "Gezin met twee personen",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "boek",
+   "gezin",
+   "klein",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P3",
+   "P1",
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2",
+   "U7"
+  ],
+  "foto": "bruikbaar",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Yelle Goossens",
+  "groep": "Gezin met twee personen",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "gezin",
+   "x"
+  ],
+  "score": 7,
+  "pains": [
+   "P3"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Gilles Yperman",
+  "groep": "Gezin met twee personen",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "gezin",
+   "klein",
+   "x"
+  ],
+  "score": 6,
+  "pains": [
+   "P1",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U7"
+  ],
+  "foto": "nee",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Octaaf Roels",
+  "groep": "Engelse recepten",
+  "breedte": 393,
+  "hoogte": 852,
+  "flags": [
+   "cups",
+   "engels"
+  ],
+  "score": 6,
+  "pains": [
+   "P4"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Sander Verhaegen",
+  "groep": "Engelse recepten",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "cups",
+   "engels"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Niels Famaey",
+  "groep": "Engelse recepten",
+  "breedte": 393,
+  "hoogte": 852,
+  "flags": [
+   "engels"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P15",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U2",
+   "U7",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "nee"
+ },
+ {
+  "naam": "Ide Peeters",
+  "groep": "Engelse recepten",
+  "breedte": 393,
+  "hoogte": 852,
+  "flags": [
+   "engels"
+  ],
+  "score": 7,
+  "pains": [
+   "P4"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U2",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Mira Yperman",
+  "groep": "Engelse recepten",
+  "breedte": 393,
+  "hoogte": 852,
+  "flags": [
+   "cups",
+   "engels"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P15",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Zita Jacobs",
+  "groep": "Engelse recepten",
+  "breedte": 393,
+  "hoogte": 852,
+  "flags": [
+   "cups",
+   "engels"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P2",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Anke Uyttenhove",
+  "groep": "Engelse recepten",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "cups",
+   "engels"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Veerle Wuyts",
+  "groep": "Engelse recepten",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "cups",
+   "engels"
+  ],
+  "score": 7,
+  "pains": [
+   "P4"
+  ],
+  "plus": [
+   "U1",
+   "U4",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Chloe De Wolf",
+  "groep": "Engelse recepten",
+  "breedte": 393,
+  "hoogte": 852,
+  "flags": [
+   "engels"
+  ],
+  "score": 6,
+  "pains": [
+   "P4"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Sander Nuyts",
+  "groep": "Engelse recepten",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "engels"
+  ],
+  "score": 7,
+  "pains": [
+   "P4",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Ide Nuyts",
+  "groep": "Meerdere starters",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "ervaren",
+   "geeft_weg",
+   "klein",
+   "meer"
+  ],
+  "score": 7,
+  "pains": [
+   "P6",
+   "P1",
+   "P2",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U5",
+   "U2"
+  ],
+  "foto": "nee",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Kato Evers",
+  "groep": "Meerdere starters",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "ervaren",
+   "geeft_weg",
+   "meer"
+  ],
+  "score": 7,
+  "pains": [
+   "P6",
+   "P2",
+   "P15"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U5",
+   "U2",
+   "U7"
+  ],
+  "foto": "nee",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Zita Goossens",
+  "groep": "Meerdere starters",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "ervaren",
+   "geeft_weg",
+   "meer"
+  ],
+  "score": 6,
+  "pains": [
+   "P6",
+   "P2",
+   "P15"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U5",
+   "U2"
+  ],
+  "foto": "nee",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Arne Roels",
+  "groep": "Meerdere starters",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "ervaren",
+   "geeft_weg",
+   "klein",
+   "meer"
+  ],
+  "score": 7,
+  "pains": [
+   "P6",
+   "P1",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U5",
+   "U2",
+   "U8"
+  ],
+  "foto": "nee",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Sander Thys",
+  "groep": "Meerdere starters",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "ervaren",
+   "geeft_weg",
+   "klein",
+   "meer"
+  ],
+  "score": 6,
+  "pains": [
+   "P6",
+   "P1",
+   "P2",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U5",
+   "U2",
+   "U8"
+  ],
+  "foto": "nee",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Daan Jacobs",
+  "groep": "Meerdere starters",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "ervaren",
+   "geeft_weg",
+   "meer"
+  ],
+  "score": 7,
+  "pains": [
+   "P6",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U5",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Chloe Bogaert",
+  "groep": "Meerdere starters",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "ervaren",
+   "geeft_weg",
+   "meer"
+  ],
+  "score": 7,
+  "pains": [
+   "P6",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U5",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Dirk Hertogs",
+  "groep": "Meerdere starters",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "ervaren",
+   "geeft_weg",
+   "meer"
+  ],
+  "score": 7,
+  "pains": [
+   "P6",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U5",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Dirk Aerts",
+  "groep": "Meerdere starters",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "ervaren",
+   "geeft_weg",
+   "klein",
+   "meer"
+  ],
+  "score": 6,
+  "pains": [
+   "P6",
+   "P1",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U5",
+   "U2",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Jorre Peeters",
+  "groep": "Meerdere starters",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "ervaren",
+   "geeft_weg",
+   "meer"
+  ],
+  "score": 7,
+  "pains": [
+   "P6",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U5",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Zita Quintyn",
+  "groep": "Slechtziend en schermlezer",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "a11y",
+   "schermlezer"
+  ],
+  "score": 4,
+  "pains": [
+   "P5",
+   "P15"
+  ],
+  "plus": [
+   "U1",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "nee"
+ },
+ {
+  "naam": "Xavi Ilegems",
+  "groep": "Slechtziend en schermlezer",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "a11y",
+   "schermlezer"
+  ],
+  "score": 5,
+  "pains": [
+   "P5",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U2",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "nee"
+ },
+ {
+  "naam": "Lars Aerts",
+  "groep": "Slechtziend en schermlezer",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "a11y",
+   "schermlezer"
+  ],
+  "score": 5,
+  "pains": [
+   "P5"
+  ],
+  "plus": [
+   "U1",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Sander Knaepen",
+  "groep": "Slechtziend en schermlezer",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "a11y",
+   "klein",
+   "schermlezer"
+  ],
+  "score": 5,
+  "pains": [
+   "P5",
+   "P1",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Lars Verhaegen",
+  "groep": "Slechtziend en schermlezer",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "a11y",
+   "klein",
+   "schermlezer"
+  ],
+  "score": 5,
+  "pains": [
+   "P5",
+   "P1"
+  ],
+  "plus": [
+   "U1"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Bo Op de Beeck",
+  "groep": "Slechtziend en schermlezer",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "a11y",
+   "groot_lettertype"
+  ],
+  "score": 5,
+  "pains": [
+   "P5",
+   "P1"
+  ],
+  "plus": [
+   "U1"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Zita Ilegems",
+  "groep": "Slechtziend en schermlezer",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "a11y",
+   "groot_lettertype",
+   "klein"
+  ],
+  "score": 5,
+  "pains": [
+   "P5",
+   "P1",
+   "P15"
+  ],
+  "plus": [
+   "U1",
+   "U2",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Anke Jacobs",
+  "groep": "Slechtziend en schermlezer",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "a11y",
+   "groot_lettertype"
+  ],
+  "score": 5,
+  "pains": [
+   "P5",
+   "P1",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U3"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "nee"
+ },
+ {
+  "naam": "Eva Peeters",
+  "groep": "Slechtziend en schermlezer",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "a11y",
+   "groot_lettertype"
+  ],
+  "score": 5,
+  "pains": [
+   "P5",
+   "P1",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U7",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "nee"
+ },
+ {
+  "naam": "Octaaf Coppens",
+  "groep": "Slechtziend en schermlezer",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "a11y",
+   "groot_lettertype"
+  ],
+  "score": 5,
+  "pains": [
+   "P5",
+   "P1",
+   "P2",
+   "P15"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Ulrike Wuyts",
+  "groep": "Koude keuken",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "klein",
+   "koud",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P1",
+   "P7",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Bo Maes",
+  "groep": "Koude keuken",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "koud",
+   "pct"
+  ],
+  "score": 7,
+  "pains": [
+   "P4",
+   "P7",
+   "P2"
+  ],
+  "plus": [
+   "U1",
+   "U7",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "deels"
+ },
+ {
+  "naam": "Kato Lemmens",
+  "groep": "Koude keuken",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "koud",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P7"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Bram Bogaert",
+  "groep": "Koude keuken",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "koud",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P7"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Tine Zeeuws",
+  "groep": "Koude keuken",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "koud",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P7",
+   "P15",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Gilles Peeters",
+  "groep": "Koude keuken",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "klein",
+   "koud",
+   "pct"
+  ],
+  "score": 5,
+  "pains": [
+   "P4",
+   "P1",
+   "P7"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Gilles Ilegems",
+  "groep": "Koude keuken",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "koud"
+  ],
+  "score": 6,
+  "pains": [
+   "P7",
+   "P2",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U7"
+  ],
+  "foto": "nee",
+  "ver": "bruikbaar",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Bram Smets",
+  "groep": "Koude keuken",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "koud",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P7",
+   "P15"
+  ],
+  "plus": [
+   "U1",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Dirk Coppens",
+  "groep": "Koude keuken",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "koud",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P7",
+   "P15"
+  ],
+  "plus": [
+   "U1",
+   "U2",
+   "U7",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Dirk Yperman",
+  "groep": "Koude keuken",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "koud",
+   "pct"
+  ],
+  "score": 6,
+  "pains": [
+   "P4",
+   "P7",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U7",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Hanne Roels",
+  "groep": "Drukke werkenden en ouderen",
+  "breedte": 320,
+  "hoogte": 568,
+  "flags": [
+   "druk",
+   "klein",
+   "se1",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P1",
+   "P3",
+   "P2",
+   "P15",
+   "P8",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "nee"
+ },
+ {
+  "naam": "Niels Aerts",
+  "groep": "Drukke werkenden en ouderen",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "druk",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P3",
+   "P8",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2"
+  ],
+  "foto": "nee",
+  "ver": "deels",
+  "ns": "nee"
+ },
+ {
+  "naam": "Kato Roels",
+  "groep": "Drukke werkenden en ouderen",
+  "breedte": 390,
+  "hoogte": 844,
+  "flags": [
+   "druk",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P3",
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U7"
+  ],
+  "foto": "nee",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Lars Bogaert",
+  "groep": "Drukke werkenden en ouderen",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "druk",
+   "klein",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P3",
+   "P1",
+   "P8",
+   "P13"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U8"
+  ],
+  "foto": "nee",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Wout Bogaert",
+  "groep": "Drukke werkenden en ouderen",
+  "breedte": 430,
+  "hoogte": 932,
+  "flags": [
+   "druk",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P3",
+   "P15",
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3"
+  ],
+  "foto": "nee",
+  "ver": "bruikbaar",
+  "ns": "nee"
+ },
+ {
+  "naam": "Quinten Ilegems",
+  "groep": "Drukke werkenden en ouderen",
+  "breedte": 320,
+  "hoogte": 568,
+  "flags": [
+   "druk",
+   "klein",
+   "se1",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P1",
+   "P3",
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U7",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "nee"
+ },
+ {
+  "naam": "Chloe Verhaegen",
+  "groep": "Drukke werkenden en ouderen",
+  "breedte": 320,
+  "hoogte": 568,
+  "flags": [
+   "druk",
+   "klein",
+   "se1",
+   "weg_nodig"
+  ],
+  "score": 5,
+  "pains": [
+   "P1",
+   "P3",
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U7",
+   "U8"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "nee"
+ },
+ {
+  "naam": "Hanne Evers",
+  "groep": "Drukke werkenden en ouderen",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "boek",
+   "druk",
+   "klein",
+   "ploegen",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P3",
+   "P1",
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U4",
+   "U2",
+   "U8"
+  ],
+  "foto": "bruikbaar",
+  "ver": "deels",
+  "ns": "deels"
+ },
+ {
+  "naam": "Arne Smets",
+  "groep": "Drukke werkenden en ouderen",
+  "breedte": 320,
+  "hoogte": 568,
+  "flags": [
+   "druk",
+   "klein",
+   "se1",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P1",
+   "P3",
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U2",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "bruikbaar"
+ },
+ {
+  "naam": "Dirk Jacobs",
+  "groep": "Drukke werkenden en ouderen",
+  "breedte": 375,
+  "hoogte": 667,
+  "flags": [
+   "druk",
+   "klein",
+   "weg_nodig"
+  ],
+  "score": 6,
+  "pains": [
+   "P3",
+   "P1",
+   "P15",
+   "P8"
+  ],
+  "plus": [
+   "U1",
+   "U3",
+   "U7"
+  ],
+  "foto": "deels",
+  "ver": "deels",
+  "ns": "deels"
+ }
+]

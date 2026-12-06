@@ -1,53 +1,23 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { addDays, fmtDayTime, fmtLongDate, toDayString } from '../../src/domain/dates';
+import { StyleSheet, View } from 'react-native';
+import { addDays, fmtLongDate, toDayString } from '../../src/domain/dates';
+import { liveExtras } from '../../src/domain/extras';
 import { peerName } from '../../src/domain/peers';
 import { feedAmounts, parseFeedRatio } from '../../src/domain/ratios';
-import { ageDays, liveFeeds, parseDay, peakSeries, readiness } from '../../src/domain/starter';
-import type { Feed } from '../../src/domain/types';
+import { ageDays, liveFeeds, parseDay, peakSeries, readiness, thresholdFor } from '../../src/domain/starter';
 import { useCrumbly } from '../../src/store/store';
 import { Button, Card, Field, Gap, num, NumberField, Row, Screen, Segmented, str, Txt } from '../../src/ui/kit';
+import { ExtraStarter } from '../../src/ui/ExtraStarter';
+import { FeedRow } from '../../src/ui/FeedRow';
+import { NieuweStarter } from '../../src/ui/NieuweStarter';
 import { PeerView } from '../../src/ui/PeerView';
-import { LocationControl, StarterLog, useFeedWithUndo } from '../../src/ui/StarterActions';
-import { DEFAULT_FRIDGE_FEED_DAYS, feedSummary } from '../../src/domain/location';
+import { FeedOtherRatio, LocationControl, RatioPicker, StarterLog, useFeedWithUndo } from '../../src/ui/StarterActions';
+import { DEFAULT_FRIDGE_FEED_DAYS } from '../../src/domain/location';
 import { colors, space } from '../../src/ui/theme';
 import { PeakQuestion } from '../../src/ui/PeakQuestion';
 import { HhmmStepper, PeakChart, TimeStepper, useNow } from '../../src/ui/widgets';
 import { Toggle } from '../../src/ui/kit';
-
-function FeedRow({ f, now }: { f: Feed; now: Date }) {
-  const [open, setOpen] = useState(false);
-  const updateFeed = useCrumbly((s) => s.updateFeed);
-  const deleteFeed = useCrumbly((s) => s.deleteFeed);
-  return (
-    <View style={st.feed}>
-      <Pressable onPress={() => setOpen(!open)} style={st.feedHead} accessibilityRole="button" accessibilityLabel="voeding aanpassen">
-        <View style={st.flex}>
-          <Txt v="bold">{fmtDayTime(new Date(f.fedAt), now)}</Txt>
-          <Txt v="note">{feedSummary(f)}</Txt>
-          {f.note ? <Txt v="note">{f.note}</Txt> : null}
-        </View>
-        <Txt v="note">{open ? 'sluiten' : 'aanpassen'}</Txt>
-      </Pressable>
-      {open ? (
-        <View style={st.feedEdit}>
-          <Txt v="label">Gevoed om</Txt>
-          <TimeStepper value={new Date(f.fedAt)} onChange={(d) => updateFeed(f.id, { fedAt: d.toISOString() })} />
-          <Txt v="label">Verdubbeld om</Txt>
-          {f.peakAt ? (
-            <TimeStepper value={new Date(f.peakAt)} onChange={(d) => updateFeed(f.id, { peakAt: d.toISOString() })} />
-          ) : (
-            <Button small v="outline" label="Nu aanduiden" onPress={() => updateFeed(f.id, { peakAt: new Date().toISOString() })} />
-          )}
-          <Gap />
-          <Field label="Notitie" value={f.note ?? ''} onChange={(v) => updateFeed(f.id, { note: v })} placeholder="bv. rogge erbij, warm in de keuken" />
-          <Button small v="danger" label="Voeding verwijderen" onPress={() => deleteFeed(f.id)} />
-        </View>
-      ) : null}
-    </View>
-  );
-}
 
 function MijnStarter({ top }: { top: ReactNode }) {
   const now = useNow(30_000);
@@ -69,7 +39,7 @@ function MijnStarter({ top }: { top: ReactNode }) {
     <Screen folio="Starter" title={starter.name} sub={`Gestart op ${fmtLongDate(parseDay(starter.startedOn))}, dag ${ageDays(starter.startedOn, now)}.${starter.splitFrom ? ` Gesplitst van ${starter.splitFrom}${starter.splitOn ? ` op ${fmtLongDate(parseDay(starter.splitOn))}` : ''}.` : ''}`}>
       {top}
       <Row style={st.buttons}>
-        <Button style={st.flex} label="Gevoed" onPress={feed} />
+        <Button style={st.flex} label="Gevoed" onPress={() => feed()} />
         <Button style={st.flex} v="green" label="Verdubbeld" onPress={() => markPeak()} disabled={!r.waitingForPeak} />
       </Row>
       <Txt v="note" style={st.hint}>
@@ -77,6 +47,7 @@ function MijnStarter({ top }: { top: ReactNode }) {
       </Txt>
 
       {feedNote}
+      <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
       {r.waitingForPeak ? (
         <View style={st.earlier}>
           {earlierAt ? (
@@ -124,12 +95,14 @@ function MijnStarter({ top }: { top: ReactNode }) {
             <HhmmStepper value={starter.autoFeedAt} onChange={(v) => updateStarter({ autoFeedAt: v })} />
           </Row>
         ) : null}
-        <Row style={st.mt}>
-          <Field style={st.flex} label="Starter die je houdt (g)" value={keepG} onChange={setKeepG} numeric />
-          <Field style={st.flex} label="Verhouding" value={starter.defaultRatio} onChange={(v) => updateStarter({ defaultRatio: v })} />
-        </Row>
+        <Txt v="label" style={st.mt}>Standaardverhouding (voor "Gevoed" en de automatische voeding)</Txt>
+        <RatioPicker value={starter.defaultRatio} onPick={(r) => updateStarter({ defaultRatio: r })} customLabel="Andere standaard, dan het veld verlaten" />
+        <Field label="Starter die je houdt (g)" value={keepG} onChange={setKeepG} numeric />
         <Txt>{amounts ? `Voeg ${str(amounts.flour)} g meel en ${str(amounts.water)} g water toe.` : parseFeedRatio(starter.defaultRatio) ? 'Vul de hoeveelheid starter in.' : 'Schrijf de verhouding als 1:5:5 (starter:meel:water).'}</Txt>
+        <Txt v="note">Een starter op 1:5:5 piekt in een koele keuken pas na 10 tot 14 uur. Het bakboek (blz. 44) voedt 1:2:2 met warm water van 36 °C: dan is hij na ongeveer 2 uur aan. Kies de verhouding die bij jouw ritme past.</Txt>
       </Card>
+
+      <NieuweStarter starter={starter} />
 
       <Card>
         <Txt v="folio">Uren tot verdubbeling</Txt>
@@ -169,10 +142,11 @@ function MijnStarter({ top }: { top: ReactNode }) {
         <Gap />
         <Row>
           <NumberField style={st.flex} label="Voeden om de (uur)" value={starter.feedIntervalHours} min={1} onCommit={(n) => updateStarter({ feedIntervalHours: n })} />
-          <NumberField style={st.flex} label="Klaar binnen (uur)" value={starter.thresholdHours} min={1} onCommit={(n) => updateStarter({ thresholdHours: n })} />
+          <NumberField style={st.flex} label="Klaar binnen (uur, bij je standaardverhouding)" value={starter.thresholdHours} min={1} onCommit={(n) => updateStarter({ thresholdHours: n })} />
         </Row>
         <NumberField label="Zoveel keer op rij" value={starter.streakNeeded} min={1} integer onCommit={(n) => updateStarter({ streakNeeded: n })} />
-        <Txt v="note">"Klaar" is een schatting volgens bakkersbronnen: hij verdubbelt een paar keer op rij binnen enkele uren, en is minstens 14 dagen oud. Jij beslist.</Txt>
+        <Toggle value={!!starter.alreadyStrong} onChange={(on) => updateStarter({ alreadyStrong: on || undefined })} label={`${starter.name} is al sterk`} note="Bak je er al lang mee? Dan hoeft hij niet eerst drie keer te bewijzen dat hij verdubbelt. Crumbly toont hem dan als klaar, tenzij zijn laatste voeding traag was." />
+        <Txt v="note">"Klaar" is een schatting volgens bakkersbronnen: hij verdubbelt een paar keer op rij binnen enkele uren, en is minstens 14 dagen oud. Voed je met een andere verhouding dan je standaard, dan rekent Crumbly de drempel om: met 1:2:2 is dat ongeveer {str(thresholdFor(starter, '1:2:2'))} uur. Jij beslist.</Txt>
       </Card>
     </Screen>
   );
@@ -180,19 +154,27 @@ function MijnStarter({ top }: { top: ReactNode }) {
 
 export default function Starter() {
   const peers = useCrumbly((s) => s.peers);
+  const extras = useCrumbly((s) => s.extras);
   const ownName = useCrumbly((s) => s.starter?.name);
   const params = useLocalSearchParams<{ view?: string }>();
   const [view, setView] = useState<string>(params.view ?? 'mine');
   useEffect(() => { setView(params.view ?? 'mine'); }, [params.view]);
+  const mine = liveExtras(extras);
   const peer = peers.find((p) => p.userId === view);
-  if (peers.length === 0) return <MijnStarter top={null} />;
+  const extra = mine.find((x) => x.id === view);
+  if (peers.length === 0 && mine.length === 0) return <MijnStarter top={null} />;
   const top = (
     <Segmented
-      options={[{ value: 'mine', label: ownName ?? 'Mijn starter' }, ...peers.map((p) => ({ value: p.userId, label: peerName(p, ownName) }))]}
-      value={peer ? view : 'mine'}
+      options={[
+        { value: 'mine', label: ownName ?? 'Mijn starter' },
+        ...mine.map((x) => ({ value: x.id, label: x.name })),
+        ...peers.map((p) => ({ value: p.userId, label: peerName(p, ownName) })),
+      ]}
+      value={peer || extra ? view : 'mine'}
       onChange={setView}
     />
   );
+  if (extra) return <ExtraStarter id={extra.id} top={top} />;
   return peer ? <PeerView peer={peer} top={top} /> : <MijnStarter top={top} />;
 }
 

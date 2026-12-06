@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { fmtDayTime } from '../domain/dates';
-import { feedToAsk, PEAK_ANSWERS } from '../domain/starter';
+import { feedToAsk, peakAnswersFor, thresholdFor } from '../domain/starter';
 import { useCrumbly } from '../store/store';
 import { Button, Card, Chip, Row, Txt } from './kit';
 import { space } from './theme';
@@ -18,7 +18,7 @@ export function PeakQuestion({ now }: { now: Date }) {
       <Txt v="bold" style={st.mt}>Hoe snel verdubbelde {starter.name} na de voeding van {fmtDayTime(new Date(feed.fedAt), now)}?</Txt>
       <Txt v="note" style={st.mb}>Zo weet Crumbly wanneer hij klaar is om te bakken. Een schatting volstaat.</Txt>
       <View style={st.chips}>
-        {PEAK_ANSWERS.map((a) => <Chip key={a.hours} label={a.label} onPress={() => answerPeak(feed.id, a.hours)} />)}
+        {peakAnswersFor(thresholdFor(starter, feed.ratio)).map((a) => <Chip key={a.hours} label={a.label} onPress={() => answerPeak(feed.id, a.hours)} />)}
       </View>
       <Row>
         <Button small v="outline" label="Niet gevoed" onPress={() => answerPeak(feed.id, 'niet-gevoed')} />

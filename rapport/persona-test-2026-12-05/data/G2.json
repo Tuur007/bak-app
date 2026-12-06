@@ -1,0 +1,709 @@
+[
+ {
+  "id": "G2-01",
+  "naam": "Marleen Peeters",
+  "leeftijd": 52,
+  "profiel": "Gentse thuisbakster, bakt al 8 jaar wekelijks, houdt een rogge- en een tarwestarter.",
+  "toestel": "390x844 (iPhone 15)",
+  "taken": [
+   "welkom met startdatum 2018",
+   "voeding 1:4:4 met 15 g",
+   "verdubbeld",
+   "roggerecept met desembouw plakken en bewaren",
+   "nieuwe starter",
+   "bak plannen zo 13"
+  ],
+  "gelukt": [
+   "welkom in 5 tikken",
+   "voeding 1:4:4: 'Voeg 60 g meel en 60 g water toe' klopt",
+   "recept bewaard ('Uit tekst gemaakt')",
+   "bak gepland, alles in thuis-momenten"
+  ],
+  "vastgelopen": [
+   "Receptparser: desem (30 g starter + 150 g meel + 150 g water) en '330 g desem' dubbel geteld: hydratatie 89,7% en starter 52,9% i.p.v. ongeveer 86% en 64%",
+   "Geen tweede starter voor haar tarwe"
+  ],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'",
+   "'Verdubbeld' meteen na 'Gevoed' gaf 'verdubbeld-tijd klopt niet, pas aan'",
+   "Bakken (15 en 50 min) staat als 'handwerk'"
+  ],
+  "mist": [
+   "meerdere starters",
+   "desembouw (levain build) als aparte stap in een recept"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 5,
+  "citaat": "Mijn rogge en mijn tarwe zijn twee beesten, die kan ik niet in één Jean steken."
+ },
+ {
+  "id": "G2-02",
+  "naam": "Joris De Smet",
+  "leeftijd": 38,
+  "profiel": "Semi-professioneel, bakt zaterdag 20 broden voor de markt in Lier.",
+  "toestel": "430x932 (iPhone Pro Max)",
+  "taken": [
+   "welkom, elke dag zelfde uur",
+   "recept met bakkerspercentages plakken",
+   "recept zelf invullen T65 900 + volkoren 100, 800 water, 200 levain, schalen naar 2 kg",
+   "voeding 1:2:2 met 50 g",
+   "bak plannen vr 11",
+   "alles afvinken",
+   "brood bijhouden"
+  ],
+  "gelukt": [
+   "recept zelf invullen klopt: 81,8% hydratatie, schalen naar 2000 g gaf 2000 g deeg",
+   "brood bijhouden in 3 tikken"
+  ],
+  "vastgelopen": [
+   "Plakken: 'Meel niet gevonden', 'Water ? g' bij een recept in bakkerspercentages",
+   "Na alles afvinken staan de uren door elkaar (Bulk 15:24 vóór Vouwen 4 17:49, 'In de koelkast' 05:54)",
+   "Planner: 'oven aan' 06:30 valt buiten thuis-momenten"
+  ],
+  "ergernissen": [
+   "Starter 18,2% en zout 1,8% op totaal meel: hij rekent 20% levain en 2% zout op het toegevoegde meel",
+   "Geen deeling in meerdere broden of stuksgewicht"
+  ],
+  "mist": [
+   "bakkerspercentages invoeren",
+   "meerdere broden per bak",
+   "productieschema voor meerdere deegs"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 4,
+  "citaat": "Een bakker rekent in percentages, niet in grammen van één brood."
+ },
+ {
+  "id": "G2-03",
+  "naam": "Annelies Vermeulen",
+  "leeftijd": 45,
+  "profiel": "Utrechtse thuisbakster, hoge hydratatie (85%) met bassinage en coil folds.",
+  "toestel": "375x667 (iPhone SE)",
+  "taken": [
+   "welkom met weekdagen-thuis",
+   "recept 85% met bassinage plakken en bewaren",
+   "voeding 1:5:5",
+   "bak plannen zo 13"
+  ],
+  "gelukt": [
+   "hydratatie 86,4% juist berekend, bassinagewater meegeteld",
+   "bak gepland"
+  ],
+  "vastgelopen": [
+   "Parser: 'Overnacht in de koelkast, 16 uur' werd twee stappen: 12 u wachten én 16 u handwerk (35 u 20 totaal)",
+   "Coil folds als aparte 15 min handwerk ná de bulk van 5 u",
+   "Eerste bakstap gemarkeerd als 'wachten', tweede als 'handwerk'"
+  ],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'",
+   "16 uur handwerk zou de thuis-momenten volledig blokkeren"
+  ],
+  "mist": [
+   "folds binnen de bulk",
+   "koude rijs herkennen als wachten"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 5,
+  "citaat": "Zestien uur handwerk? Dan sta ik de hele nacht naast mijn deeg."
+ },
+ {
+  "id": "G2-04",
+  "naam": "Pieter Janssens",
+  "leeftijd": 61,
+  "profiel": "Gepensioneerd beroepsbakker uit Aalst, let scherp op de woorden.",
+  "toestel": "320x568 (iPhone SE 1)",
+  "taken": [
+   "welkom met starter van 2001",
+   "uitleg en tikdoelen",
+   "Vlaams boekrecept met hoofddesem plakken",
+   "voeding 1:2:2 met 50 g",
+   "verdubbeld",
+   "instellingen"
+  ],
+  "gelukt": [
+   "geen horizontale scroll op 320 px, alle tikdoelen minstens 44 px",
+   "instellingen helder (thuis-momenten, temperatuurregel)"
+  ],
+  "vastgelopen": [
+   "Parser: 'Deeg: 250 g hoofddesem, 600 g bloem ...' op één regel niet gelezen: geen meel, water, starter of zout gevonden",
+   "'Plooi na 1 uur en na 2 uur' werd 1 u en 2 u handwerk ná 3 u rijs"
+  ],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'",
+   "'Dag 9090' bovenaan",
+   "'Verdubbeld' als enige maat; een bakker kijkt ook naar geur en koepel"
+  ],
+  "mist": [
+   "woorden als hoofddesem/moederdesem herkennen",
+   "stoom bij het bakken"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 4,
+  "citaat": "Ik bak al veertig jaar en de app zegt dat mijn desem nog moet leren."
+ },
+ {
+  "id": "G2-05",
+  "naam": "Sofie Claes",
+  "leeftijd": 33,
+  "profiel": "Leuvense, bakt wekelijks spelt en houdt een speltstarter.",
+  "toestel": "390x844",
+  "taken": [
+   "welkom",
+   "speltrecept plakken en bewaren",
+   "voeding 1:3:3",
+   "bak plannen zo 13"
+  ],
+  "gelukt": [
+   "meel juist herkend: witte speltbloem 400 g + volkoren speltmeel 100 g, 72,7%",
+   "24 °C als referentietemperatuur herkend",
+   "bak gepland"
+  ],
+  "vastgelopen": [
+   "'Vouw 3 keer in het eerste anderhalf uur' werd 1 u 30 handwerk ná de bulk van 4 u (19 u totaal)"
+  ],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'",
+   "Geen apart veld 'meelsoort' bij een voeding"
+  ],
+  "mist": [
+   "speltstarter naast tarwe",
+   "folds binnen de bulk"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 6,
+  "citaat": "De grammen klopten meteen, de tijden moest ik zelf rechtzetten."
+ },
+ {
+  "id": "G2-06",
+  "naam": "Bram van Dijk",
+  "leeftijd": 29,
+  "profiel": "Amsterdammer, bakt dagelijks, voedt 1:10:10 met 10 g en bewaart in de koelkast.",
+  "toestel": "430x932",
+  "taken": [
+   "welkom, elke dag 18:00",
+   "voeding 1:10:10 met 10 g",
+   "koelkast in en uit, weer in",
+   "bak plannen voor morgen"
+  ],
+  "gelukt": [
+   "1:10:10 met 10 g: 'Voeg 100 g meel en 100 g water toe' klopt",
+   "koelkast in/uit met tijdstip"
+  ],
+  "vastgelopen": [
+   "Bak voor morgen 09:30: 'Dan begin je vandaag 06:10 ... Dat is al voorbij'; geen korter schema voorgesteld"
+  ],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'",
+   "Voeden om de 7 dagen in de koelkast staat vast als vraag, voor hem om de 14"
+  ],
+  "mist": [
+   "kort schema (bv. zonder koude rijs) voorstellen"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 5,
+  "citaat": "Mijn 1:10:10 snapt hij, maar morgenvroeg bakken kan ik vergeten."
+ },
+ {
+  "id": "G2-07",
+  "naam": "Hilde Wouters",
+  "leeftijd": 57,
+  "profiel": "Bakt enkel 100% roggebrood in bakvorm, Duitse stijl, starter uit 2015.",
+  "toestel": "375x667",
+  "taken": [
+   "welkom",
+   "recept zelf invullen 1000 g rogge, 850 water, 300 g starter",
+   "roggerecept met desembouw plakken",
+   "voeding 1:10:10"
+  ],
+  "gelukt": [
+   "zelf invullen klopt: 87% hydratatie, 26,1% starter, 2168 g deeg"
+  ],
+  "vastgelopen": [
+   "Plakken: zelfde dubbeltelling van de desembouw (89,7%, starter 52,9%)"
+  ],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'",
+   "Starter 26,1% op totaal meel, zij denkt in 'Sauerteig 30%'"
+  ],
+  "mist": [
+   "roggestarter als eigen soort",
+   "Detmold-stappen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 5,
+  "citaat": "Rogge is geen tarwe, dat zie ik nergens terug."
+ },
+ {
+  "id": "G2-08",
+  "naam": "Kobe Maes",
+  "leeftijd": 41,
+  "profiel": "Geeft geregeld een stukje starter weg aan vrienden en splitst zelf.",
+  "toestel": "390x844",
+  "taken": [
+   "welkom",
+   "voeding 1:5:5 met 10 g",
+   "nieuwe starter met 10 g van de oude",
+   "foto-recept"
+  ],
+  "gelukt": [
+   "voeding met 10 g klopt (50 g + 50 g)",
+   "'Gesplitst van' en 'Gesplitst op' bestaan, met 'De leeftijd telt door vanaf de oorspronkelijke'"
+  ],
+  "vastgelopen": [
+   "Een nieuwe, aparte starter aanmaken met 10 g van de oude lukt niet: het veld hoort bij dezelfde starter"
+  ],
+  "ergernissen": [
+   "Delen gaat over een code met iemand anders, niet over een eigen tweede pot"
+  ],
+  "mist": [
+   "meerdere starters",
+   "weggeven als 'nieuwe starter voor een vriend'"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 5,
+  "citaat": "Ik wil een tweede potje beginnen, geen formulier over het eerste."
+ },
+ {
+  "id": "G2-09",
+  "naam": "Lotte de Vries",
+  "leeftijd": 36,
+  "profiel": "Bakt dagelijks voor haar gezin in Haarlem, weinig tijd.",
+  "toestel": "390x844",
+  "taken": [
+   "welkom",
+   "bak voor morgen plannen",
+   "bak voor maandag plannen",
+   "later thuis"
+  ],
+  "gelukt": [
+   "bak voor maandag gepland, met melding '3 stappen vallen buiten je thuis-momenten'",
+   "'Later thuis' zegt 'Er hoeft niets te schuiven'"
+  ],
+  "vastgelopen": [
+   "Morgen 09:30 lukte niet ('Dat is al voorbij'), knop 'Plan deze bak' bleef zonder resultaat"
+  ],
+  "ergernissen": [
+   "'Ik ben weg' staat enkel op het Plan-tabblad bij een geplande bak",
+   "Bij weekdagen-thuis valt bakken om 07:00 altijd buiten"
+  ],
+  "mist": [
+   "snel brood voor morgen"
+  ],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 5,
+  "citaat": "Ik wil morgen brood, niet volgende week."
+ },
+ {
+  "id": "G2-10",
+  "naam": "Wim Mertens",
+  "leeftijd": 48,
+  "profiel": "Baat een B&B uit, bakt twee broden per dag met een stijve desem (50%).",
+  "toestel": "430x932",
+  "taken": [
+   "welkom",
+   "voeding 1:2:1 met 100 g",
+   "recept met T65, rogge, volkoren en desem 50%",
+   "bak voor morgen",
+   "brood bijhouden"
+  ],
+  "gelukt": [
+   "1:2:1 aanvaard ('stijve' desem)",
+   "zelf invullen klopt met 50% starterhydratatie: 68,9%"
+  ],
+  "vastgelopen": [
+   "Bak voor morgen kon niet ('Dat is al voorbij'), dus niets af te vinken",
+   "Broden: 'Nog geen broden', een brood zonder geplande bak noteren kan niet"
+  ],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'",
+   "Tweede en derde meelsoort hebben geen label (enkel de eerste rij heet 'Meelsoort')"
+  ],
+  "mist": [
+   "los brood noteren",
+   "dagelijks ritme"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 4,
+  "citaat": "Ik bak elke dag, ik wil gewoon noteren wat ik gebakken heb."
+ },
+ {
+  "id": "G2-11",
+  "naam": "Ellen Hermans",
+  "leeftijd": 39,
+  "profiel": "Antwerpse Tartine-fan, gebruikt Engelse termen (levain, retard, bench rest).",
+  "toestel": "375x667",
+  "taken": [
+   "welkom",
+   "Engelstalig-Vlaams recept met percentages plakken",
+   "voeding 1:5:5"
+  ],
+  "gelukt": [
+   "Autolyse en 25 °C herkend",
+   "'Levain en zout toevoegen, bassinage' kwam bij de notities"
+  ],
+  "vastgelopen": [
+   "Bakkerspercentages niet gelezen: alle ingrediënten 'niet gevonden'",
+   "'Retard 14 uur op 4 °C' werd handwerk",
+   "4 sets stretch & folds werden één wachtstap van 30 min"
+  ],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'"
+  ],
+  "mist": [
+   "percentages",
+   "Engelse bakwoorden"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 4,
+  "citaat": "Retard is wachten, geen handwerk, dat weet elke bakker."
+ },
+ {
+  "id": "G2-12",
+  "naam": "Geert Bogaerts",
+  "leeftijd": 55,
+  "profiel": "Werkt in ploegen, plant rond nachtdiensten.",
+  "toestel": "390x844",
+  "taken": [
+   "welkom zonder thuis-momenten",
+   "instellingen",
+   "bak plannen di 8 met later uur",
+   "later thuis"
+  ],
+  "gelukt": [
+   "instellingen tonen thuis-momenten per dag met 'Moment toevoegen'",
+   "planner waarschuwt '5 stappen vallen buiten je thuis-momenten'"
+  ],
+  "vastgelopen": [
+   "Met 'Dat vul ik later in' toch standaard-uren (weekdagen 17:30) gebruikt: 5 stappen buiten"
+  ],
+  "ergernissen": [
+   "Thuis-momenten per weekdag, geen wisselende ploegen per week"
+  ],
+  "mist": [
+   "ploegenrooster"
+  ],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 5,
+  "citaat": "Mijn week is elke week anders, de app denkt in maandag tot vrijdag."
+ },
+ {
+  "id": "G2-13",
+  "naam": "Ineke Smit",
+  "leeftijd": 63,
+  "profiel": "Friese bakster met een starter uit 2012, iPhone Plus.",
+  "toestel": "430x932",
+  "taken": [
+   "welkom",
+   "voeding 1:5:5",
+   "verdubbeld",
+   "koelkast in en uit"
+  ],
+  "gelukt": [
+   "koelkast in/uit duidelijk met uur",
+   "alles leesbaar op 430 px"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'",
+   "'Verdubbeld' vlak na 'Gevoed' gaf 'verdubbeld-tijd klopt niet'"
+  ],
+  "mist": [
+   "meelsoort bij voeding"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "Mooi rustig, maar mijn Fenna is geen baby meer."
+ },
+ {
+  "id": "G2-14",
+  "naam": "Dries Van Damme",
+  "leeftijd": 27,
+  "profiel": "Bakker in opleiding (CVO), oefent examenbroden.",
+  "toestel": "320x568",
+  "taken": [
+   "welkom met starter van 2025",
+   "recept zelf invullen, werkwijze openen",
+   "uitleg"
+  ],
+  "gelukt": [
+   "zelf invullen klopt: 70,9% op totaal meel",
+   "werkwijze en tijden aan te passen",
+   "geen horizontale scroll op 320 px"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Nieuw recept staat vooraf ingevuld (Bloem 500, water 350) in plaats van leeg",
+   "Percentages enkel uitkomst, niet in te voeren"
+  ],
+  "mist": [
+   "bakkerspercentages als invoer",
+   "deegtemperatuur berekenen"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "Handig om na te rekenen, maar op school werken we met percentages."
+ },
+ {
+  "id": "G2-15",
+  "naam": "Nathalie Lambrechts",
+  "leeftijd": 44,
+  "profiel": "Brugse, gaat vaak twee weken op reis.",
+  "toestel": "375x667",
+  "taken": [
+   "welkom",
+   "bak plannen",
+   "ik ben weg, meerdere dagen",
+   "koelkast in en uit"
+  ],
+  "gelukt": [
+   "'Meerdere dagen' met 'Jean naar de koelkast' en uitleg bij terugkomst",
+   "na uithalen: 'Voed ... nu en laat hem op kamertemperatuur komen'"
+  ],
+  "vastgelopen": [
+   "'Ik ben weg' pas bereikbaar na een geplande bak (Plan-tabblad); eerst lukte de bak voor morgen niet"
+  ],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'"
+  ],
+  "mist": [
+   "'Ik ben weg' zonder bak, vanop het startscherm"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "onverschillig",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 6,
+  "citaat": "De uitleg voor als ik terug ben is goed, de knop zoeken was minder."
+ },
+ {
+  "id": "G2-16",
+  "naam": "Ruben Willems",
+  "leeftijd": 35,
+  "profiel": "Ingenieur, houdt een spreadsheet bij en controleert elk getal.",
+  "toestel": "390x844",
+  "taken": [
+   "welkom",
+   "recept zelf invullen bloem 450 + volkoren 50",
+   "roggerecept plakken",
+   "voeding '20:50:50'"
+  ],
+  "gelukt": [
+   "'20:50:50' met 20 g gaf 'Voeg 50 g meel en 50 g water toe' (juist)",
+   "zelf invullen rekent het meel en water uit de starter mee, zoals vermeld"
+  ],
+  "vastgelopen": [
+   "Plakken: dubbeltelling van de desembouw bij rogge (680 g meel i.p.v. ongeveer 515 g)"
+  ],
+  "ergernissen": [
+   "Twee meelsoort-rijen zonder label",
+   "Starter% op totaal meel wijkt af van zijn spreadsheet (baker's % op toegevoegd meel)"
+  ],
+  "mist": [
+   "keuze tussen beide rekenwijzen",
+   "export als csv"
+  ],
+  "wensen": {
+   "foto": "onverschillig",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 6,
+  "citaat": "De rekenregel staat er eerlijk bij, maar het is niet de mijne."
+ },
+ {
+  "id": "G2-17",
+  "naam": "Karin Jacobs",
+  "leeftijd": 50,
+  "profiel": "Geeft zuurdesemcursussen in Mechelen en wil de app aanraden.",
+  "toestel": "430x932",
+  "taken": [
+   "welkom",
+   "uitleg",
+   "instellingen",
+   "speltrecept plakken",
+   "voeding 1:1:1 met 50 g",
+   "nieuwe starter"
+  ],
+  "gelukt": [
+   "woordenlijst (verdubbeld, 1:5:5, hydratatie, bulk, koude rijs) helder en in het Vlaams",
+   "1:1:1 werkt"
+  ],
+  "vastgelopen": [
+   "Vouwen 'in het eerste anderhalf uur' komt ná de bulk",
+   "Geen aparte starter voor elke cursist"
+  ],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'"
+  ],
+  "mist": [
+   "meerdere starters",
+   "folds binnen de bulk"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 6,
+  "citaat": "Voor beginners zou ik hem aanraden, voor mijn gevorderden nog niet."
+ },
+ {
+  "id": "G2-18",
+  "naam": "Tom Hendrickx",
+  "leeftijd": 31,
+  "profiel": "Bakt pizza en brood semi-professioneel met een jonge 1:2:2-desem.",
+  "toestel": "375x667",
+  "taken": [
+   "welkom",
+   "voeding 1:2:2 met 30 g",
+   "verdubbeld",
+   "pizzadeeg zelf invullen",
+   "bak plannen vr 11"
+  ],
+  "gelukt": [
+   "pizzadeeg: 72,1%, zout 2,6%, 1878 g deeg, juist",
+   "bak gepland"
+  ],
+  "vastgelopen": [],
+  "ergernissen": [
+   "Geen olie of andere ingrediënten in een recept",
+   "Zout 2,6% op totaal meel, hij rekent 2,8%",
+   "Planner plant altijd het voorbeeld (bâtard), eigen recept moet je kiezen"
+  ],
+  "mist": [
+   "andere ingrediënten (olie, zaden)",
+   "bollen per stuk"
+  ],
+  "wensen": {
+   "foto": "niet nodig",
+   "ratio": "wil",
+   "nieuwe_starter": "onverschillig"
+  },
+  "score": 5,
+  "citaat": "Mijn pizzadeeg past erin, mijn olijfolie niet."
+ },
+ {
+  "id": "G2-19",
+  "naam": "Margot Dubois",
+  "leeftijd": 46,
+  "profiel": "Houdt drie starters: rogge, tarwe en spelt.",
+  "toestel": "390x844",
+  "taken": [
+   "welkom",
+   "voeding 1:5:5",
+   "nieuwe starter",
+   "foto"
+  ],
+  "gelukt": [
+   "voeding genoteerd"
+  ],
+  "vastgelopen": [
+   "Geen tweede of derde starter aan te maken; 'Gesplitst van' verandert enkel de eerste"
+  ],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'",
+   "Tabblad heet naar de enige starter ('Rogge')"
+  ],
+  "mist": [
+   "meerdere starters met eigen ratio en schema"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "wil"
+  },
+  "score": 3,
+  "citaat": "Drie potten, één app, en die kent er maar één."
+ },
+ {
+  "id": "G2-20",
+  "naam": "Jeroen Bakker",
+  "leeftijd": 58,
+  "profiel": "Had vroeger een eigen bakkerij in Zeeland, starter sinds 1998.",
+  "toestel": "320x568",
+  "taken": [
+   "welkom",
+   "Vlaams boekrecept met hoofddesem plakken",
+   "voeding 1:3:2"
+  ],
+  "gelukt": [
+   "1:3:2 aanvaard",
+   "past op 320 px"
+  ],
+  "vastgelopen": [
+   "Parser vond geen enkel ingrediënt in 'Deeg: 250 g hoofddesem, 600 g bloem ...' (één regel)"
+  ],
+  "ergernissen": [
+   "Startscherm: starter van jaren oud krijgt 'Nog niet helemaal' klaar, 'Eerste brood op zijn vroegst dinsdag 8 december' en 'Een jonge starter heeft vaak 2 tot 4 weken nodig'",
+   "'Dag 10049' bovenaan"
+  ],
+  "mist": [
+   "hoofddesem en moederdesem als woorden",
+   "meerdere broden uit één deeg (2 x 680 g)"
+  ],
+  "wensen": {
+   "foto": "wil",
+   "ratio": "wil",
+   "nieuwe_starter": "niet nodig"
+  },
+  "score": 4,
+  "citaat": "Een zuurdeeg van 28 jaar die nog 'jong' zou zijn, daar moet ik om lachen."
+ }
+]

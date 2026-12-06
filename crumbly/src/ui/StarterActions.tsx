@@ -4,32 +4,82 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { fmtDayTime, fmtTime } from '../domain/dates';
 import { feedIntervalHours, feedSummary, locationLabel, locationSince, starterLog } from '../domain/location';
+import { FEED_RATIO_CHOICES, normalizeFeedRatio } from '../domain/ratios';
+import { liveFeeds } from '../domain/starter';
 import type { Feed, Starter } from '../domain/types';
 import { useCrumbly } from '../store/store';
-import { Button, Row, Txt } from './kit';
+import { Button, Chip, Field, Row, Txt } from './kit';
 import { colors, radius, space } from './theme';
 
-/** "Gevoed" met een bevestiging en "Ongedaan maken" (15 seconden). */
-export function useFeedWithUndo(): { feed: () => void; note: ReactNode } {
+/**
+ * "Gevoed" met een bevestiging en "Ongedaan maken" (15 seconden). Zonder verhouding noteert hij de standaard van de
+ * starter; met een verhouding enkel voor deze keer (de standaard verandert nooit, want de automatische voeding gebruikt die).
+ * Twee tikken vlak na elkaar (dubbel getikt) noteren één voeding, niet twee.
+ */
+export function useFeedWithUndo(starterId?: string): { feed: (ratio?: string) => void; note: ReactNode } {
   const feedNow = useCrumbly((s) => s.feedNow);
   const deleteFeed = useCrumbly((s) => s.deleteFeed);
-  const [last, setLast] = useState<{ id: string; at: Date } | null>(null);
+  const [last, setLast] = useState<{ id: string; at: Date; ratio?: string } | null>(null);
   useEffect(() => {
     if (!last) return;
     const t = setTimeout(() => setLast(null), 15_000);
     return () => clearTimeout(t);
   }, [last]);
-  const feed = (): void => {
+  const feed = (ratio?: string): void => {
     const at = new Date();
-    setLast({ id: feedNow(at), at });
+    if (last && at.getTime() - last.at.getTime() < 10_000 && last.ratio === ratio) return;
+    setLast({ id: feedNow(at, ratio, starterId), at, ratio });
   };
   const note = last ? (
     <View style={st.undo} accessibilityLiveRegion="polite">
-      <Txt v="bold" style={st.undoText}>Voeding genoteerd om {fmtTime(last.at)}.</Txt>
+      <Txt v="bold" style={st.undoText}>Voeding genoteerd om {fmtTime(last.at)}{last.ratio ? ` met ${last.ratio}` : ''}.</Txt>
       <Button small v="outline" light style={st.undoBtn} label="Ongedaan maken" onPress={() => { deleteFeed(last.id); setLast(null); }} />
     </View>
   ) : null;
   return { feed, note };
+}
+
+/**
+ * Keuzeknoppen voor een voedingsverhouding (starter:meel:water) en een eigen verhouding. Een getypte verhouding wordt pas
+ * bewaard als je het veld verlaat en ze klopt (niet bij elke toets), zodat een halve tekst nooit een standaard wordt.
+ */
+export function RatioPicker({ value, onPick, extra, customLabel = 'Andere verhouding', actionLabel }: { value?: string; onPick: (ratio: string) => void; extra?: string[]; customLabel?: string; /** Met een knop: een getypte verhouding wordt dan enkel met die knop genomen, niet bij het verlaten van het veld. */ actionLabel?: string }) {
+  const [text, setText] = useState('');
+  const [bad, setBad] = useState(false);
+  const choices = [...FEED_RATIO_CHOICES, ...(extra ?? []).filter((r) => !(FEED_RATIO_CHOICES as readonly string[]).includes(r))];
+  const current = value ? normalizeFeedRatio(value) : null;
+  const commit = (): void => {
+    if (text.trim() === '') { setBad(false); return; }
+    const r = normalizeFeedRatio(text);
+    if (r) { onPick(r); setText(''); setBad(false); } else setBad(true);
+  };
+  return (
+    <View>
+      <View style={st.chips}>
+        {choices.map((r) => <Chip key={r} label={r} on={current === normalizeFeedRatio(r)} onPress={() => { setText(''); setBad(false); onPick(r); }} />)}
+      </View>
+      <Field label={customLabel} value={text} onChange={(v) => { setText(v); setBad(false); }} onBlur={actionLabel ? undefined : commit} placeholder="bv. 1:3:3" />
+      {actionLabel ? <Button small v="green" label={actionLabel} onPress={commit} disabled={text.trim() === ''} /> : null}
+      {bad ? <Txt v="note" style={st.bad}>Schrijf de verhouding als starter:meel:water, bv. 1:3:3. Elk getal tussen 0,1 en 100.</Txt> : null}
+    </View>
+  );
+}
+
+/** "Met een andere verhouding voeden": elke keuze noteert meteen een voeding met die verhouding, enkel voor deze keer. */
+export function FeedOtherRatio({ feed, feeds, starter }: { feed: (ratio?: string) => void; feeds: Feed[]; starter: Starter }) {
+  const [open, setOpen] = useState(false);
+  const lastRatio = liveFeeds(feeds).slice(-1)[0]?.ratio;
+  return (
+    <View style={st.mt}>
+      <Button small v="ghost" label={open ? 'Verhouding verbergen' : `Met een andere verhouding voeden (standaard ${starter.defaultRatio})`} onPress={() => setOpen(!open)} style={st.left} />
+      {open ? (
+        <>
+          <Txt v="note">Kies de verhouding en de voeding wordt meteen genoteerd, enkel voor deze keer. De standaard blijft {starter.defaultRatio}.</Txt>
+          <RatioPicker onPick={(r) => { feed(r); setOpen(false); }} extra={lastRatio ? [lastRatio] : []} customLabel="Andere verhouding, bv. 1:3:3" actionLabel="Noteer de voeding met deze verhouding" />
+        </>
+      ) : null}
+    </View>
+  );
 }
 
 /** Waar staat de starter, sinds wanneer, en één knop om hem te verplaatsen. */
@@ -50,7 +100,7 @@ export function LocationControl({ starter, now, compact }: { starter: Starter; n
           small
           v={fridge ? 'green' : 'outline'}
           label={fridge ? 'Haal uit de koelkast' : 'Zet in de koelkast'}
-          onPress={() => { moveStarterTo(fridge ? 'kamer' : 'koelkast'); setJustOut(fridge); }}
+          onPress={() => { moveStarterTo(fridge ? 'kamer' : 'koelkast', undefined, starter.id); setJustOut(fridge); }}
         />
       </Row>
       {justOut && !fridge ? (
@@ -88,6 +138,9 @@ export function StarterLog({ starter, feeds, now, renderFeed, limit = 14 }: { st
 
 const st = StyleSheet.create({
   mt: { marginTop: space(1) },
+  left: { alignSelf: 'flex-start' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', marginTop: space(1) },
+  bad: { color: colors.bor },
   row: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: space(1), paddingTop: space(1) },
   undo: { backgroundColor: colors.grn, borderRadius: radius.card, paddingHorizontal: space(2), paddingTop: space(1), marginBottom: space(2), flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space(1) },
   undoBtn: { borderColor: '#F6F0E6' },

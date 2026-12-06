@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeRatios, factorForDoughWeight, feedAmounts, formatPct, parseFeedRatio, roundGrams, scaleFormula } from '../src/domain/ratios.ts';
+import { computeRatios, factorForDoughWeight, feedAmounts, formatPct, normalizeFeedRatio, recipeSanityWarnings, parseFeedRatio, roundGrams, scaleFormula } from '../src/domain/ratios.ts';
 
 const close = (a: number, b: number, eps = 0.05) => assert.ok(Math.abs(a - b) < eps, `${a} ~ ${b}`);
 
@@ -43,4 +43,27 @@ test('voedingsverhouding', () => {
   assert.deepEqual(parseFeedRatio('1:5:5'), [1, 5, 5]);
   assert.equal(parseFeedRatio('1:5'), null);
   assert.deepEqual(feedAmounts('1:5:5', 20), { flour: 100, water: 100 });
+});
+
+test('een getypte verhouding wordt netjes of geweigerd', () => {
+  assert.equal(normalizeFeedRatio('1 : 2 : 2'), '1:2:2');
+  assert.equal(normalizeFeedRatio('1.5:3:3'), '1,5:3:3');
+  assert.equal(normalizeFeedRatio('1:100:100'), '1:100:100');
+  assert.equal(normalizeFeedRatio('1:55'), null);
+  assert.equal(normalizeFeedRatio('1:'), null);
+  assert.equal(normalizeFeedRatio('0:5:5'), null);
+  assert.equal(normalizeFeedRatio('1:500:500'), null);
+  assert.equal(normalizeFeedRatio('99999:1:1'), null);
+});
+
+test('het bakboek: 10 g starter met 1:10:10 is 100 g meel en 100 g water, en 1:2:2 met 40 g is 80 en 80', () => {
+  assert.deepEqual(feedAmounts('1:10:10', 10), { flour: 100, water: 100 });
+  assert.deepEqual(feedAmounts('1:2:2', 40), { flour: 80, water: 80 });
+});
+
+test('onwaarschijnlijke recepten krijgen een vraag, gewone niet', () => {
+  assert.deepEqual(recipeSanityWarnings(computeRatios({ flourG: 500, waterG: 350, starterG: 100, starterHydration: 100, saltG: 10 })), []);
+  assert.equal(recipeSanityWarnings(computeRatios({ flourG: 0, waterG: 800, starterG: 0, starterHydration: 100, saltG: 1000 })).length, 1, 'zonder meel enkel die ene melding');
+  assert.ok(recipeSanityWarnings(computeRatios({ flourG: 100, waterG: 800, starterG: 0, starterHydration: 100, saltG: 2 })).some((w) => /hydratatie/.test(w)));
+  assert.ok(recipeSanityWarnings(computeRatios({ flourG: 500, waterG: 350, starterG: 100, starterHydration: 100, saltG: 100 })).some((w) => /zout/.test(w)));
 });

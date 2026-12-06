@@ -3,7 +3,7 @@
 
 import type { AwayPeriod, Bake, Feed, Recipe, Settings, Starter } from '../domain/types';
 
-export type Kind = 'starter' | 'feed' | 'recipe' | 'bake' | 'away' | 'settings';
+export type Kind = 'starter' | 'feed' | 'recipe' | 'bake' | 'away' | 'settings' | 'starter_extra' | 'feed_extra';
 
 export interface RemoteItem {
   id: string;
@@ -16,6 +16,9 @@ export interface MergeTarget {
   seeded: boolean;
   starter: Starter | null;
   feeds: Feed[];
+  /** Extra starters en hun voedingen (zie domain/extras.ts). */
+  extras?: Starter[];
+  extraFeeds?: Feed[];
   recipes: Recipe[];
   bakes: Bake[];
   away: AwayPeriod[];
@@ -55,6 +58,8 @@ export function mergeRemote(s: MergeTarget, items: RemoteItem[]): number {
         s.seeded = true;
         break;
       case 'feed': upsert(s.feeds, d); break;
+      case 'starter_extra': upsert((s.extras ??= []), d); break;
+      case 'feed_extra': upsert((s.extraFeeds ??= []), d); break;
       case 'recipe': upsert(s.recipes, d); break;
       case 'bake': upsert(s.bakes, d); break;
       case 'away': upsert(s.away, d); break;
@@ -70,12 +75,14 @@ export function mergeRemote(s: MergeTarget, items: RemoteItem[]): number {
  * in de back-up blijft verwijderd (deletedAt blijft staan). Items die na de back-up zijn bijgekomen en er niet in
  * staan, blijven bestaan: terugzetten overschrijft wat in de back-up staat, het wist niets extra.
  */
-export function stampForRestore<T extends { starter: { updatedAt: string } | null; feeds: { updatedAt: string }[]; recipes: { updatedAt: string }[]; bakes: { updatedAt: string }[]; away: { updatedAt: string }[]; settings: { updatedAt: string } }>(data: T, nowIso: string): T {
+export function stampForRestore<T extends { starter: { updatedAt: string } | null; feeds: { updatedAt: string }[]; extras?: { updatedAt: string }[]; extraFeeds?: { updatedAt: string }[]; recipes: { updatedAt: string }[]; bakes: { updatedAt: string }[]; away: { updatedAt: string }[]; settings: { updatedAt: string } }>(data: T, nowIso: string): T {
   const stamp = <U extends { updatedAt: string }>(x: U): U => ({ ...x, updatedAt: nowIso });
   return {
     ...data,
     starter: data.starter ? stamp(data.starter) : null,
     feeds: data.feeds.map(stamp),
+    ...(data.extras ? { extras: data.extras.map(stamp) } : {}),
+    ...(data.extraFeeds ? { extraFeeds: data.extraFeeds.map(stamp) } : {}),
     recipes: data.recipes.map(stamp),
     bakes: data.bakes.map(stamp),
     away: data.away.map(stamp),

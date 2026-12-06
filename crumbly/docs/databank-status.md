@@ -14,6 +14,7 @@ De SQL-bestanden in `supabase/migrations/` zijn wat we *willen*. Of de databank 
 | `20261106150000_crumbly_wekkers_betrouwbaar.sql` | herkansing en controle van wekkers, verlopen abonnementen wissen | toegepast (6 november 2026; kolommen, functies en pg_cron-taak `crumbly-wekkers-controle` staan er, beide taken lopen zonder fout). De proef met een echte melding op een toestel moet nog. |
 | `20261106160000_crumbly_gezin_ketting.sql` | `bak_join_household` weigert een code van iemand die zelf al in een gezin zit (geen ketting) | toegepast (6 november 2026) |
 | `20261113120000_crumbly_revoke_anon.sql` | rechten voor `anon` op `bak_items`, `bak_reminders` en `bak_push_subscriptions` ingetrokken | toegepast (13 november 2026, vastgesteld: `anon` heeft geen rechten meer, `authenticated` ongewijzigd) |
+| `20261206120000_crumbly_meer_starters.sql` | de CHECK op `bak_items.kind` laat ook `starter_extra` en `feed_extra` toe (meerdere starters in één account) | toegepast (6 december 2026: eerst lokaal met `run-local.sh` en in een teruggedraaide transactie op Supabase getest, daarna toegepast; vastgesteld: de CHECK noemt de acht soorten) |
 
 De migraties van Supabase zelf (`list_migrations`) tonen de eerste zes niet: ze zijn via de SQL-editor uitgevoerd. Vergelijk daarom
 de objecten, niet de lijst.

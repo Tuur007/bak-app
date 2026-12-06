@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ageDays, earliestBakeDay, formatHours, hoursToPeak, nextFeedDue, peakSeries, readiness } from '../src/domain/starter.ts';
+import { thresholdFor, ageDays, earliestBakeDay, formatHours, hoursToPeak, nextFeedDue, peakSeries, readiness } from '../src/domain/starter.ts';
 import type { Feed, Starter } from '../src/domain/types.ts';
 
 const starter: Starter = { id: 's', name: 'Jean', startedOn: '2026-10-16', defaultRatio: '1:5:5', feedIntervalHours: 24, thresholdHours: 6, streakNeeded: 3, location: 'kamer', updatedAt: '' };
@@ -108,4 +108,34 @@ test('een nieuwe starter begint vandaag, niet op een vaste datum uit het verlede
   const { toDayString } = await import('../src/domain/dates');
   assert.equal(defaultStarter().startedOn, toDayString(new Date()));
   assert.equal(defaultStarter('1970-01-01T00:00:00.000Z', '2026-10-16').startedOn, '2026-10-16');
+});
+
+test('"mijn starter is al sterk": klaar zonder reeks metingen, tenzij de laatste meting traag was', () => {
+  const sterk: Starter = { ...starter, alreadyStrong: true, startedOn: '2026-11-01' };
+  const nu = new Date('2026-11-02T10:00:00');
+  assert.equal(readiness(sterk, [], nu).ready, true);
+  assert.equal(readiness(sterk, [], nu).tooYoung, false);
+  assert.equal(readiness(starter, [], nu).ready, false);
+  assert.equal(readiness(sterk, [feed('2026-11-01', 9)], nu).ready, false, 'een trage laatste meting heft het op');
+  assert.equal(earliestBakeDay(sterk, [], nu), null);
+});
+
+test('de drempel geldt bij de standaardverhouding; een andere verhouding rekent om', () => {
+  assert.equal(thresholdFor(starter, '1:5:5'), 6, 'standaard blijft zoals ingesteld');
+  assert.ok(thresholdFor(starter, '1:2:2') < 6, 'een armere voeding piekt vroeger');
+  assert.ok(thresholdFor(starter, '1:10:10') > 6, 'een rijkere voeding piekt later');
+  assert.equal(thresholdFor(starter, 'onzin'), 6);
+  // wie 1:2:2 als standaard heeft, houdt zijn eigen drempel voor die voedingen
+  assert.equal(thresholdFor({ ...starter, defaultRatio: '1:2:2', thresholdHours: 4 }, '1:2:2'), 4);
+});
+
+test('een snelle 1:2:2-voeding telt mee, een trage telt niet, ook al is de standaard 1:5:5', () => {
+  const f = (d: string, ratio: string, h: number): Feed => ({ ...feed(d, h), ratio });
+  const nu = new Date('2026-11-02T10:00:00');
+  const goed = [f('2026-10-30', '1:2:2', 3), f('2026-10-31', '1:2:2', 3.5), f('2026-11-01', '1:2:2', 3)];
+  assert.equal(readiness(starter, goed, nu).streak, 3);
+  const traag = [f('2026-10-30', '1:2:2', 5.5), f('2026-10-31', '1:2:2', 5.5), f('2026-11-01', '1:2:2', 5.5)];
+  assert.equal(readiness(starter, traag, nu).streak, 0, '5,5 uur is traag voor 1:2:2 (drempel ongeveer 3,5 uur)');
+  // en bij de standaardverhouding verandert er niets
+  assert.equal(readiness(starter, [feed('2026-10-31', 5), feed('2026-11-01', 5.5)], nu).streak, 2);
 });

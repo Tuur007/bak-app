@@ -14,7 +14,7 @@ export interface Reminder {
 }
 
 export function buildReminders(
-  input: { bakes: Bake[]; feeds: Feed[]; starter: Starter | null; settings: Settings; away: AwayPeriod[] },
+  input: { bakes: Bake[]; feeds: Feed[]; starter: Starter | null; settings: Settings; away: AwayPeriod[]; extras?: Starter[]; extraFeeds?: Feed[] },
   now: Date,
 ): Reminder[] {
   const out: Reminder[] = [];
@@ -33,6 +33,17 @@ export function buildReminders(
     const muted = due !== null && input.away.some((p) => p.muteFeedReminders) && isAwayAt(input.away.filter((p) => p.muteFeedReminders), due);
     if (due && due.getTime() > now.getTime() && !muted) {
       out.push({ id: `voeden:${due.toISOString()}`, dueAt: due.toISOString(), title: st.name, body: `Tijd om ${st.name} te voeden`, url: '/jean' });
+    }
+  }
+  // Extra starters: dezelfde regel, met de id van de starter erin (de eerste starter houdt zijn oude id).
+  for (const x of input.extras ?? []) {
+    if (x.deletedAt || !input.settings.feedReminder) continue;
+    const xf = (input.extraFeeds ?? []).filter((f) => f.starterId === x.id);
+    if (liveFeeds(xf).length === 0) continue;
+    const due = nextFeedDue(x, xf);
+    const muted = due !== null && input.away.some((p) => p.muteFeedReminders) && isAwayAt(input.away.filter((p) => p.muteFeedReminders), due);
+    if (due && due.getTime() > now.getTime() && !muted) {
+      out.push({ id: `voeden:${x.id}:${due.toISOString()}`, dueAt: due.toISOString(), title: x.name, body: `Tijd om ${x.name} te voeden`, url: `/jean?view=${x.id}` });
     }
   }
   return out.sort((a, b) => a.dueAt.localeCompare(b.dueAt));

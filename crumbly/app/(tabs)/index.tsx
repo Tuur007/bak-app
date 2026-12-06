@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { UNSENT_OTHER_ACCOUNT_TEXT } from '../../src/domain/household';
 import { StyleSheet, View } from 'react-native';
 import { fmtDay, fmtDayTime, fmtLongDate, fmtTime, toDayString } from '../../src/domain/dates';
 import type { Feed } from '../../src/domain/types';
@@ -12,7 +13,7 @@ import { liveRecipes, plannedBakes, useCrumbly } from '../../src/store/store';
 import { Button, Card, Gap, Row, Screen, Txt } from '../../src/ui/kit';
 import { space } from '../../src/ui/theme';
 import { StarterOverview } from '../../src/ui/StarterOverview';
-import { LocationControl, useFeedWithUndo } from '../../src/ui/StarterActions';
+import { FeedOtherRatio, LocationControl, useFeedWithUndo } from '../../src/ui/StarterActions';
 import { backFromAwayWithFridge, DEFAULT_FRIDGE_FEED_DAYS } from '../../src/domain/location';
 import { PeakQuestion } from '../../src/ui/PeakQuestion';
 import { StepCard } from '../../src/ui/StepCard';
@@ -47,6 +48,9 @@ export default function Vandaag() {
   const sessionEmail = useSessionEmail();
 
   const sync = useSyncStatus();
+  const discardUnsent = useCrumbly((s) => s.discardUnsent);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const extrasWaiting = useCrumbly((s) => s.dirty.filter((k) => k.startsWith('starter_extra:') || k.startsWith('feed_extra:')).length);
   const onboarded = useCrumbly((s) => s.settings.onboarded);
   const lastPulledAt = useCrumbly((s) => s.lastPulledAt);
 
@@ -70,7 +74,9 @@ export default function Vandaag() {
   const r = readiness(starter, feeds, now);
   const earliest = earliestBakeDay(starter, feeds, now);
   const nextFeed = nextFeedDue(starter, feeds);
-  const bake = bakes[0];
+  // Een bak waarvan het einde voorbij is, is geen bakplan meer: dan wacht het brood op jouw notitie, niet de stap "Starter voeden".
+  const finishedBake = bakes.find((b) => new Date(b.endAt).getTime() <= now.getTime());
+  const bake = bakes.find((b) => new Date(b.endAt).getTime() > now.getTime());
   const st = bake ? stepState(bake.steps, now) : null;
   const awayNow = activeAway(away, now);
   const awaySoon = upcomingAway(away, now).filter((p) => p !== awayNow)[0];
@@ -81,7 +87,9 @@ export default function Vandaag() {
   const hadBread = allBakes.some((b) => !b.deletedAt && b.status === 'klaar');
 
   const archTitle = r.ready ? 'Ja, hij lijkt klaar' : r.tooYoung && r.streak >= r.needed ? 'Bijna, nog even jong' : 'Nog niet helemaal';
-  const archText = r.ready
+  const archText = r.ready && starter.alreadyStrong && r.streak < r.needed
+    ? `Je gaf aan dat ${starter.name} al sterk is. Jij beslist: ruikt en ziet hij er goed uit, dan kan je bakken.`
+    : r.ready
     ? `${r.streak} keer op rij verdubbeld binnen ${starter.thresholdHours} uur. Jij beslist: ruikt en ziet hij er goed uit, dan kan je bakken.`
     : r.measured === 0
       ? `Duid na het voeden aan wanneer ${starter.name} verdubbeld is. Na ${r.needed} keer op rij binnen ${starter.thresholdHours} uur is hij klaar.`
@@ -94,6 +102,28 @@ export default function Vandaag() {
           <Txt v="folio">Synchroniseren mislukt</Txt>
           <Txt style={s.mt}>{sync.message}</Txt>
           <Txt v="note" style={s.mt}>{dirtyCount > 0 ? `${dirtyCount} ${dirtyCount === 1 ? 'wijziging wacht' : 'wijzigingen wachten'} op dit toestel` : 'Alles staat op dit toestel'} en wordt verstuurd zodra het weer lukt.</Txt>
+          <Gap />
+          <Row><Button small v="green" label="Probeer opnieuw" onPress={() => void syncNow()} /></Row>
+          {sync.message === UNSENT_OTHER_ACCOUNT_TEXT && dirtyCount > 0 ? (
+            confirmDiscard ? (
+              <>
+                <Txt v="bold" style={s.mt}>Deze {dirtyCount === 1 ? 'wijziging gaat' : `${dirtyCount} wijzigingen gaan`} voorgoed verloren. Zeker? Je reservekopie maak je eerst in Instellingen.</Txt>
+                <Row style={s.mt}>
+                  <Button small v="danger" label="Ja, weggooien en doorgaan" onPress={() => { discardUnsent(); setConfirmDiscard(false); void syncNow(); }} />
+                  <Button small v="ghost" label="Nee" onPress={() => setConfirmDiscard(false)} />
+                </Row>
+              </>
+            ) : (
+              <Button small v="ghost" label="Wijzigingen op dit toestel weggooien" onPress={() => setConfirmDiscard(true)} style={s.left} />
+            )
+          ) : null}
+        </Card>
+      ) : null}
+
+      {sync.kind === 'ok' && extrasWaiting > 0 && Date.now() - new Date(sync.at).getTime() < 120_000 ? (
+        <Card tone="blush">
+          <Txt v="folio">Extra starters niet bewaard</Txt>
+          <Txt style={s.mt}>Je extra starters staan nog alleen op dit toestel: de cloud nam ze niet aan. Al de rest is wel bewaard. Probeer het straks opnieuw.</Txt>
           <Gap />
           <Row><Button small v="green" label="Probeer opnieuw" onPress={() => void syncNow()} /></Row>
         </Card>
@@ -124,14 +154,24 @@ export default function Vandaag() {
 
       <PeakQuestion now={now} />
 
+      {finishedBake ? (
+        <Card tone="blush">
+          <Txt v="folio">Je bak is voorbij</Txt>
+          <Txt v="bold" style={s.mt}>{finishedBake.recipeName}</Txt>
+          <Txt style={s.mt}>Hoe is hij geworden? Noteer het brood, dan verdwijnt dit bakplan en zie je de volgende keer wat je wilde veranderen.</Txt>
+          <Gap />
+          <Button label="Noteer het brood" onPress={() => router.push('/broden')} />
+        </Card>
+      ) : null}
+
       {bake && st?.step ? (
         <>
           <StepCard bake={bake} now={now} showName showPlanLink />
           {/* Voeden hoort ook tijdens een bak bereikbaar te zijn (bv. de levain voeden). */}
           {starter.autoFeedAt && starter.location !== 'koelkast' ? null : (
             <>
-              <Button v="outline" label={`${starter.name} is gevoed`} onPress={feed} />
               {feedNote}
+              <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
             </>
           )}
         </>
@@ -143,16 +183,21 @@ export default function Vandaag() {
             <Txt v="note" style={s.mt}>{starter.name} staat in de koelkast: voeden om de {starter.fridgeFeedDays ?? DEFAULT_FRIDGE_FEED_DAYS} dagen.</Txt>
           ) : null}
           {starter.autoFeedAt && starter.location !== 'koelkast' ? (
-            <Txt v="note" style={s.mt}>Crumbly noteert de voeding zelf. Jij hoeft alleen af en toe de vraag hierboven te beantwoorden. Anders gevoed? Pas het aan bij {starter.name}.</Txt>
+            <>
+              <Txt v="note" style={s.mt}>Crumbly noteert de voeding zelf, elke dag om {starter.autoFeedAt}. Af en toe vraagt hij hoe snel {starter.name} verdubbelde. Voedde je op een ander moment of met een andere verhouding? Noteer dan zelf een voeding.</Txt>
+              <Button small v="outline" label={`${starter.name} is extra gevoed`} onPress={() => feed()} style={s.left} />
+              {feedNote}
+              <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
+            </>
           ) : (
             <>
               <Gap />
               {r.waitingForPeak ? (
                 <Button v="green" label={`${starter.name} is verdubbeld`} onPress={() => markPeak()} />
               ) : null}
-              <Button label={`${starter.name} is gevoed`} onPress={feed} />
               {feedNote}
-              <Txt v="note">Eén tik. Zelfde verhouding als altijd ({starter.defaultRatio}).{hasFeeds ? '' : ' Pas ze aan bij je starter.'}</Txt>
+              <Txt v="note">Voed je hem? Tik bovenaan op "{starter.name} is gevoed": één tik, zelfde verhouding als altijd ({starter.defaultRatio}).{hasFeeds ? '' : ' Pas ze aan bij je starter.'}</Txt>
+              <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
               {starter.location !== 'koelkast' && suggestAutoFeed(feeds) ? (
                 <Button
                   small
@@ -213,6 +258,7 @@ export default function Vandaag() {
           <Row><Button small v="outline" label="Naar mijn recepten" onPress={() => router.push('/recepten')} /></Row>
         </Card>
       ) : null}
+      {awayNow ? null : <Button small v="ghost" label="Ik ben weg of later thuis" onPress={() => router.push('/weg')} style={s.left} />}
       <View style={s.bottom} />
     </Screen>
   );
@@ -221,6 +267,7 @@ export default function Vandaag() {
 const s = StyleSheet.create({
   center: { textAlign: 'center' },
   mt: { marginTop: 4 },
+  left: { alignSelf: 'flex-start' },
   count: { fontSize: 48, lineHeight: 56, marginVertical: space(1) },
   onPunch: { color: '#F6F0E6' },
   onPunchMuted: { color: '#EBD2C4' },

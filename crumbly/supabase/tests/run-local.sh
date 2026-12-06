@@ -44,4 +44,6 @@ check crumbly_koppelcode_blijft_test.sql
 check crumbly_gezin_test.sql
 check crumbly_wekkers_betrouwbaar_test.sql
 check crumbly_gezin_ketting_test.sql
+apply 20261206120000_crumbly_meer_starters
+check crumbly_meer_starters_test.sql
 echo "Alle databanktests geslaagd."

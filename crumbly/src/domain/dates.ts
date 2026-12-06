@@ -35,8 +35,10 @@ export function fmtDayTime(d: Date, now: Date): string {
 }
 
 /** "maandag 2 november" */
+/** "woensdag 10 april"; met het jaar erbij als het niet dit jaar is, zodat een startdatum van lang geleden duidelijk is. */
 export function fmtLongDate(d: Date): string {
-  return `${DAYS_LONG[d.getDay()]} ${d.getDate()} ${MONTHS_LONG[d.getMonth()]}`;
+  const year = d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : '';
+  return `${DAYS_LONG[d.getDay()]} ${d.getDate()} ${MONTHS_LONG[d.getMonth()]}${year}`;
 }
 
 export function dayName(day: number): string {

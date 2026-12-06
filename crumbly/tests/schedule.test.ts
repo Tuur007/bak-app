@@ -114,8 +114,9 @@ test('vroeger afvinken: de volgende stap begint nu en de rest schuift evenveel m
   const now = new Date(s0 - min(120)); // twee uur vroeger dan gepland aan de slag
   const done = completeStep(steps, 'Mengen', now);
   const bulk = done.find((s) => s.id === 'Bulk')!;
-  assert.equal(at(bulk), now.getTime(), 'bulk begint nu');
-  assert.equal(endOf(done).getTime(), endOf(steps).getTime() - (s0 + min(60) - now.getTime()), 'het brood is evenveel vroeger klaar');
+  // Mengen is 60 min met 15 min werk: de overige 45 min lopen na het afvinken nog door.
+  assert.equal(at(bulk), now.getTime() + min(45), 'bulk begint na de wachttijd van de afgevinkte stap');
+  assert.equal(endOf(done).getTime(), endOf(steps).getTime() - (s0 + min(60) - (now.getTime() + min(45))), 'het brood is evenveel vroeger klaar');
   assert.ok(at(done[0]) <= now.getTime(), 'de afgevinkte stap begint niet na haar eigen afvinkmoment');
   assert.equal(done[0].doneAt, now.toISOString());
 });
@@ -123,9 +124,11 @@ test('vroeger afvinken: de volgende stap begint nu en de rest schuift evenveel m
 test('na vroeger afvinken telt de timer af naar het einde van het wachten, niet naar de oude tijd', () => {
   const steps = planBackward(process, t('2026-11-07T20:00:00'));
   const now = new Date(at(steps[0]) - min(120));
-  const h = stepHeadline(completeStep(steps, 'Mengen', now), now)!;
+  const done = completeStep(steps, 'Mengen', now);
+  const bulkStart = new Date(now.getTime() + min(45));
+  const h = stepHeadline(done, bulkStart)!;
   assert.equal(h.label, 'Wachten');
-  assert.equal(h.msUntil, min(240), 'bulk duurt 4 uur vanaf nu');
+  assert.equal(h.msUntil, min(240), 'bulk duurt 4 uur vanaf het begin ervan');
 });
 
 test('later afvinken verandert het schema niet (ook niet als je achteraf alles afvinkt)', () => {
@@ -163,4 +166,27 @@ test('nu beginnen: de eerste open stap begint nu, alles schuift mee; is ze al aa
   const half = completeStep(steps, 'Mengen', new Date(at(steps[0]) + min(60)));
   const t2 = new Date(at(half[1]) - min(30));
   assert.equal(at(startNow(half, t2)[1]), t2.getTime());
+});
+
+test('"Starter voeden" (5 u, 5 min werk) vroeger afvinken laat het mengen niet meteen beginnen', () => {
+  const voeden = [P('Starter voeden', 300, 'hand', 5), P('Mengen', 45, 'hand', 15), P('Bulk', 150, 'wacht')];
+  const steps = planBackward(voeden, t('2026-11-07T20:00:00'));
+  const now = new Date(at(steps[0]) - min(200)); // bijna 3,5 uur vroeger gevoed dan gepland
+  const done = completeStep(steps, 'Starter voeden', now);
+  const mengen = done.find((s) => s.id === 'Mengen')!;
+  assert.equal(at(mengen), now.getTime() + min(295), 'de starter krijgt nog zijn 295 minuten om te rijzen');
+  assert.ok(at(mengen) > now.getTime());
+  // later afvinken (de starter is dan al aan het rijzen): niets verschuift
+  const late = completeStep(steps, 'Starter voeden', new Date(at(steps[0]) + min(10)));
+  assert.deepEqual(late.map(at), steps.map(at));
+  // en ongedaan maken zet alles terug
+  assert.deepEqual(reopenStep(done, 'Starter voeden').map(at), steps.map(at));
+});
+
+test('een wachtstap afvinken ("deeg is klaar") laat de volgende wel meteen beginnen', () => {
+  const steps = planBackward(process, t('2026-11-07T20:00:00'));
+  const afterMix = completeStep(steps, 'Mengen', new Date(at(steps[0]) + min(60)));
+  const now = new Date(at(afterMix[1]) + min(100)); // bulk (240 min) na 100 min klaar
+  const done = completeStep(afterMix, 'Bulk', now);
+  assert.equal(at(done.find((s) => s.id === 'Vormen')!), now.getTime());
 });

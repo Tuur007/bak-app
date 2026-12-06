@@ -12,6 +12,8 @@ class FakeDb {
   tables: Record<string, Row[]> = { bak_items: [], bak_reminders: [] };
   clock = 1_000;
   failOn: string | null = null;
+  /** Soorten die de databank weigert (een migratie die nog niet is toegepast): een check-fout voor de hele aanvraag. */
+  rejectKinds: string[] = [];
   calls: string[] = [];
   from(table: string) { return new Query(this, table); }
 }
@@ -46,6 +48,7 @@ class Query {
     const t = this.db.tables[this.table];
     this.db.calls.push(`${this.op}:${this.table}`);
     if (this.db.failOn === `${this.op}:${this.table}`) return { data: null, error: { message: 'boem' } };
+    if (this.op === 'upsert' && this.table === 'bak_items' && this.rows.some((r) => this.db.rejectKinds.includes(String(r.kind)))) return { data: null, error: { message: 'violates check constraint "bak_items_kind_check"' } };
     if (this.op === 'upsert') {
       const keys = this.conflict.split(',');
       for (const r of this.rows) {
@@ -198,4 +201,24 @@ test('wekkers: een wekker waarvan het uur voorbij is, wordt door de planning nie
   ];
   await syncReminders(asClient(db), []);
   assert.deepEqual(db.tables.bak_reminders.map((r) => r.id), ['voorbij'], 'enkel de toekomstige, niet meer gewenste wekker verdwijnt');
+});
+
+test('een databank die de extra starters nog niet kent, houdt de rest niet tegen: die blijven in de wachtrij', async () => {
+  const db = new FakeDb();
+  db.rejectKinds = ['starter_extra', 'feed_extra'];
+  const { io, log } = makeIO({
+    dirty: ['feed:f1', 'starter_extra:x1', 'feed_extra:x2'],
+    items: { 'feed:f1': item('f1', 'feed', '2026-12-06T10:00:00Z'), 'starter_extra:x1': item('x1', 'starter_extra', '2026-12-06T10:00:00Z'), 'feed_extra:x2': item('x2', 'feed_extra', '2026-12-06T10:00:00Z') },
+  });
+  await runSync(asClient(db), 'u1', io);
+  assert.deepEqual(db.tables.bak_items.map((x) => x.id), ['f1'], 'de gewone voeding is bewaard');
+  assert.deepEqual(log.cleared, ['feed:f1'], 'enkel de gewone voeding is uit de wachtrij; de extra starters blijven wachten');
+});
+
+test('kent de databank de extra starters wel, dan gaan ze mee en verlaten ze de wachtrij', async () => {
+  const db = new FakeDb();
+  const { io, log } = makeIO({ dirty: ['starter_extra:x1', 'feed_extra:x2'], items: { 'starter_extra:x1': item('x1', 'starter_extra', '2026-12-06T10:00:00Z'), 'feed_extra:x2': item('x2', 'feed_extra', '2026-12-06T10:00:00Z') } });
+  await runSync(asClient(db), 'u1', io);
+  assert.deepEqual(db.tables.bak_items.map((x) => x.kind).sort(), ['feed_extra', 'starter_extra']);
+  assert.deepEqual(log.cleared.sort(), ['feed_extra:x2', 'starter_extra:x1']);
 });

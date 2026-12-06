@@ -10,5 +10,6 @@ export const GLOSSARY: Term[] = [
   { term: 'Hydratatie', text: 'Hoeveel water er in je deeg zit, in procent van het meel. 70% betekent 70 g water op 100 g meel. Het meel en water uit de starter tellen mee.' },
   { term: 'Bulk', text: 'Het eerste rijzen van het hele deeg, voor je het vormt. Je kijkt of het deeg gerezen is, bellen heeft en wiebelt.' },
   { term: 'Koude rijs', text: 'Het gevormde deeg rijst langzaam in de koelkast, vaak de hele nacht. Dat geeft meer smaak en laat je zelf kiezen wanneer je bakt.' },
+  { term: 'Vocht of schimmel?', text: 'Een laagje vloeistof bovenop (hooch) is onschuldig: giet het af of roer het erdoor. Ziet je starter er pluizig uit, of heeft hij roze, oranje of rode strepen? Gooi dan alles weg, was de pot en begin opnieuw met verse starter.' },
   { term: 'Wekker en bel', text: 'De bel bij een stap zet een melding op je telefoon. Dat werkt als je een account hebt en de meldingen aanstaan. Het schema met uren blijft altijd zichtbaar.' },
 ];

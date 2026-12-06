@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { durationMinutes, normalizeNumbers, parseIngredientLine, parseRecipeText } from '../src/domain/recipeText.ts';
+import { durationMinutes, normalizeNumbers, parseIngredientLine, parseRecipeText, splitIngredientList } from '../src/domain/recipeText.ts';
 
 const SAMPLE1 = `Klassieke bâtard
 
@@ -296,4 +296,123 @@ test('gescande bladzijde: regels breken midden in een zin en woorden zijn afgebr
   assert.ok(r.process.some((s) => /kamertemperatuur/.test(s.name) && s.minutes === 15), 'afgebroken woord weer heel');
   assert.equal(r.process.filter((s) => /stretch & fold/.test(s.name)).length, 3, 'herhaling over een regelbreuk');
   assert.equal(r.process.filter((s) => s.kind === 'wacht' && s.minutes === 45).length, 3);
+});
+
+// ---- ingrediënten op één regel (gevonden bij de test met fictieve gebruikers, 5 december 2026)
+
+test('ingrediënten op één regel, gescheiden door komma\'s, worden elk een ingrediënt', () => {
+  const r = parseRecipeText('500 gr bloem, 350 ml water, 1 el zout, 2 el desem\nMeng alles. Laat 4 à 5 uur rijzen. Vorm het brood en zet een nacht in de koelkast. Bak 45 minuten.');
+  assert.equal(r.flours.length, 1);
+  assert.equal(r.flours[0].grams, 500);
+  assert.equal(r.waterG, 350);
+  assert.equal(r.starterG, 0, 'de bloem is geen starter meer');
+  assert.ok(r.warnings.some((w) => w.startsWith('Het zout staat in lepels')));
+});
+
+test('twee meelsoorten met een komma ertussen: allebei geteld, ook met een spatie voor de komma', () => {
+  const r = parseRecipeText('Landbrood\n450gr bloem T65 , 50 g volkoren\n350 g water\n100 g desem\n10 g zout\nBereiding\nMeng alles. Laat 4 tot 5 uur bulk rijzen. Vorm, en laat de hele nacht in de koelkast rijzen. Bak 45 min.');
+  assert.deepEqual(r.flours.map((f) => f.grams), [450, 50]);
+  assert.equal(r.process.length, 5, 'de bulk, het vormen en de nacht in de koelkast blijven stappen');
+});
+
+test('een kopje met dubbele punt voor de ingrediënten ("Deeg: 250 g hoofddesem, 600 g bloem, ...")', () => {
+  const r = parseRecipeText('Rogge\nDeeg: 250 g hoofddesem, 600 g bloem, 400 g water, 12 g zout\nMeng en laat 2 uur rusten. Retard 14 u in de koelkast. Bak 40 minuten.');
+  assert.equal(r.starterG, 250);
+  assert.equal(r.flours[0].grams, 600);
+  assert.equal(r.waterG, 400);
+  assert.equal(r.saltG, 12);
+  assert.ok(!r.process.some((s) => /hoofddesem/.test(s.name)), 'de ingrediënten komen niet in een stap terecht');
+  assert.equal(r.process.find((s) => /Retard/.test(s.name))?.kind, 'wacht');
+});
+
+test('een bereidingszin met twee hoeveelheden wordt niet als ingrediëntenlijst gesplitst', () => {
+  assert.deepEqual(splitIngredientList('Meng 500 g bloem, 300 g water en laat 30 minuten rusten'), ['Meng 500 g bloem, 300 g water en laat 30 minuten rusten']);
+  assert.deepEqual(splitIngredientList('1 Meng 500 g bloem, 300 g water'), ['1 Meng 500 g bloem, 300 g water']);
+  assert.deepEqual(splitIngredientList('500 g bloem'), ['500 g bloem']);
+});
+
+test('Engelse woorden voor meel en zout worden herkend', () => {
+  const r = parseRecipeText('Ingredients: 500 g bread flour, 350 g water, 100 g levain, 10 g salt');
+  assert.equal(r.flours[0].grams, 500);
+  assert.equal(r.starterG, 100);
+  assert.equal(r.saltG, 10);
+});
+
+const ENG = `Country sourdough
+Ingredients
+500 g bread flour
+350 g water
+100 g levain
+10 g salt
+Instructions
+Mix the flour and water, then add the levain and salt. Bulk ferment 4 hours at 24°C, with 4 sets of stretch and fold every 30 minutes. Shape the dough and retard overnight 16 hours in the fridge. Preheat the oven. Bake 45 minutes at 230°C.`;
+
+test('Engels: leest ingrediënten, koppen en een Engelse bereiding', () => {
+  const r = parseRecipeText(ENG);
+  assert.equal(r.name, 'Country sourdough');
+  assert.equal(r.flours[0].grams, 500);
+  assert.equal(r.waterG, 350);
+  assert.equal(r.starterG, 100);
+  assert.equal(r.saltG, 10);
+  const waits = r.process.filter((s) => s.kind === 'wacht');
+  assert.ok(waits.some((s) => s.minutes === 960), 'retard 16 uur');
+  assert.ok(r.process.some((s) => s.kind === 'hand' && s.minutes === 45), 'bakken 45 minuten');
+  assert.ok(r.process.filter((s) => /stretch and fold/i.test(s.name)).length === 4, 'vier vouwmomenten');
+  assert.equal(r.refTempC, 24);
+});
+
+test('Engels: rekent ounces en tbsp/tsp om en noemt lepels als gram ontbreekt', () => {
+  const r = parseRecipeText('Ingredients\n17.6 oz flour\n12 oz water\n3.5 oz starter\n2 tsp salt\nMix everything. Rest 30 minutes.');
+  assert.equal(r.flours[0].grams, 499);
+  assert.ok(r.warnings.some((w) => w.startsWith('Het zout')));
+});
+
+test('Engels: een Engelse "rest of" is geen wachtstap', () => {
+  const r = parseRecipeText('Ingredients\n500 g flour\n350 g water\n100 g starter\n10 g salt\nInstructions\nAdd the rest of the water. Let rise until doubled.');
+  const waits = r.process.filter((s) => s.kind === 'wacht');
+  assert.equal(waits.length, 1);
+  assert.match(waits[0].name, /rise/i);
+});
+
+test('Engels: uren en minuten samen en half an hour', () => {
+  const r = parseRecipeText('Ingredients\n500 g flour\n350 g water\n100 g starter\n10 g salt\nInstructions\nLet rest 1 hour and 30 minutes. Cool for half an hour.');
+  assert.ok(r.process.some((s) => s.minutes === 90));
+  assert.ok(r.process.some((s) => s.minutes === 30));
+});
+
+test('Engels: "fold every 30 minutes for 3 hours" wordt zes vouwstappen', () => {
+  const r = parseRecipeText('Ingredients\n500 g flour\n350 g water\n100 g starter\n10 g salt\nInstructions\nMix everything. Fold every 30 minutes for 3 hours. Bake 45 minutes.');
+  const folds = r.process.filter((p) => /^Fold/i.test(p.name));
+  assert.equal(folds.length, 6);
+  assert.ok(folds.every((p) => p.minutes === 30));
+});
+
+test('een starter in lepels krijgt een waarschuwing in plaats van 0 gram', () => {
+  const r = parseRecipeText('Ingredients\n500 g flour\n350 g water\n2 tbsp starter\n10 g salt\nInstructions\nMix. Rest 1 hour. Bake 45 minutes.');
+  assert.equal(r.starterG, 0);
+  assert.ok(r.warnings.some((w) => w.includes('starter staat in lepels')));
+});
+
+test('Engels: een rust vóór "fold every 30 minutes for 2 hours" blijft een eigen stap', () => {
+  const r = parseRecipeText('Ingredients\n500 g flour\n350 g water\n100 g starter\n10 g salt\nInstructions\nMix. Rest 1 hour, then fold every 30 minutes for 2 hours. Bake 45 minutes.');
+  assert.ok(r.process.some((p) => p.minutes === 60 && /rest/i.test(p.name)), 'de rust van 1 uur is er nog');
+  assert.equal(r.process.filter((p) => /fold/i.test(p.name)).length, 4);
+});
+
+test('Engels: cups worden omgerekend, met een waarschuwing om na te wegen', () => {
+  const r = parseRecipeText('Ingredients\n4 cups bread flour\n1 1/2 cups water\n1/2 cup starter\n10 g salt\nInstructions\nMix. Rest 1 hour. Bake 45 minutes.');
+  assert.equal(r.flours[0].grams, 480);
+  assert.equal(r.waterG, 360);
+  assert.equal(r.starterG, 114);
+  assert.ok(r.warnings.some((w) => w.includes('Kopjes (cups)')));
+});
+
+test('Engels: een oventemperatuur in °F wordt °C in de naam van de stap', () => {
+  const r = parseRecipeText('Ingredients\n500 g flour\n350 g water\n100 g starter\n10 g salt\nInstructions\nMix. Rest 1 hour. Bake at 450°F for 45 minutes.');
+  assert.ok(r.process.some((p) => /232 °C/.test(p.name)), r.process.map((p) => p.name).join(' | '));
+});
+
+test('bakkerspercentages zonder gram krijgen een eigen uitleg', () => {
+  const r = parseRecipeText('Ingredients\nBread flour 100%\nWater 70%\nLevain 20%\nSalt 2%\nInstructions\nMix. Rest 1 hour. Bake 45 minutes.');
+  assert.ok(r.warnings.some((w) => w.includes('bakkerspercentages')));
 });

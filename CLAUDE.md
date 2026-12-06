@@ -134,6 +134,51 @@ gradients of harde schaduwen. Icoon: tarwe-aar met boog (`crumbly/public/icons/i
   `api/push/send.js` (Vercel, web-push). Zie `crumbly/docs/meldingen-instellen.md`.
 - Tijden altijd als absolute momenten; aftellen rekent vanaf de klok (iOS pauzeert timers).
 
+- Verhouding bij het voeden (5 december 2026, na de review van de raad, `DIY-projects/business/raad/2026-12-05-crumbly-review.md`):
+  `RatioPicker` en `FeedOtherRatio` (`src/ui/StarterActions.tsx`) laten "Gevoed" een andere verhouding noteren, enkel voor
+  die voeding (`feedNow(at, ratio)`); de standaard (`starter.defaultRatio`) verandert nooit stilzwijgend, want de automatische
+  voeding gebruikt ze. Een getypte verhouding wordt pas bewaard bij het verlaten van het veld en als `normalizeFeedRatio`
+  (`ratios.ts`) ze goedkeurt (elk deel tussen 0,1 en 100). De verhouding van een voeding is achteraf aan te passen in het logboek.
+  Dubbel tikken op "Gevoed" binnen 10 seconden noteert één voeding.
+- Wisselen van gegevensbron wist niets stil meer (`claimPlan` in `household.ts`, gebruikt in `sync.ts`): zijn er eigen
+  onverstuurde wijzigingen dan gaan ze eerst naar de eigen gegevens (lukt dat niet, dan blijf je waar je was); horen ze bij een
+  ander account dan wordt er niet gewist maar gemeld. Regressietest in `tests/household.test.ts`.
+- Vroeger afvinken (`completeStep`): een handstap met wachttijd erin ("Starter voeden", 5 u) laat de volgende stap pas
+  beginnen na de rest van zijn wachttijd; een wachtstap afvinken ("deeg is klaar") laat de volgende wel meteen beginnen.
+- `starter.alreadyStrong` ("al sterk"): de leeftijd en de reeks metingen tellen niet voor "klaar om te bakken", tenzij de laatste meting traag was.
+- Privacyverklaring: `src/domain/privacy.ts` en `src/ui/Privacy.tsx` (Instellingen en aanmeldscherm). Wissen gaat per mail
+  (het account is gedeeld met Recepten, Tuin en Op Pad). Klopt de tekst niet meer met wat de app doet, pas hem dan aan.
+- Receptparser, ingrediënten op één regel (`splitIngredientList`, `recipeText.ts`): "500 gr bloem, 350 ml water, 1 el zout" of
+  "Deeg: 250 g desem, 600 g bloem" wordt één ingrediënt per regel, enkel als de regel met een hoeveelheid begint (na een kopje met dubbele punt)
+  en er minstens twee in staan; bereidingszinnen en genummerde stappen blijven heel. Ook "flour" en "salt" tellen als meel en zout.
+- "Klaar" per verhouding (`thresholdFor`, `starter.ts`): `thresholdHours` geldt bij de standaardverhouding; een voeding met een andere
+  verhouding krijgt een omgerekende drempel (grove tabel van bakkersbronnen: 1:1:1 ongeveer 5 u tot 1:10:10 ongeveer 14,5 u, de bronnen
+  verschillen tot een factor twee). Bij de standaardverhouding verandert er niets.
+- Een bak waarvan het einde voorbij is toont op Vandaag "Je bak is voorbij" met een knop naar Broden, in plaats van de laatste stap.
+- Receptcontrole (`recipeSanityWarnings`, `ratios.ts`): een vraag, geen weigering, bij onwaarschijnlijke getallen (geen meel, hydratatie
+  buiten 40 tot 120%, zout boven 4%, starter boven 60%).
+- Service worker (`public/sw.js`): na een nieuwe schil worden de bundels gewist die de nieuwe pagina niet meer noemt.
+- Nieuwe starter: de kaart "Een nieuwe starter maken" (starterscherm) toont 10 g + meel + water volgens de gekozen verhouding
+  (bakboek blz. 44: 1:10:10, 30 °C, ongeveer 2 uur). Wie de nieuwe starter zelf bijhoudt, voegt hem met de knop op die kaart toe
+  (zie "Meerdere starters" hieronder); wie hem aan een ander geeft, laat die een eigen account maken en "Gesplitst van" invullen.
+- Meerdere starters in één account (6 december 2026): `store.starter` blijft de eerste starter, ongewijzigd. Elke extra starter is een eigen
+  item `starter_extra` met eigen voedingen `feed_extra` (`Feed.starterId`), in `store.extras` en `store.extraFeeds`
+  (`src/domain/extras.ts`, getest in `tests/extras.test.ts`). Aparte soorten, geen extra veld op de bestaande rijen, zodat de oudere app
+  ze negeert en nooit met de eerste starter verwart. De winkelfuncties nemen een optionele `starterId` (`updateStarter`, `feedNow`,
+  `moveStarterTo`, `markPeak`); `updateFeed`/`deleteFeed`/`answerPeak` zoeken de voeding in beide lijsten (`findFeed`). Scherm:
+  `src/ui/ExtraStarter.tsx` (tabblad Starter, keuze bovenaan met de eerste, de extra's en de gekoppelde starters), kaartjes met "Gevoed" op het
+  startscherm (`StarterOverview`), aanmaken via `NieuweStarter` (`src/ui/NieuweStarter.tsx`, ook op het scherm van een extra: een starter van een starter).
+  Een extra starter heeft wel wekker (`voeden:<id>:<tijd>`), plek (koelkast), logboek, verhouding per voeding en een eigen "klaar"; GEEN automatische
+  voeding, geen vraag naar de verdubbeling (`PeakQuestion`), geen gekoppelde weergave (`bak_get_linked` geeft enkel `starter` en `feed`; de
+  ander ziet dus enkel je eerste starter) en geen bakplan op een andere starter dan de eerste (`bakProcess`, wekkers en opfrissen gaan over de eerste).
+  Hoogstens 8 extra's (`MAX_EXTRA_STARTERS`), verwijderen zet `deletedAt`. **Databank:** migratie `20261206120000_crumbly_meer_starters.sql` (toegepast; enkel de
+  CHECK op `bak_items.kind` wordt ruimer, test `supabase/tests/crumbly_meer_starters_test.sql`, ook in `run-local.sh`). Zolang ze niet staat (bv. in een andere omgeving)
+  versturen `syncCore.ts` de extra soorten apart: de databank weigert ze, ze blijven in de wachtrij en de rest synchroniseert gewoon
+  (regressietest in `tests/sync.test.ts`). Toegepast op 6 december 2026 (na een proef in een teruggedraaide transactie).
+
+- Receptparser, Engelse recepten (6 december 2026): `recipeText.ts` leest ook Engelse kopjes (Ingredients, Instructions, Method), eenheden (tbsp, tsp, oz, lb; oz en lb worden gram), tijden (hours, mins, half an hour, overnight) en bevelen (mix, fold, shape, retard, bake, preheat). Stapnamen blijven in de taal van de tekst; de waarschuwingen zijn Nederlands. Een losse "rest of the water" is geen wachtstap (enkel "let rest", "rest for", "rise", "proof" e.d.). Cups blijven niet ondersteund: de regel krijgt de waarschuwing "niet in gram of ml".
+- Herbeoordeling 6 december 2026 (raad en verzonnen gebruikers, `rapport/persona-test-2026-12-06/`) en wat eruit volgde: de vraag naar de verdubbeling kiest haar antwoorden naar de drempel van die voeding (`peakAnswersFor`, anders telde bij 1:2:2 en 1:10:10 geen enkel antwoord mee); een extra starter erft `alreadyStrong` van de starter waarvan hij komt en houdt diens standaardverhouding en drempel (de verhouding in de kaart "nieuwe starter" is alleen voor de hoeveelheden); een getypte verhouding bij "Gevoed" noteert pas met de knop (`RatioPicker actionLabel`); `Button` kent `accessibilityLabel` en geeft `disabled` door; op Vandaag staat "is gevoed" bij de starter bovenaan; `discardUnsent` is de uitweg als een toestel blokkeert op nog niet verstuurde wijzigingen van een ander account. Parser: "every 30 minutes for 3 hours" wordt zes vouwstappen, een starter in lepels geeft een waarschuwing. Een brood noteren zonder bakplan kan nu op Broden (`addLooseBread`: een bak met status 'klaar' en geen stappen). `discardUnsent` laat de volgende sync het toestel naar de startgegevens wissen en alles uit de cloud ophalen (de knop vraagt eerst een reservekopie). Daarna ook gedaan: cups (omgerekend, met waarschuwing), Fahrenheit (°F wordt °C, ook in stapnamen), gemengde breuken ("1 1/2 cups"), op web een echte uurkiezer (`NativeTime`, `<input type="time">`), op Vandaag een kaart "Extra starters niet bewaard" als de rest wel synchroniseerde, en een waarschuwing bij bakkerspercentages zonder gram. Op 320 px geen horizontale scroll en geen tikdoel onder 44 px (Playwright). **Nog open:** bakkerspercentages echt omrekenen (nu enkel een waarschuwing), `discardUnsent` zonder controle op `ownerId`, en alles wat een echte iPhone vraagt (zie `crumbly/docs/iphone-test.md`).
+
 ## Online
 Vercel-project `crumbly` (team tuur007s-projects), Root Directory `crumbly`, Node 22.
 Productie: https://crumbly.vercel.app (na merge naar main). Previews achter de Vercel-login.

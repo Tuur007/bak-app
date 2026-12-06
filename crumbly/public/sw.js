@@ -7,6 +7,19 @@
 const CACHE = 'crumbly-shell-v1';
 const SHELL = '/';
 
+// Elke nieuwe versie van de app heeft nieuwe bundels (met een vingerafdruk in de naam). Zonder opruimen bleven alle oude
+// bundels in de cache staan en groeide ze bij elke vernieuwing. Na een nieuwe schil wissen we de bundels die de nieuwe
+// pagina niet meer noemt. Staat er in de pagina geen enkele bundel, dan wissen we niets.
+function pruneOldBundles(html) {
+  const used = html.match(/\/_expo\/[^"'\s)]+/g);
+  if (!used || used.length === 0) return Promise.resolve();
+  return caches.open(CACHE).then((c) =>
+    c.keys().then((keys) =>
+      Promise.all(keys.filter((k) => { const p = new URL(k.url).pathname; return p.startsWith('/_expo/') && !used.includes(p); }).map((k) => c.delete(k))),
+    ),
+  );
+}
+
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -29,6 +42,7 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(SHELL, copy));
+          res.clone().text().then(pruneOldBundles).catch(() => {});
           return res;
         })
         .catch(() => caches.match(SHELL).then((hit) => hit || Response.error())),

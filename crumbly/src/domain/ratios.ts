@@ -80,6 +80,23 @@ export function parseFeedRatio(r: string): [number, number, number] | null {
   return [parts[0], parts[1], parts[2]];
 }
 
+/** De gangbare voedingsverhoudingen (starter:meel:water), voor de keuzeknoppen. */
+export const FEED_RATIO_CHOICES = ['1:1:1', '1:2:2', '1:5:5', '1:10:10'] as const;
+
+/** Elk deel van een verhouding moet tussen 0,1 en 100 liggen: 1:100:100 is al een extreme nachtvoeding. */
+const MAX_RATIO_PART = 100;
+const MIN_RATIO_PART = 0.1;
+
+/**
+ * Een getypte verhouding netjes maken ("1 : 2 : 2" -> "1:2:2", "1.5:3:3" -> "1,5:3:3"), of null als ze niet kan.
+ * Onzin (0, negatief, 99999) wordt geweigerd, zodat een tikfout nooit een standaard of een voeding wordt.
+ */
+export function normalizeFeedRatio(r: string): string | null {
+  const p = parseFeedRatio(r);
+  if (!p || p.some((x) => x < MIN_RATIO_PART || x > MAX_RATIO_PART)) return null;
+  return p.map((x) => String(Math.round(x * 100) / 100).replace('.', ',')).join(':');
+}
+
 /** Grammen meel en water voor een voeding bij een gegeven hoeveelheid starter. */
 export function feedAmounts(ratio: string, starterG: number): { flour: number; water: number } | null {
   const p = parseFeedRatio(ratio);
@@ -91,4 +108,18 @@ export function feedAmounts(ratio: string, starterG: number): { flour: number; w
 export function recipeRatios(r: { flours: { grams: number }[]; waterG: number; starterG: number; starterHydration: number; saltG: number }): Ratios {
   const flourG = r.flours.reduce((a, f) => a + (Number.isFinite(f.grams) ? f.grams : 0), 0);
   return computeRatios({ flourG, waterG: r.waterG, starterG: r.starterG, starterHydration: r.starterHydration, saltG: r.saltG });
+}
+
+/**
+ * Een vriendelijke waarschuwing als de getallen van een recept er onwaarschijnlijk uitzien (een tikfout, een vergeten
+ * eenheid). De app weigert niets: ze vraagt enkel "klopt dit?". Grenzen zijn ruim, voor gewoon brood (roggebrood tot
+ * ciabatta), en dus geen advies.
+ */
+export function recipeSanityWarnings(r: Ratios): string[] {
+  const w: string[] = [];
+  if (r.totalFlour <= 0) { w.push('Er staat geen meel in het recept. Vul het meel in.'); return w; }
+  if (r.hydration > 0 && (r.hydration < 40 || r.hydration > 120)) w.push(`Een hydratatie van ${formatPct(r.hydration)} is ongewoon voor brood. Klopt het water en het meel?`);
+  if (r.saltPct > 4) w.push(`${formatPct(r.saltPct)} zout is veel (gewoon brood heeft ongeveer 2%). Staat het zout in gram?`);
+  if (r.starterPct > 60) w.push(`${formatPct(r.starterPct)} starter is veel (meestal 10 tot 30%). Klopt het?`);
+  return w;
 }
