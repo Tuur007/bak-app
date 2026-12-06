@@ -9,7 +9,7 @@ import type { Feed } from '../../src/domain/types';
 import { useCrumbly } from '../../src/store/store';
 import { Button, Card, Field, Gap, num, NumberField, Row, Screen, Segmented, str, Txt } from '../../src/ui/kit';
 import { PeerView } from '../../src/ui/PeerView';
-import { LocationControl, StarterLog, useFeedWithUndo } from '../../src/ui/StarterActions';
+import { FeedOtherRatio, LocationControl, RatioPicker, StarterLog, useFeedWithUndo } from '../../src/ui/StarterActions';
 import { DEFAULT_FRIDGE_FEED_DAYS, feedSummary } from '../../src/domain/location';
 import { colors, space } from '../../src/ui/theme';
 import { PeakQuestion } from '../../src/ui/PeakQuestion';
@@ -41,11 +41,38 @@ function FeedRow({ f, now }: { f: Feed; now: Date }) {
             <Button small v="outline" label="Nu aanduiden" onPress={() => updateFeed(f.id, { peakAt: new Date().toISOString() })} />
           )}
           <Gap />
+          <Txt v="label">Verhouding (nu {f.ratio})</Txt>
+          <RatioPicker value={f.ratio} onPick={(r) => updateFeed(f.id, { ratio: r })} extra={[f.ratio]} />
           <Field label="Notitie" value={f.note ?? ''} onChange={(v) => updateFeed(f.id, { note: v })} placeholder="bv. rogge erbij, warm in de keuken" />
           <Button small v="danger" label="Voeding verwijderen" onPress={() => deleteFeed(f.id)} />
         </View>
       ) : null}
     </View>
+  );
+}
+
+/** Een nieuwe starter maken van een beetje van deze (zoals het bakboek, blz. 44): 10 g, meel en water, 2 uur warm. */
+function NieuweStarter({ name }: { name: string }) {
+  const [open, setOpen] = useState(false);
+  const [ratio, setRatio] = useState('1:10:10');
+  const a = feedAmounts(ratio, 10);
+  return (
+    <Card>
+      <Txt v="folio">Een nieuwe starter maken van {name}</Txt>
+      <Txt v="note" style={st.mt}>Je hebt maar een klein beetje nodig: ongeveer 10 g, een volle theelepel.</Txt>
+      <Gap />
+      <Button small v="outline" label={open ? 'Verberg de uitleg' : 'Toon wat je nodig hebt'} onPress={() => setOpen(!open)} />
+      {open ? (
+        <View>
+          <Txt v="label" style={st.mt}>Verhouding voor de nieuwe starter</Txt>
+          <RatioPicker value={ratio} onPick={setRatio} customLabel="Andere verhouding, dan het veld verlaten" />
+          <Txt v="bold">{a ? `10 g van ${name}, ${str(a.flour)} g meel en ${str(a.water)} g water.` : 'Kies een verhouding.'}</Txt>
+          <Txt style={st.mt}>Meng alles in een schone pot, met water van ongeveer 30 °C. Laat hem ongeveer 2 uur op kamertemperatuur tot hij "aan" is (zo staat het in het bakboek) en zet hem daarna in de koelkast, met het deksel losjes op de pot.</Txt>
+          <Txt style={st.mt}>Geef je hem aan iemand anders? Die maakt zelf een account in Crumbly, op haar eigen telefoon, en vult bij "Gesplitst van" de naam {name} in. Willen jullie elkaars starter zien, koppel dan via Delen. Crumbly houdt per account één starter bij.</Txt>
+          <Txt v="note" style={st.mt}>Een nieuwe starter heeft geen 14 dagen nodig: hij komt van een sterke starter. De eerste voedingen verdubbelt hij wel trager.</Txt>
+        </View>
+      ) : null}
+    </Card>
   );
 }
 
@@ -69,7 +96,7 @@ function MijnStarter({ top }: { top: ReactNode }) {
     <Screen folio="Starter" title={starter.name} sub={`Gestart op ${fmtLongDate(parseDay(starter.startedOn))}, dag ${ageDays(starter.startedOn, now)}.${starter.splitFrom ? ` Gesplitst van ${starter.splitFrom}${starter.splitOn ? ` op ${fmtLongDate(parseDay(starter.splitOn))}` : ''}.` : ''}`}>
       {top}
       <Row style={st.buttons}>
-        <Button style={st.flex} label="Gevoed" onPress={feed} />
+        <Button style={st.flex} label="Gevoed" onPress={() => feed()} />
         <Button style={st.flex} v="green" label="Verdubbeld" onPress={() => markPeak()} disabled={!r.waitingForPeak} />
       </Row>
       <Txt v="note" style={st.hint}>
@@ -77,6 +104,7 @@ function MijnStarter({ top }: { top: ReactNode }) {
       </Txt>
 
       {feedNote}
+      <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
       {r.waitingForPeak ? (
         <View style={st.earlier}>
           {earlierAt ? (
@@ -124,12 +152,14 @@ function MijnStarter({ top }: { top: ReactNode }) {
             <HhmmStepper value={starter.autoFeedAt} onChange={(v) => updateStarter({ autoFeedAt: v })} />
           </Row>
         ) : null}
-        <Row style={st.mt}>
-          <Field style={st.flex} label="Starter die je houdt (g)" value={keepG} onChange={setKeepG} numeric />
-          <Field style={st.flex} label="Verhouding" value={starter.defaultRatio} onChange={(v) => updateStarter({ defaultRatio: v })} />
-        </Row>
+        <Txt v="label" style={st.mt}>Standaardverhouding (voor "Gevoed" en de automatische voeding)</Txt>
+        <RatioPicker value={starter.defaultRatio} onPick={(r) => updateStarter({ defaultRatio: r })} customLabel="Andere standaard, dan het veld verlaten" />
+        <Field label="Starter die je houdt (g)" value={keepG} onChange={setKeepG} numeric />
         <Txt>{amounts ? `Voeg ${str(amounts.flour)} g meel en ${str(amounts.water)} g water toe.` : parseFeedRatio(starter.defaultRatio) ? 'Vul de hoeveelheid starter in.' : 'Schrijf de verhouding als 1:5:5 (starter:meel:water).'}</Txt>
+        <Txt v="note">Een starter op 1:5:5 piekt in een koele keuken pas na 10 tot 14 uur. Het bakboek (blz. 44) voedt 1:2:2 met warm water van 36 °C: dan is hij na ongeveer 2 uur aan. Kies de verhouding die bij jouw ritme past.</Txt>
       </Card>
+
+      <NieuweStarter name={starter.name} />
 
       <Card>
         <Txt v="folio">Uren tot verdubbeling</Txt>
@@ -172,6 +202,7 @@ function MijnStarter({ top }: { top: ReactNode }) {
           <NumberField style={st.flex} label="Klaar binnen (uur)" value={starter.thresholdHours} min={1} onCommit={(n) => updateStarter({ thresholdHours: n })} />
         </Row>
         <NumberField label="Zoveel keer op rij" value={starter.streakNeeded} min={1} integer onCommit={(n) => updateStarter({ streakNeeded: n })} />
+        <Toggle value={!!starter.alreadyStrong} onChange={(on) => updateStarter({ alreadyStrong: on || undefined })} label={`${starter.name} is al sterk`} note="Bak je er al lang mee? Dan hoeft hij niet eerst drie keer te bewijzen dat hij verdubbelt. Crumbly toont hem dan als klaar, tenzij zijn laatste voeding traag was." />
         <Txt v="note">"Klaar" is een schatting volgens bakkersbronnen: hij verdubbelt een paar keer op rij binnen enkele uren, en is minstens 14 dagen oud. Jij beslist.</Txt>
       </Card>
     </Screen>

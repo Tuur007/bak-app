@@ -109,11 +109,11 @@ export default function Welkom() {
   }
 
   return (
-    <Screen folio="Welkom" title="Welkom bij Crumbly" sub="Drie korte vragen, dan kan je beginnen. Alles kan je later aanpassen." right={canJoin ? <Button small v="ghost" label="Terug" onPress={() => setRoute('kiezen')} /> : undefined}>
+    <Screen folio="Welkom" title="Welkom bij Crumbly" sub="Vier korte vragen, dan kan je beginnen. Alles kan je later aanpassen." right={canJoin ? <Button small v="ghost" label="Terug" onPress={() => setRoute('kiezen')} /> : undefined}>
       <Card>
         <Txt v="folio">1. Je starter</Txt>
         <Field label="Hoe heet hij?" value={shownName} onChange={setName} placeholder="bv. Jean Tuur" />
-        <Txt v="note">Heb je een eigen starter, los van de starter van een ander? Geef hem dan een eigen naam (bv. Jean van Louise). Werken jullie samen aan één starter, ga dan terug en kies "Ja, ik werk samen met iemand". Je kan de naam later nog veranderen.</Txt>
+        <Txt v="note">Heb je een eigen starter, los van de starter van een ander? Geef hem dan een eigen naam (bv. Jean van Louise). {canJoin ? 'Werken jullie samen aan één starter, ga dan terug en kies "Ja, ik werk samen met iemand". ' : 'Werken jullie samen aan één starter? Meld je later aan met een account en kies bij Instellingen, Delen. '}Je kan de naam later nog veranderen.</Txt>
         <Txt v="label">Wanneer ben je gestart?</Txt>
         <Row style={st.row}>
           <Button small v="outline" label="-1 dag" onPress={() => updateStarter({ startedOn: toDayString(addDays(started, -1)) })} />
@@ -121,6 +121,8 @@ export default function Welkom() {
           <Button small v="outline" label="+1 dag" onPress={() => updateStarter({ startedOn: toDayString(addDays(started, 1)) })} />
         </Row>
         <Row style={st.row}>
+          <Button small v="outline" label="-1 week" onPress={() => updateStarter({ startedOn: toDayString(addDays(started, -7)) })} />
+          <Button small v="outline" label="-1 maand" onPress={() => updateStarter({ startedOn: toDayString(addDays(started, -30)) })} />
           {startedOnToday ? null : <Button small v="green" label="Ik begin vandaag" onPress={() => updateStarter({ startedOn: today })} />}
           {Platform.OS === 'web'
             ? createElement('input', {
@@ -133,11 +135,11 @@ export default function Welkom() {
               })
             : null}
         </Row>
-        <Txt v="note">Begon je vandaag, tik dan op "Ik begin vandaag". Anders kies je de dag waarop je jouw starter maakte.</Txt>
+        <Txt v="note">{startedOnToday ? 'Begon je vandaag, dan staat alles goed. ' : ''}Anders kies je de dag waarop je jouw starter maakte. Bak je er al lang mee? Dan kan je later bij je starter aanduiden dat hij al sterk is.</Txt>
       </Card>
 
       <Card>
-        <Txt v="folio">Hoe laat voed je {shownName.trim() || starter.name}?</Txt>
+        <Txt v="folio">2. Hoe laat voed je {shownName.trim() || starter.name}?</Txt>
         <Txt v="note" style={st.mt}>Voed je elke dag rond hetzelfde uur, dan noteert Crumbly de voedingen zelf. Dan hoef je niets te tikken, enkel af en toe één vraag: hoe snel verdubbelde hij?</Txt>
         <Gap />
         <View style={st.chips}>
@@ -148,7 +150,7 @@ export default function Welkom() {
       </Card>
 
       <Card>
-        <Txt v="folio">2. Wanneer ben je thuis?</Txt>
+        <Txt v="folio">3. Wanneer ben je thuis?</Txt>
         <Txt v="note" style={st.mt}>Crumbly legt het handwerk (mengen, vouwen, vormen, bakken) op momenten dat je er bent.</Txt>
         <Gap />
         <View style={st.chips}>
@@ -159,7 +161,7 @@ export default function Welkom() {
       </Card>
 
       <Card>
-        <Txt v="folio">3. Je eigen recept</Txt>
+        <Txt v="folio">4. Je eigen recept</Txt>
         <Txt style={st.mt}>Crumbly bevat een voorbeeld, maar de tijden daarin zijn een vertrekpunt. Zet het recept uit je boek om: plak de tekst of scan de bladzijde, en Crumbly maakt er een bakschema van.</Txt>
         <Gap />
         <Button label="Recept uit mijn boek omzetten" onPress={() => done('/recept/plakken')} />

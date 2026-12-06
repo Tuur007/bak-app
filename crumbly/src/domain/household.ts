@@ -47,6 +47,21 @@ export function resolveDataId(me: string, fetched: HouseholdState | null, lastDa
   return lastDataId ?? me;
 }
 
+/**
+ * Wat gebeurt er met nog niet verstuurde wijzigingen als dit toestel van gegevensbron wisselt (bv. je stapt in een gezin,
+ * of een ander account meldt zich aan)? Wisselen wist de gegevens op het toestel, dus:
+ * - 'gewoon': er is niets te verliezen of er verandert niets;
+ * - 'eerst-versturen': het zijn mijn eigen wijzigingen: stuur ze eerst naar mijn eigen gegevens, en wissel pas als dat lukte;
+ * - 'blokkeren': ze horen bij een ander account en kunnen niet door mij verstuurd worden: niet wissen, zeggen waarom.
+ */
+export function claimPlan(ownerId: string | null, me: string, dataId: string, unsent: number): 'gewoon' | 'eerst-versturen' | 'blokkeren' {
+  if (ownerId === null || ownerId === dataId || unsent === 0) return 'gewoon';
+  return ownerId === me ? 'eerst-versturen' : 'blokkeren';
+}
+
+export const UNSENT_OTHER_ACCOUNT_TEXT = 'Op dit toestel staan nog wijzigingen die niet zijn verstuurd voor een ander account. Ze blijven bewaard. Meld je opnieuw aan met dat account om ze te versturen, of bewaar eerst een reservekopie in Instellingen.';
+export const UNSENT_FIRST_TEXT = 'Je wijzigingen op dit toestel konden niet worden verstuurd, dus je blijft voorlopig op je eigen gegevens. Probeer het opnieuw zodra je verbinding hebt.';
+
 /** Naam waaronder iemand voedt: het lid zijn naam, de eigenaar zijn gekozen naam, en enkel als er een gezin is. */
 export function feederName(h: HouseholdState | null, ownerName: string | null): string | undefined {
   if (!h || h.role === 'geen') return undefined;

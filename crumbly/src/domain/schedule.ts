@@ -82,7 +82,11 @@ export function completeStep(steps: PlannedStep[], id: string, now: Date): Plann
   if (i !== firstOpenIndex(steps)) return plain;
   const next = steps[i + 1];
   if (!next || next.doneAt) return plain;
-  const delta = Math.round((now.getTime() - new Date(next.startAt).getTime()) / MIN);
+  // Een handstap met wachttijd erin ("Starter voeden", 5 u: 5 min werk, de rest rijzen) is na het afvinken nog niet voorbij:
+  // het werk is gedaan, het wachten loopt door. Anders liet vroeger voeden het mengen meteen beginnen, terwijl de starter
+  // nog moest rijzen. Een wachtstap afvinken ("deeg is klaar") zegt wel dat het wachten voorbij is.
+  const stillWaiting = steps[i].kind === 'hand' ? Math.max(0, steps[i].minutes - workMinutes(steps[i])) : 0;
+  const delta = Math.round((now.getTime() + stillWaiting * MIN - new Date(next.startAt).getTime()) / MIN);
   if (delta >= 0) return plain;
   // Eerst schuiven (de stap zelf staat nog open en schuift mee, zodat ze niet na haar eigen afvinkmoment begint), dan afvinken.
   return markDone(shiftFrom(steps, i, delta), id, now).map((s) => (s.id === id ? { ...s, shiftedEarlier: -delta } : s));

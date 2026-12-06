@@ -7,9 +7,11 @@ import { colors, fonts, radius, space } from './theme';
 
 type TxtVariant = 'title' | 'h2' | 'h3' | 'body' | 'bold' | 'note' | 'folio' | 'label';
 
-export function Txt({ v = 'body', style, children, numberOfLines }: { v?: TxtVariant; style?: StyleProp<TextStyle>; children: React.ReactNode; numberOfLines?: number }) {
+/** Titels en kaartkoppen (folio) zijn koppen voor een schermlezer, zodat je met VoiceOver van kop naar kop kan springen. */
+export function Txt({ v = 'body', style, children, numberOfLines, header }: { v?: TxtVariant; style?: StyleProp<TextStyle>; children: React.ReactNode; numberOfLines?: number; header?: boolean }) {
+  const isHeader = header ?? (v === 'title' || v === 'h2' || v === 'folio');
   return (
-    <Text style={[t[v], style]} numberOfLines={numberOfLines}>
+    <Text style={[t[v], style]} numberOfLines={numberOfLines} accessibilityRole={isHeader ? 'header' : undefined}>
       {children}
     </Text>
   );

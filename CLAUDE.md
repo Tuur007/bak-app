@@ -134,6 +134,24 @@ gradients of harde schaduwen. Icoon: tarwe-aar met boog (`crumbly/public/icons/i
   `api/push/send.js` (Vercel, web-push). Zie `crumbly/docs/meldingen-instellen.md`.
 - Tijden altijd als absolute momenten; aftellen rekent vanaf de klok (iOS pauzeert timers).
 
+- Verhouding bij het voeden (5 december 2026, na de review van de raad, `DIY-projects/business/raad/2026-12-05-crumbly-review.md`):
+  `RatioPicker` en `FeedOtherRatio` (`src/ui/StarterActions.tsx`) laten "Gevoed" een andere verhouding noteren, enkel voor
+  die voeding (`feedNow(at, ratio)`); de standaard (`starter.defaultRatio`) verandert nooit stilzwijgend, want de automatische
+  voeding gebruikt ze. Een getypte verhouding wordt pas bewaard bij het verlaten van het veld en als `normalizeFeedRatio`
+  (`ratios.ts`) ze goedkeurt (elk deel tussen 0,1 en 100). De verhouding van een voeding is achteraf aan te passen in het logboek.
+  Dubbel tikken op "Gevoed" binnen 10 seconden noteert één voeding.
+- Wisselen van gegevensbron wist niets stil meer (`claimPlan` in `household.ts`, gebruikt in `sync.ts`): zijn er eigen
+  onverstuurde wijzigingen dan gaan ze eerst naar de eigen gegevens (lukt dat niet, dan blijf je waar je was); horen ze bij een
+  ander account dan wordt er niet gewist maar gemeld. Regressietest in `tests/household.test.ts`.
+- Vroeger afvinken (`completeStep`): een handstap met wachttijd erin ("Starter voeden", 5 u) laat de volgende stap pas
+  beginnen na de rest van zijn wachttijd; een wachtstap afvinken ("deeg is klaar") laat de volgende wel meteen beginnen.
+- `starter.alreadyStrong` ("al sterk"): de leeftijd en de reeks metingen tellen niet voor "klaar om te bakken", tenzij de laatste meting traag was.
+- Privacyverklaring: `src/domain/privacy.ts` en `src/ui/Privacy.tsx` (Instellingen en aanmeldscherm). Wissen gaat per mail
+  (het account is gedeeld met Recepten, Tuin en Op Pad). Klopt de tekst niet meer met wat de app doet, pas hem dan aan.
+- Nieuwe starter: de kaart "Een nieuwe starter maken" (starterscherm) toont 10 g + meel + water volgens de gekozen verhouding
+  (bakboek blz. 44: 1:10:10, 30 °C, ongeveer 2 uur). Crumbly kent nog steeds één starter per account; wie hem krijgt maakt een
+  eigen account op een eigen toestel en vult "Gesplitst van" in. Meerdere starters in één account is een groot werk (zie het verslag).
+
 ## Online
 Vercel-project `crumbly` (team tuur007s-projects), Root Directory `crumbly`, Node 22.
 Productie: https://crumbly.vercel.app (na merge naar main). Previews achter de Vercel-login.

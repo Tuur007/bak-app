@@ -12,7 +12,7 @@ import { liveRecipes, plannedBakes, useCrumbly } from '../../src/store/store';
 import { Button, Card, Gap, Row, Screen, Txt } from '../../src/ui/kit';
 import { space } from '../../src/ui/theme';
 import { StarterOverview } from '../../src/ui/StarterOverview';
-import { LocationControl, useFeedWithUndo } from '../../src/ui/StarterActions';
+import { FeedOtherRatio, LocationControl, useFeedWithUndo } from '../../src/ui/StarterActions';
 import { backFromAwayWithFridge, DEFAULT_FRIDGE_FEED_DAYS } from '../../src/domain/location';
 import { PeakQuestion } from '../../src/ui/PeakQuestion';
 import { StepCard } from '../../src/ui/StepCard';
@@ -81,7 +81,9 @@ export default function Vandaag() {
   const hadBread = allBakes.some((b) => !b.deletedAt && b.status === 'klaar');
 
   const archTitle = r.ready ? 'Ja, hij lijkt klaar' : r.tooYoung && r.streak >= r.needed ? 'Bijna, nog even jong' : 'Nog niet helemaal';
-  const archText = r.ready
+  const archText = r.ready && starter.alreadyStrong && r.streak < r.needed
+    ? `Je gaf aan dat ${starter.name} al sterk is. Jij beslist: ruikt en ziet hij er goed uit, dan kan je bakken.`
+    : r.ready
     ? `${r.streak} keer op rij verdubbeld binnen ${starter.thresholdHours} uur. Jij beslist: ruikt en ziet hij er goed uit, dan kan je bakken.`
     : r.measured === 0
       ? `Duid na het voeden aan wanneer ${starter.name} verdubbeld is. Na ${r.needed} keer op rij binnen ${starter.thresholdHours} uur is hij klaar.`
@@ -130,8 +132,9 @@ export default function Vandaag() {
           {/* Voeden hoort ook tijdens een bak bereikbaar te zijn (bv. de levain voeden). */}
           {starter.autoFeedAt && starter.location !== 'koelkast' ? null : (
             <>
-              <Button v="outline" label={`${starter.name} is gevoed`} onPress={feed} />
+              <Button v="outline" label={`${starter.name} is gevoed`} onPress={() => feed()} />
               {feedNote}
+              <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
             </>
           )}
         </>
@@ -143,16 +146,22 @@ export default function Vandaag() {
             <Txt v="note" style={s.mt}>{starter.name} staat in de koelkast: voeden om de {starter.fridgeFeedDays ?? DEFAULT_FRIDGE_FEED_DAYS} dagen.</Txt>
           ) : null}
           {starter.autoFeedAt && starter.location !== 'koelkast' ? (
-            <Txt v="note" style={s.mt}>Crumbly noteert de voeding zelf. Jij hoeft alleen af en toe de vraag hierboven te beantwoorden. Anders gevoed? Pas het aan bij {starter.name}.</Txt>
+            <>
+              <Txt v="note" style={s.mt}>Crumbly noteert de voeding zelf, elke dag om {starter.autoFeedAt}. Af en toe vraagt hij hoe snel {starter.name} verdubbelde. Voedde je op een ander moment of met een andere verhouding? Noteer dan zelf een voeding.</Txt>
+              <Button small v="outline" label={`${starter.name} is extra gevoed`} onPress={() => feed()} style={s.left} />
+              {feedNote}
+              <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
+            </>
           ) : (
             <>
               <Gap />
               {r.waitingForPeak ? (
                 <Button v="green" label={`${starter.name} is verdubbeld`} onPress={() => markPeak()} />
               ) : null}
-              <Button label={`${starter.name} is gevoed`} onPress={feed} />
+              <Button label={`${starter.name} is gevoed`} onPress={() => feed()} />
               {feedNote}
               <Txt v="note">Eén tik. Zelfde verhouding als altijd ({starter.defaultRatio}).{hasFeeds ? '' : ' Pas ze aan bij je starter.'}</Txt>
+              <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
               {starter.location !== 'koelkast' && suggestAutoFeed(feeds) ? (
                 <Button
                   small
@@ -213,6 +222,7 @@ export default function Vandaag() {
           <Row><Button small v="outline" label="Naar mijn recepten" onPress={() => router.push('/recepten')} /></Row>
         </Card>
       ) : null}
+      {awayNow ? null : <Button small v="ghost" label="Ik ben weg of later thuis" onPress={() => router.push('/weg')} style={s.left} />}
       <View style={s.bottom} />
     </Screen>
   );
@@ -221,6 +231,7 @@ export default function Vandaag() {
 const s = StyleSheet.create({
   center: { textAlign: 'center' },
   mt: { marginTop: 4 },
+  left: { alignSelf: 'flex-start' },
   count: { fontSize: 48, lineHeight: 56, marginVertical: space(1) },
   onPunch: { color: '#F6F0E6' },
   onPunchMuted: { color: '#EBD2C4' },

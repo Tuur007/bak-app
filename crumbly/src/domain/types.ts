@@ -32,6 +32,8 @@ export interface Starter {
   autoFeedAt?: string;
   /** Vanaf welke dag (YYYY-MM-DD) automatisch genoteerd wordt; nooit met terugwerkende kracht daarvoor. */
   autoFeedSince?: string;
+  /** De gebruiker zegt dat de starter al sterk is (ze bakt er al lang mee): dan telt de leeftijd en de reeks metingen niet. */
+  alreadyStrong?: boolean;
   /** Van wie deze starter afgesplitst is (bv. "Jean Flore"), enkel ter herinnering. */
   splitFrom?: string;
   /** Dag van het splitsen (YYYY-MM-DD). De leeftijd blijft tellen vanaf `startedOn`. */

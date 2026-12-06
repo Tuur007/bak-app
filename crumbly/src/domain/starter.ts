@@ -66,16 +66,19 @@ export function readiness(starter: Starter, feeds: Feed[], now: Date): Readiness
   }
   const age = ageDays(starter.startedOn, now);
   const lastMeasured = measuredList[measuredList.length - 1];
+  // "Mijn starter is al sterk": de leeftijd en de reeks metingen tellen niet, tenzij de laatste meting traag was.
+  const lastH = lastMeasured ? hoursToPeak(lastMeasured) : null;
+  const strong = !!starter.alreadyStrong && !(lastH !== null && lastH > starter.thresholdHours);
   return {
     streak,
     needed: starter.streakNeeded,
-    ready: streak >= starter.streakNeeded && age >= MIN_AGE_DAYS,
+    ready: strong || (streak >= starter.streakNeeded && age >= MIN_AGE_DAYS),
     lastHours: lastMeasured ? hoursToPeak(lastMeasured) : null,
     measured: measuredList.length,
     // In de koelkast verdubbelt hij niet echt: daar wachten we niet op.
     waitingForPeak: !!last && !last.peakAt && locationAt(starter, last.fedAt) !== 'koelkast',
     ageDays: age,
-    tooYoung: age < MIN_AGE_DAYS,
+    tooYoung: age < MIN_AGE_DAYS && !strong,
   };
 }
 

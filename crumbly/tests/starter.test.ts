@@ -109,3 +109,13 @@ test('een nieuwe starter begint vandaag, niet op een vaste datum uit het verlede
   assert.equal(defaultStarter().startedOn, toDayString(new Date()));
   assert.equal(defaultStarter('1970-01-01T00:00:00.000Z', '2026-10-16').startedOn, '2026-10-16');
 });
+
+test('"mijn starter is al sterk": klaar zonder reeks metingen, tenzij de laatste meting traag was', () => {
+  const sterk: Starter = { ...starter, alreadyStrong: true, startedOn: '2026-11-01' };
+  const nu = new Date('2026-11-02T10:00:00');
+  assert.equal(readiness(sterk, [], nu).ready, true);
+  assert.equal(readiness(sterk, [], nu).tooYoung, false);
+  assert.equal(readiness(starter, [], nu).ready, false);
+  assert.equal(readiness(sterk, [feed('2026-11-01', 9)], nu).ready, false, 'een trage laatste meting heft het op');
+  assert.equal(earliestBakeDay(sterk, [], nu), null);
+});

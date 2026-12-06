@@ -80,6 +80,23 @@ export function parseFeedRatio(r: string): [number, number, number] | null {
   return [parts[0], parts[1], parts[2]];
 }
 
+/** De gangbare voedingsverhoudingen (starter:meel:water), voor de keuzeknoppen. */
+export const FEED_RATIO_CHOICES = ['1:1:1', '1:2:2', '1:5:5', '1:10:10'] as const;
+
+/** Elk deel van een verhouding moet tussen 0,1 en 100 liggen: 1:100:100 is al een extreme nachtvoeding. */
+const MAX_RATIO_PART = 100;
+const MIN_RATIO_PART = 0.1;
+
+/**
+ * Een getypte verhouding netjes maken ("1 : 2 : 2" -> "1:2:2", "1.5:3:3" -> "1,5:3:3"), of null als ze niet kan.
+ * Onzin (0, negatief, 99999) wordt geweigerd, zodat een tikfout nooit een standaard of een voeding wordt.
+ */
+export function normalizeFeedRatio(r: string): string | null {
+  const p = parseFeedRatio(r);
+  if (!p || p.some((x) => x < MIN_RATIO_PART || x > MAX_RATIO_PART)) return null;
+  return p.map((x) => String(Math.round(x * 100) / 100).replace('.', ',')).join(':');
+}
+
 /** Grammen meel en water voor een voeding bij een gegeven hoeveelheid starter. */
 export function feedAmounts(ratio: string, starterG: number): { flour: number; water: number } | null {
   const p = parseFeedRatio(ratio);

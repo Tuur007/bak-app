@@ -32,6 +32,13 @@ Crumbly vanaf het beginscherm geopend. Zet na elke proef een vinkje.
 - [ ] Offline voeden (vliegtuigstand), daarna online: de voeding komt in de cloud en staat niet dubbel.
 - [ ] De VPN aan: de app zegt in gewone taal dat er geen verbinding is.
 
+## Verhouding bij het voeden (december 2026)
+- [ ] Vandaag: "Met een andere verhouding voeden", kies 1:2:2: de voeding staat in het logboek met 1:2:2 en de standaard blijft 1:5:5.
+- [ ] Logboek, een voeding aanpassen: de verhouding kan achteraf nog veranderd worden.
+- [ ] Een eigen verhouding typen (bv. 1:3:3) en het veld verlaten: ze wordt bewaard; "1:" geeft een foutmelding en verandert niets.
+- [ ] Een bakplan met "Starter voeden" (5 uur): vink die stap 3 uur te vroeg af. "Mengen" begint niet meteen, maar pas na de rest van de 5 uur.
+- [ ] Instellingen, Privacy: de verklaring opent en de mailknop opent de mailapp.
+
 ## Recept uit het boek
 - [ ] "Tekst scannen" (cameraicoon in het tekstvak) op een bladzijde uit haar boek: de ingrediënten en tijden kloppen, of de afwijkingen staan bij "Nakijken".
 - [ ] Een stap zonder tijd krijgt een wachttijd van 1 uur en de markering "Nakijken"; na het invullen van de echte tijd verdwijnt de markering.

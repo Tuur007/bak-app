@@ -12,6 +12,7 @@ import { getSyncStatus, onSyncStatus, syncNow, type SyncStatus } from '../src/se
 import { useCrumbly } from '../src/store/store';
 import { Gezin } from '../src/ui/Gezin';
 import { Koppelen } from '../src/ui/Koppelen';
+import { Privacy } from '../src/ui/Privacy';
 import { Button, Card, Field, Gap, Row, Screen, Toggle, Txt } from '../src/ui/kit';
 import { colors, space } from '../src/ui/theme';
 import { HhmmStepper } from '../src/ui/widgets';
@@ -139,25 +140,25 @@ function BackUp() {
   const [confirm, setConfirm] = useState(false);
   return (
     <Card>
-      <Txt v="folio">Back-up</Txt>
-      <Txt v="note" style={st.mt}>Al je gegevens als een bestand: starter, recepten, bakken en broden.</Txt>
+      <Txt v="folio">Reservekopie</Txt>
+      <Txt v="note" style={st.mt}>Al je gegevens als een bestand: starter, recepten, bakken en broden. Bewaar er af en toe een.</Txt>
       <Gap />
-      {Platform.OS === 'web' ? <Button v="outline" label="Back-up downloaden" onPress={() => downloadBackup()} /> : null}
+      {Platform.OS === 'web' ? <Button v="outline" label="Reservekopie bewaren" onPress={() => downloadBackup()} /> : null}
       {Platform.OS === 'web' ? <Txt v="note">Het bestand komt bij het downloaden in de Bestanden-app, in Downloads.</Txt> : null}
       <Gap />
-      <Txt v="bold">Back-up terugzetten</Txt>
-      {Platform.OS === 'web' ? <Button small v="outline" label="Kies het back-upbestand" onPress={async () => { const t = await pickBackupFile(); if (t) { setText(t); setConfirm(false); setMsg(parseBackup(t) ? 'Bestand gelezen. Tik op "Terugzetten".' : 'Dit is geen geldige back-up van Crumbly.'); } }} /> : null}
+      <Txt v="bold">Reservekopie terugzetten</Txt>
+      {Platform.OS === 'web' ? <Button small v="outline" label="Kies het bestand van de reservekopie" onPress={async () => { const t = await pickBackupFile(); if (t) { setText(t); setConfirm(false); setMsg(parseBackup(t) ? 'Bestand gelezen. Tik op "Terugzetten".' : 'Dit is geen geldige reservekopie van Crumbly.'); } }} /> : null}
       <Field label="Of plak de inhoud van het bestand" value={text} onChange={(v) => { setText(v); setConfirm(false); setMsg(''); }} multiline />
       {confirm ? (
         <>
-          <Txt v="bold" style={st.warn}>Dit zet de gegevens uit de back-up terug, ook in de cloud en op je andere toestellen. Wat je daarna maakte en niet in de back-up staat, blijft staan. Zeker?</Txt>
+          <Txt v="bold" style={st.warn}>Dit zet de gegevens uit de reservekopie terug, ook in de cloud en op je andere toestellen. Wat je daarna maakte en niet in de reservekopie staat, blijft staan. Zeker?</Txt>
           <Row>
-            <Button small v="danger" label="Ja, terugzetten" onPress={() => { const d = parseBackup(text); if (d) { replaceAll(d); setMsg('Teruggezet.'); setText(''); } else setMsg('Dit is geen geldige back-up van Crumbly.'); setConfirm(false); }} />
+            <Button small v="danger" label="Ja, terugzetten" onPress={() => { const d = parseBackup(text); if (d) { replaceAll(d); setMsg('Teruggezet.'); setText(''); } else setMsg('Dit is geen geldige reservekopie van Crumbly.'); setConfirm(false); }} />
             <Button small v="ghost" label="Nee" onPress={() => setConfirm(false)} />
           </Row>
         </>
       ) : (
-        <Button small v="outline" label="Terugzetten" disabled={text.trim().length === 0} onPress={() => (parseBackup(text) ? setConfirm(true) : setMsg('Dit is geen geldige back-up van Crumbly.'))} />
+        <Button small v="outline" label="Terugzetten" disabled={text.trim().length === 0} onPress={() => (parseBackup(text) ? setConfirm(true) : setMsg('Dit is geen geldige reservekopie van Crumbly.'))} />
       )}
       {msg ? <Txt v="note">{msg}</Txt> : null}
     </Card>
@@ -194,6 +195,7 @@ export default function Instellingen() {
       <Temperatuur />
       <Uitleg />
       <BackUp />
+      <Privacy />
       <Txt v="note" style={st.center}>Crumbly 0.1</Txt>
     </Screen>
   );

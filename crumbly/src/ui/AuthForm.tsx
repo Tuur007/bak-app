@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { sendPasswordReset, signIn, signUp } from '../services/auth';
 import { Button, Card, Field, Gap, Screen, Segmented, Txt } from './kit';
+import { Privacy } from './Privacy';
 import { colors, space } from './theme';
 
 export function AuthForm() {
@@ -45,6 +46,7 @@ export function AanmeldScherm() {
       <AuthForm />
       <Gap />
       <Txt v="note" style={st.note}>Nog geen account? Kies bovenaan "Account maken".</Txt>
+      <Privacy withDelete={false} />
     </Screen>
   );
 }
