@@ -19,7 +19,7 @@ import { PeakQuestion } from '../../src/ui/PeakQuestion';
 import { HhmmStepper, PeakChart, TimeStepper, useNow } from '../../src/ui/widgets';
 import { Toggle } from '../../src/ui/kit';
 
-function MijnStarter({ top }: { top: ReactNode }) {
+function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
   const now = useNow(30_000);
   const starter = useCrumbly((s) => s.starter);
   const feeds = useCrumbly((s) => s.feeds);
@@ -38,6 +38,7 @@ function MijnStarter({ top }: { top: ReactNode }) {
   return (
     <Screen folio="Starter" title={starter.name} sub={`Gestart op ${fmtLongDate(parseDay(starter.startedOn))}, dag ${ageDays(starter.startedOn, now)}.${starter.splitFrom ? ` Gesplitst van ${starter.splitFrom}${starter.splitOn ? ` op ${fmtLongDate(parseDay(starter.splitOn))}` : ''}.` : ''}`}>
       {top}
+      {nieuw ? <NieuweStarter starter={starter} defaultOpen /> : null}
       <Row style={st.buttons}>
         <Button style={st.flex} label="Gevoed" onPress={() => feed()} />
         <Button style={st.flex} v="green" label="Verdubbeld" onPress={() => markPeak()} disabled={!r.waitingForPeak} />
@@ -68,11 +69,6 @@ function MijnStarter({ top }: { top: ReactNode }) {
       <PeakQuestion now={now} />
 
       <Card>
-        <Txt v="folio">Logboek</Txt>
-        <StarterLog starter={starter} feeds={feeds} now={now} renderFeed={(f) => <FeedRow f={f} now={now} />} />
-      </Card>
-
-      <Card>
         <Txt v="folio">Waar staat {starter.name}?</Txt>
         <Gap />
         <LocationControl starter={starter} now={now} />
@@ -80,6 +76,13 @@ function MijnStarter({ top }: { top: ReactNode }) {
         <NumberField label="In de koelkast voeden om de (dagen)" value={starter.fridgeFeedDays ?? DEFAULT_FRIDGE_FEED_DAYS} min={1} integer onCommit={(n) => updateStarter({ fridgeFeedDays: n })} />
         <Txt v="note">In de koelkast komt de herinnering om te voeden niet elke dag maar om de zoveel dagen. Voedingen in de koelkast, en de eerste erna, tellen niet mee voor "klaar om te bakken".</Txt>
       </Card>
+
+      <Card>
+        <Txt v="folio">Logboek</Txt>
+        <StarterLog starter={starter} feeds={feeds} now={now} renderFeed={(f) => <FeedRow f={f} now={now} />} />
+      </Card>
+
+      {nieuw ? null : <NieuweStarter starter={starter} />}
 
       <Card>
         <Txt v="folio">Voeden</Txt>
@@ -95,14 +98,14 @@ function MijnStarter({ top }: { top: ReactNode }) {
             <HhmmStepper value={starter.autoFeedAt} onChange={(v) => updateStarter({ autoFeedAt: v })} />
           </Row>
         ) : null}
-        <Txt v="label" style={st.mt}>Standaardverhouding (voor "Gevoed" en de automatische voeding)</Txt>
+        <Txt v="label" style={st.mt}>Voor elke voeding vanaf nu: standaardverhouding</Txt>
+        <Txt v="note">Dit verandert niets aan wat je al noteerde. Voor één keer een andere verhouding? Gebruik "Met een andere verhouding voeden" bovenaan.</Txt>
         <RatioPicker value={starter.defaultRatio} onPick={(r) => updateStarter({ defaultRatio: r })} customLabel="Andere standaard, dan het veld verlaten" />
         <Field label="Starter die je houdt (g)" value={keepG} onChange={setKeepG} numeric />
         <Txt>{amounts ? `Voeg ${str(amounts.flour)} g meel en ${str(amounts.water)} g water toe.` : parseFeedRatio(starter.defaultRatio) ? 'Vul de hoeveelheid starter in.' : 'Schrijf de verhouding als 1:5:5 (starter:meel:water).'}</Txt>
         <Txt v="note">Een starter op 1:5:5 piekt in een koele keuken pas na 10 tot 14 uur. Het bakboek (blz. 44) voedt 1:2:2 met warm water van 36 °C: dan is hij na ongeveer 2 uur aan. Kies de verhouding die bij jouw ritme past.</Txt>
       </Card>
 
-      <NieuweStarter starter={starter} />
 
       <Card>
         <Txt v="folio">Uren tot verdubbeling</Txt>
@@ -156,13 +159,14 @@ export default function Starter() {
   const peers = useCrumbly((s) => s.peers);
   const extras = useCrumbly((s) => s.extras);
   const ownName = useCrumbly((s) => s.starter?.name);
-  const params = useLocalSearchParams<{ view?: string }>();
+  const params = useLocalSearchParams<{ view?: string; nieuw?: string }>();
   const [view, setView] = useState<string>(params.view ?? 'mine');
+  const nieuw = params.nieuw === '1';
   useEffect(() => { setView(params.view ?? 'mine'); }, [params.view]);
   const mine = liveExtras(extras);
   const peer = peers.find((p) => p.userId === view);
   const extra = mine.find((x) => x.id === view);
-  if (peers.length === 0 && mine.length === 0) return <MijnStarter top={null} />;
+  if (peers.length === 0 && mine.length === 0) return <MijnStarter top={null} nieuw={nieuw} />;
   const top = (
     <Segmented
       options={[
@@ -175,7 +179,7 @@ export default function Starter() {
     />
   );
   if (extra) return <ExtraStarter id={extra.id} top={top} />;
-  return peer ? <PeerView peer={peer} top={top} /> : <MijnStarter top={top} />;
+  return peer ? <PeerView peer={peer} top={top} /> : <MijnStarter top={top} nieuw={nieuw} />;
 }
 
 const st = StyleSheet.create({

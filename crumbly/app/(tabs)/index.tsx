@@ -47,6 +47,7 @@ export default function Vandaag() {
   const recipes = useCrumbly((s) => s.recipes);
   const sessionEmail = useSessionEmail();
 
+  const extrasList = useCrumbly((s) => s.extras);
   const sync = useSyncStatus();
   const discardUnsent = useCrumbly((s) => s.discardUnsent);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -62,6 +63,7 @@ export default function Vandaag() {
   }, [needsWelcome, router]);
 
   if (!starter) return <Screen title="Crumbly"><Txt>Even geduld...</Txt></Screen>;
+  const extraCount = extrasList.filter((x) => !x.deletedAt).length;
   // Net aangemeld op dit toestel: wacht op je gegevens uit de cloud, anders zie je even de startgegevens ("Jean").
   if (typeof sessionEmail === 'string' && lastPulledAt === null && sync.kind !== 'fout') {
     return (
@@ -96,7 +98,7 @@ export default function Vandaag() {
       : `${r.streak} van ${r.needed} keer op rij verdubbeld binnen ${starter.thresholdHours} uur.${r.lastHours ? ` Laatste keer: ${formatHours(r.lastHours)}.` : ''}`;
 
   return (
-    <Screen folio={`Dag ${r.ageDays} · ${fmtLongDate(now)}`} title={`Dag ${r.ageDays} met ${starter.name}`} right={<Gear onPress={() => router.push('/instellingen')} />}>
+    <Screen folio={`Dag ${r.ageDays} · ${fmtLongDate(now)}`} title={extraCount > 0 ? 'Je starters' : `Dag ${r.ageDays} met ${starter.name}`} right={<Gear onPress={() => router.push('/instellingen')} />}>
       {sync.kind === 'fout' ? (
         <Card tone="blush">
           <Txt v="folio">Synchroniseren mislukt</Txt>
@@ -147,7 +149,7 @@ export default function Vandaag() {
         </Card>
       ) : null}
 
-      <Arch label="Klaar om te bakken?" title={archTitle}>
+      <Arch label={extraCount > 0 ? `Klaar om te bakken? ${starter.name}` : 'Klaar om te bakken?'} title={archTitle}>
         <Dots filled={Math.min(r.streak, r.needed)} total={r.needed} />
         <Txt v="note" style={s.center}>{archText}</Txt>
       </Arch>
