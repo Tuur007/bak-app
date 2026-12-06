@@ -27,7 +27,7 @@ export interface ParsedRecipe {
 }
 
 const NUM = '(\\d+(?:[.,]\\d+)?)';
-const ING_RE = new RegExp(`^\\s*(?:[-*•·–]\\s*)?${NUM}\\s*(kg|grams?|gr\\.?|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?)(?![a-zà-ÿ])\\.?\\s*(?:van\\s+(?:de|het|een)\\s+)?(.+)$`, 'i');
+const ING_RE = new RegExp(`^\\s*(?:[-*•·–]\\s*)?${NUM}\\s*(kg|grams?|gr\\.?|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|cups?)(?![a-zà-ÿ])\\.?\\s*(?:van\\s+(?:de|het|een)\\s+)?(.+)$`, 'i');
 const HEADING_ING = /^\s*(ingredi[eë]nten|ingredients|wat heb je nodig|benodigdheden)\b[^.]{0,24}$/i;
 /** Een kolomkop "gram" (bv. "Ingrediënten gram %"): dan staan de hoeveelheden in gram zonder eenheid per regel. */
 const TABLE_GRAMS = /^\s*(?:ingredi[eë]nten\s+)?(?:gram|gr|g)\b\s*(?:%|procent)?\s*$/i;
@@ -40,7 +40,7 @@ const HEADING_STEPS = /^\s*(bereiding|bereidingswijze|werkwijze|instructies|meth
 /** Is dit een zin uit de bereiding (met een tijd) en geen ingrediënt? Voorkomt valse waarschuwingen. */
 const stepsAt_isStep = (l: string): boolean => durationMinutes(l) !== null && /\b(laat|bak|meng|vouw|rust|rijs|verwarm)\w*/i.test(l);
 
-const QTY_UNIT = '(?:kg|grams?|gr\\.?|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?)(?![a-zà-ÿ])';
+const QTY_UNIT = '(?:kg|grams?|gr\\.?|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|cups?)(?![a-zà-ÿ])';
 /**
  * Ingrediënten op één regel ("500 gr bloem, 350 ml water, 1 el zout" of "Deeg: 250 g desem, 600 g bloem") worden één per regel.
  * Enkel als de regel met een hoeveelheid begint (na een kopje met dubbele punt) en er minstens twee in staan; een
@@ -64,7 +64,8 @@ export function normalizeNumbers(text: string): string {
   const round = (n: number): string => String(Math.round(n * 1000) / 1000);
   return text
     .replace(/(?:(\d+)\s?)?([½¼¾⅓⅔⅛])/g, (_m, whole: string | undefined, f: string) => round((whole ? Number(whole) : 0) + FRACTIONS[f]))
-    .replace(/(^|[^\d/.,])(\d+)\s*\/\s*(\d+)(?=\s*(?:kg|gram|gr|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|kopjes?|kop)(?![a-zà-ÿ]))/gi, (_m, pre: string, a: string, b: string) => (Number(b) > 0 ? pre + round(Number(a) / Number(b)) : _m));
+    .replace(/(^|[^\d/.,])(\d+)\s+(\d+)\s*\/\s*(\d+)(?=\s*(?:kg|gram|gr|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|cups?|kopjes?|kop)(?![a-zà-ÿ]))/gi, (_m, pre: string, w: string, a: string, b: string) => (Number(b) > 0 ? pre + round(Number(w) + Number(a) / Number(b)) : _m))
+    .replace(/(^|[^\d/.,])(\d+)\s*\/\s*(\d+)(?=\s*(?:kg|gram|gr|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|cups?|kopjes?|kop)(?![a-zà-ÿ]))/gi, (_m, pre: string, a: string, b: string) => (Number(b) > 0 ? pre + round(Number(a) / Number(b)) : _m));
 }
 const cap = (s: string): string => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -93,7 +94,7 @@ export function durationMinutes(text: string): { minutes: number; range: boolean
 }
 
 // "Bloem 500 g", "Water: 350 ml", "bloem T65 500 g (bio)": de hoeveelheid staat achter de naam.
-const ING_NAME_FIRST_RE = new RegExp(`^\\s*(?:[-*•·–]\\s*)?([a-zà-ÿ][^\\d]*?(?:\\s+[a-zà-ÿ]+\\d+[a-zà-ÿ]*)?)\\s*[:\\-–]?\\s*(?<![\\d.,])${NUM}\\s*(kg|grams?|gr\\.?|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?)(?![a-zà-ÿ])\\.?\\s*(\\(.*?\\))?\\s*$`, 'i');
+const ING_NAME_FIRST_RE = new RegExp(`^\\s*(?:[-*•·–]\\s*)?([a-zà-ÿ][^\\d]*?(?:\\s+[a-zà-ÿ]+\\d+[a-zà-ÿ]*)?)\\s*[:\\-–]?\\s*(?<![\\d.,])${NUM}\\s*(kg|grams?|gr\\.?|g|ml|dl|cl|l|el|tl|eetlepels?|theelepels?|koffielepels?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|cups?)(?![a-zà-ÿ])\\.?\\s*(\\(.*?\\))?\\s*$`, 'i');
 
 export function parseIngredientLine(rawLine: string): { grams: number; rest: string; unit: string } | null {
   const line = sumPlus(normalizeNumbers(rawLine));
@@ -113,6 +114,12 @@ export function parseIngredientLine(rawLine: string): { grams: number; rest: str
   if (/^(g|gr|grams?)$/.test(unit)) return { grams: n, rest, unit };
   if (/^(oz|ounces?)$/.test(unit)) return { grams: Math.round(n * 28.35), rest, unit };
   if (/^(lbs?|pounds?)$/.test(unit)) return { grams: Math.round(n * 453.6), rest, unit };
+  if (/^cups?$/.test(unit)) {
+    // Een kop is geen vaste maat: grove omrekening per soort (Amerikaanse cup), altijd met een waarschuwing om na te wegen.
+    const low = rest.toLowerCase();
+    const per = /water|milk|melk/.test(low) ? 240 : /starter|levain|desem/.test(low) ? 227 : /flour|bloem|meel|rye|wheat|rogge|spelt|volkoren/.test(low) ? 120 : 0;
+    return { grams: Math.round(n * per), rest, unit };
+  }
   if (unit === 'ml') return { grams: n, rest, unit };
   if (unit === 'cl') return { grams: n * 10, rest, unit };
   if (unit === 'dl') return { grams: n * 100, rest, unit };
@@ -178,7 +185,7 @@ function sentencesOf(paragraph: string): string[] {
 }
 
 /** Verwijzingen ("(zie handtechniek ... op blz. 71)", "(zie hiernaast)") horen niet in de naam van een stap. */
-const tidy = (s: string): string => s.replace(/\s*\(zie[^)]*\)/gi, '').replace(/\s+/g, ' ').trim();
+const tidy = (s: string): string => s.replace(/\s*\(zie[^)]*\)/gi, '').replace(/(\d{3})\s*°\s*F\b/g, (_m, f: string) => `${Math.round(((Number(f) - 32) * 5) / 9)} °C`).replace(/\s+/g, ' ').trim();
 
 function stepName(text: string): string {
   const t = tidy(text).split(';')[0].replace(/[.;,]\s*$/, '').trim();
@@ -465,6 +472,7 @@ export function parseRecipeText(input: string): ParsedRecipe {
   let starterG = 0;
   let saltG = 0;
   let starterHydration = 100;
+  let cups = 0;
   const tableGrams = ingLines.some((l) => TABLE_GRAMS.test(l));
   for (const l of ingLines) {
     if (TABLE_GRAMS.test(l) || HEADING_ING.test(l)) continue;
@@ -479,6 +487,7 @@ export function parseRecipeText(input: string): ParsedRecipe {
       continue;
     }
     const low = ing.rest.toLowerCase();
+    if (ing.unit === 'cup' || ing.unit === 'cups') cups++;
     if (/starter|desem|levain|zuurdesem|zuurdeeg|moederdeeg/.test(low)) {
       starterG += ing.grams;
       if (ing.grams === 0) { ignored.push(l); warnings.push(`De starter staat in lepels ("${l.trim()}"). Vul de starter in gram in.`); }
@@ -495,6 +504,8 @@ export function parseRecipeText(input: string): ParsedRecipe {
       ignored.push(l);
     }
   }
+  if (cups > 0) warnings.push('Kopjes (cups) zijn omgerekend: 1 kop meel is 120 g, water of melk 240 g, starter 227 g. Een kop is geen vaste maat, weeg het liefst na.');
+  if (flours.length === 0 && waterG === 0 && ingLines.some((l) => /\d+(?:[.,]\d+)?\s*%/.test(l))) warnings.push('Dit recept geeft bakkerspercentages in plaats van gram. Reken ze om met je eigen meelhoeveelheid (bv. 500 g meel × 70% = 350 g water) en vul de gram zelf in.');
   if (flours.length === 0) warnings.push('Ik vond geen meel in gram. Vul het meel zelf in.');
   if (waterG === 0) warnings.push('Ik vond geen water in gram of ml. Vul het water zelf in.');
   if (starterG === 0) warnings.push('Ik vond geen starter of desem in gram. Vul de starter zelf in.');

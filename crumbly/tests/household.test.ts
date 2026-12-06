@@ -99,3 +99,8 @@ test('wisselen van gegevensbron wist nooit stil wat nog niet verstuurd is', () =
   // het toestel had onverstuurde wijzigingen van een ander account: niet wissen
   assert.equal(claimPlan(TUUR, LOUISE, LOUISE, 1), 'blokkeren');
 });
+
+test('na het weggooien van onverstuurde wijzigingen mag het toestel wisselen (de uitweg uit de blokkering)', () => {
+  assert.equal(claimPlan(TUUR, LOUISE, LOUISE, 3), 'blokkeren');
+  assert.equal(claimPlan(TUUR, LOUISE, LOUISE, 0), 'gewoon');
+});

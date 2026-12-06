@@ -25,6 +25,7 @@ function Tag({ label, tone }: { label: string; tone: 'own' | 'peer' }) {
 /** Een extra starter op het startscherm: wanneer gevoed, en meteen "Gevoed" tikken. */
 function ExtraRow({ x, now }: { x: Starter; now: Date }) {
   const router = useRouter();
+  const household = useCrumbly((s) => s.household);
   const extraFeeds = useCrumbly((s) => s.extraFeeds);
   const feeds = feedsOfExtra(extraFeeds, x.id);
   const { feed, note } = useFeedWithUndo(x.id);
@@ -38,7 +39,7 @@ function ExtraRow({ x, now }: { x: Starter; now: Date }) {
           <Txt v="note">Dag {r.ageDays}. {last ? `Laatst gevoed ${fmtDayTime(new Date(last.fedAt), now)}.` : 'Nog niet gevoed.'}{r.ready ? ' Lijkt klaar.' : ''} Staat {locationLabel(x.location)}.</Txt>
         </Pressable>
         <View style={st.tagCol}>
-          <Tag label="Van jou" tone="own" />
+          <Tag label={household?.role === 'lid' || household?.role === 'eigenaar' ? 'Van het gezin' : 'Van jou'} tone="own" />
           <Button small label="Gevoed" accessibilityLabel={`${x.name} is gevoed`} onPress={() => feed()} />
         </View>
       </View>

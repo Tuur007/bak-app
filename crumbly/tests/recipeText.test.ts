@@ -398,3 +398,21 @@ test('Engels: een rust vóór "fold every 30 minutes for 2 hours" blijft een eig
   assert.ok(r.process.some((p) => p.minutes === 60 && /rest/i.test(p.name)), 'de rust van 1 uur is er nog');
   assert.equal(r.process.filter((p) => /fold/i.test(p.name)).length, 4);
 });
+
+test('Engels: cups worden omgerekend, met een waarschuwing om na te wegen', () => {
+  const r = parseRecipeText('Ingredients\n4 cups bread flour\n1 1/2 cups water\n1/2 cup starter\n10 g salt\nInstructions\nMix. Rest 1 hour. Bake 45 minutes.');
+  assert.equal(r.flours[0].grams, 480);
+  assert.equal(r.waterG, 360);
+  assert.equal(r.starterG, 114);
+  assert.ok(r.warnings.some((w) => w.includes('Kopjes (cups)')));
+});
+
+test('Engels: een oventemperatuur in °F wordt °C in de naam van de stap', () => {
+  const r = parseRecipeText('Ingredients\n500 g flour\n350 g water\n100 g starter\n10 g salt\nInstructions\nMix. Rest 1 hour. Bake at 450°F for 45 minutes.');
+  assert.ok(r.process.some((p) => /232 °C/.test(p.name)), r.process.map((p) => p.name).join(' | '));
+});
+
+test('bakkerspercentages zonder gram krijgen een eigen uitleg', () => {
+  const r = parseRecipeText('Ingredients\nBread flour 100%\nWater 70%\nLevain 20%\nSalt 2%\nInstructions\nMix. Rest 1 hour. Bake 45 minutes.');
+  assert.ok(r.warnings.some((w) => w.includes('bakkerspercentages')));
+});

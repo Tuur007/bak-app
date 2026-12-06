@@ -60,3 +60,9 @@ Crumbly vanaf het beginscherm geopend. Zet na elke proef een vinkje.
 ## Noteer
 Per proef: toestel, iOS-versie, wat er gebeurde en hoe laat. Een melding die niet kwam: kijk eerst of de wekker in
 `bak_reminders` stond en wat `last_error` zegt, dan pas aan de iPhone.
+
+## Toegevoegd 6 december 2026
+- [ ] De uurkiezer (tik op het uur bij een voeding of bakplan): opent de iPhone het draaiwiel en wordt het uur goed bewaard?
+- [ ] Twee starters: knop "is gevoed" per starter op Vandaag, en de tag "Van jou" / "Van het gezin".
+- [ ] Een recept in cups plakken ("1 1/2 cups water", "450°F"): kloppen de grammen en graden?
+- [ ] 320 px (iPhone SE): niets valt buiten het scherm; VoiceOver leest de knoppen "Jean is gevoed" goed voor.

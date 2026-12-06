@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Polyline, Text as SvgText } from 'react-native-svg';
 import { addDays, dayShort, fmtTime, pad, sameDay } from '../domain/dates';
 import { colors, fonts, radius, space } from './theme';
@@ -142,13 +142,28 @@ export function DayChips({ value, onChange, days = 10, start }: { value: Date; o
   );
 }
 
+/**
+ * Op web (ook de beginscherm-app op een iPhone): een echte uurkiezer van het toestel, naast de knoppen. Tikken op het uur opent
+ * de draaiknoppen van iOS. Elders blijft het uur een gewone tekst.
+ */
+function NativeTime({ value, onChange, label, style }: { value: string; onChange: (hhmm: string) => void; label: string; style: object }) {
+  if (Platform.OS !== 'web') return <Text style={style}>{value}</Text>;
+  return React.createElement('input', {
+    type: 'time',
+    value,
+    'aria-label': label,
+    onChange: (e: { target: { value: string } }) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) onChange(e.target.value); },
+    style: { ...(StyleSheet.flatten(style) as object), border: 'none', background: 'transparent', minHeight: 44, cursor: 'pointer' },
+  });
+}
+
 export function TimeStepper({ value, onChange, step = 15 }: { value: Date; onChange: (d: Date) => void; step?: number }) {
   const add = (m: number): void => onChange(new Date(value.getTime() + m * 60_000));
   return (
     <View style={w.stepper}>
       <Pressable onPress={() => add(-60)} style={w.stepBtn} accessibilityLabel="een uur vroeger"><Text style={w.stepBtnText}>-1 u</Text></Pressable>
       <Pressable onPress={() => add(-step)} style={w.stepBtn} accessibilityLabel={`${step} minuten vroeger`}><Text style={w.stepBtnText}>-</Text></Pressable>
-      <Text style={w.stepValue}>{fmtTime(value)}</Text>
+      <NativeTime value={`${pad(value.getHours())}:${pad(value.getMinutes())}`} label="Uur kiezen" style={w.stepValue} onChange={(hhmm) => { const [h, m] = hhmm.split(':').map(Number); const d = new Date(value); d.setHours(h, m, 0, 0); onChange(d); }} />
       <Pressable onPress={() => add(step)} style={w.stepBtn} accessibilityLabel={`${step} minuten later`}><Text style={w.stepBtnText}>+</Text></Pressable>
       <Pressable onPress={() => add(60)} style={w.stepBtn} accessibilityLabel="een uur later"><Text style={w.stepBtnText}>+1 u</Text></Pressable>
     </View>
@@ -166,7 +181,7 @@ export function HhmmStepper({ value, onChange }: { value: string; onChange: (v: 
   return (
     <View style={w.stepperSmall}>
       <Pressable onPress={() => set(total - 30)} style={w.stepBtn} accessibilityLabel="30 minuten vroeger"><Text style={w.stepBtnText}>-</Text></Pressable>
-      <Text style={w.stepValueSmall}>{value}</Text>
+      <NativeTime value={`${pad(h || 0)}:${pad(m || 0)}`} label="Uur kiezen" style={w.stepValueSmall} onChange={onChange} />
       <Pressable onPress={() => set(total + 30)} style={w.stepBtn} accessibilityLabel="30 minuten later"><Text style={w.stepBtnText}>+</Text></Pressable>
     </View>
   );

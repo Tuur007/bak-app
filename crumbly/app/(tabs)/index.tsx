@@ -50,6 +50,7 @@ export default function Vandaag() {
   const sync = useSyncStatus();
   const discardUnsent = useCrumbly((s) => s.discardUnsent);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const extrasWaiting = useCrumbly((s) => s.dirty.filter((k) => k.startsWith('starter_extra:') || k.startsWith('feed_extra:')).length);
   const onboarded = useCrumbly((s) => s.settings.onboarded);
   const lastPulledAt = useCrumbly((s) => s.lastPulledAt);
 
@@ -116,6 +117,15 @@ export default function Vandaag() {
               <Button small v="ghost" label="Wijzigingen op dit toestel weggooien" onPress={() => setConfirmDiscard(true)} style={s.left} />
             )
           ) : null}
+        </Card>
+      ) : null}
+
+      {sync.kind === 'ok' && extrasWaiting > 0 && Date.now() - new Date(sync.at).getTime() < 120_000 ? (
+        <Card tone="blush">
+          <Txt v="folio">Extra starters niet bewaard</Txt>
+          <Txt style={s.mt}>Je extra starters staan nog alleen op dit toestel: de cloud nam ze niet aan. Al de rest is wel bewaard. Probeer het straks opnieuw.</Txt>
+          <Gap />
+          <Row><Button small v="green" label="Probeer opnieuw" onPress={() => void syncNow()} /></Row>
         </Card>
       ) : null}
 
