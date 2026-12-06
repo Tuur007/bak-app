@@ -16,7 +16,7 @@ import { colors, radius, space } from './theme';
  * starter; met een verhouding enkel voor deze keer (de standaard verandert nooit, want de automatische voeding gebruikt die).
  * Twee tikken vlak na elkaar (dubbel getikt) noteren één voeding, niet twee.
  */
-export function useFeedWithUndo(starterId?: string): { feed: (ratio?: string) => void; note: ReactNode } {
+export function useFeedWithUndo(starterId?: string): { feed: (ratio?: string, minutesAgo?: number) => void; note: ReactNode } {
   const feedNow = useCrumbly((s) => s.feedNow);
   const deleteFeed = useCrumbly((s) => s.deleteFeed);
   const [last, setLast] = useState<{ id: string; at: Date; ratio?: string } | null>(null);
@@ -25,14 +25,16 @@ export function useFeedWithUndo(starterId?: string): { feed: (ratio?: string) =>
     const t = setTimeout(() => setLast(null), 15_000);
     return () => clearTimeout(t);
   }, [last]);
-  const feed = (ratio?: string): void => {
-    const at = new Date();
-    if (last && at.getTime() - last.at.getTime() < 10_000 && last.ratio === ratio) return;
+  const feed = (ratio?: string, minutesAgo = 0): void => {
+    const at = new Date(Date.now() - minutesAgo * 60_000);
+    if (last && Date.now() - last.at.getTime() < 10_000 && last.ratio === ratio && minutesAgo === 0) return;
     setLast({ id: feedNow(at, ratio, starterId), at, ratio });
   };
-  const note = last ? (
+  const current = useCrumbly((s) => (last ? s.feeds.find((f) => f.id === last.id) ?? s.extraFeeds.find((f) => f.id === last.id) : undefined));
+  const live = last && current && !current.deletedAt ? current : null;
+  const note = last && live ? (
     <View style={st.undo} accessibilityLiveRegion="polite">
-      <Txt v="bold" style={st.undoText}>Voeding genoteerd om {fmtTime(last.at)}{last.ratio ? ` met ${last.ratio}` : ''}.</Txt>
+      <Txt v="bold" style={st.undoText}>Voeding genoteerd om {fmtTime(new Date(live.fedAt))}{live.ratio ? ` met ${live.ratio}` : ''}.</Txt>
       <Button small v="outline" light style={st.undoBtn} label="Ongedaan maken" onPress={() => { deleteFeed(last.id); setLast(null); }} />
     </View>
   ) : null;
@@ -65,17 +67,40 @@ export function RatioPicker({ value, onPick, extra, customLabel = 'Andere verhou
   );
 }
 
-/** "Met een andere verhouding voeden": elke keuze noteert meteen een voeding met die verhouding, enkel voor deze keer. */
-export function FeedOtherRatio({ feed, feeds, starter }: { feed: (ratio?: string) => void; feeds: Feed[]; starter: Starter }) {
+/** De standaardverhouding: eerst zien wat ze nu is, pas na "Standaard wijzigen" kiezen (zo verander je ze niet per ongeluk). */
+export function DefaultRatioControl({ value, onPick }: { value: string; onPick: (ratio: string) => void }) {
   const [open, setOpen] = useState(false);
+  const [changed, setChanged] = useState(false);
+  return (
+    <View style={st.mt}>
+      <Txt v="label">Standaardverhouding: {value}</Txt>
+      <Txt v="note">Voor elke voeding vanaf nu, ook de automatische. Voor één keer een andere verhouding? Gebruik "Met een andere verhouding voeden".</Txt>
+      {open ? (
+        <RatioPicker value={value} onPick={(r) => { onPick(r); setOpen(false); setChanged(true); }} customLabel="Andere standaard, dan het veld verlaten" />
+      ) : (
+        <Button small v="outline" label="Standaard wijzigen" onPress={() => { setOpen(true); setChanged(false); }} style={st.left} />
+      )}
+      {changed && !open ? <View accessibilityLiveRegion="polite"><Txt v="bold">De standaard is nu {value}.</Txt></View> : null}
+    </View>
+  );
+}
+
+/** "Met een andere verhouding voeden": elke keuze noteert meteen een voeding met die verhouding, enkel voor deze keer. */
+export function FeedOtherRatio({ feed, feeds, starter }: { feed: (ratio?: string, minutesAgo?: number) => void; feeds: Feed[]; starter: Starter }) {
+  const [open, setOpen] = useState(false);
+  const [ago, setAgo] = useState(0);
   const lastRatio = liveFeeds(feeds).slice(-1)[0]?.ratio;
   return (
     <View style={st.mt}>
       <Button small v="ghost" label={open ? 'Verhouding verbergen' : `Met een andere verhouding voeden (standaard ${starter.defaultRatio})`} onPress={() => setOpen(!open)} style={st.left} />
       {open ? (
         <>
-          <Txt v="note">Kies de verhouding en de voeding wordt meteen genoteerd, enkel voor deze keer. De standaard blijft {starter.defaultRatio}.</Txt>
-          <RatioPicker onPick={(r) => { feed(r); setOpen(false); }} extra={lastRatio ? [lastRatio] : []} customLabel="Andere verhouding, bv. 1:3:3" actionLabel="Noteer de voeding met deze verhouding" />
+          <Txt v="label">Wanneer voedde je?</Txt>
+          <Row style={st.wrapRow}>
+            {[[0, 'Nu'], [60, '1 uur geleden'], [120, '2 uur geleden']].map(([m, l]) => <Chip key={String(m)} label={String(l)} on={ago === m} onPress={() => setAgo(Number(m))} />)}
+          </Row>
+          <Txt v="note">Tik een verhouding en de voeding wordt meteen genoteerd, enkel voor deze keer. De standaard blijft {starter.defaultRatio}. Typ je zelf een verhouding, tik dan op de knop eronder.</Txt>
+          <RatioPicker onPick={(r) => { feed(r, ago); setAgo(0); setOpen(false); }} extra={lastRatio ? [lastRatio] : []} customLabel="Andere verhouding, bv. 1:3:3" actionLabel="Noteer mijn eigen verhouding" />
         </>
       ) : null}
     </View>
@@ -137,6 +162,7 @@ export function StarterLog({ starter, feeds, now, renderFeed, limit = 14 }: { st
 }
 
 const st = StyleSheet.create({
+  wrapRow: { flexWrap: 'wrap', gap: 0 },
   mt: { marginTop: space(1) },
   left: { alignSelf: 'flex-start' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginTop: space(1) },

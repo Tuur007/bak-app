@@ -10,7 +10,7 @@ import { useCrumbly } from '../store/store';
 import { FeedRow } from './FeedRow';
 import { Button, Card, Field, Gap, NumberField, Row, Screen, Toggle, Txt } from './kit';
 import { NieuweStarter } from './NieuweStarter';
-import { FeedOtherRatio, LocationControl, RatioPicker, StarterLog, useFeedWithUndo } from './StarterActions';
+import { DefaultRatioControl, FeedOtherRatio, LocationControl, StarterLog, useFeedWithUndo } from './StarterActions';
 import { colors, space } from './theme';
 import { TimeStepper, useNow } from './widgets';
 
@@ -37,11 +37,11 @@ export function ExtraStarter({ id, top }: { id: string; top: ReactNode }) {
     <Screen folio="Starter" title={x.name} sub={`Gestart op ${fmtLongDate(parseDay(x.startedOn))}, dag ${ageDays(x.startedOn, now)}.${parent ? ` Gemaakt van ${parent.name}.` : x.splitFrom ? ` Gesplitst van ${x.splitFrom}.` : ''}`}>
       {top}
       <Row style={st.buttons}>
-        <Button style={st.flex} label="Gevoed" onPress={() => feed()} />
-        <Button style={st.flex} v="green" label="Verdubbeld" onPress={() => markPeak(undefined, id)} disabled={!r.waitingForPeak} />
+        <Button style={st.flex} label="Ik heb gevoed" onPress={() => feed()} />
+        <Button style={st.flex} v="green" label="Staat dubbel zo hoog" onPress={() => markPeak(undefined, id)} disabled={!r.waitingForPeak} />
       </Row>
       <Txt v="note" style={st.hint}>
-        {r.waitingForPeak ? `Tik op "Verdubbeld" zodra ${x.name} dubbel zo hoog staat. Te laat getikt? Pas het uur aan in de lijst.` : `Na het voeden tik je op "Gevoed". Crumbly noteert de voeding van ${x.name} niet zelf.`}
+        {r.waitingForPeak ? `Staat ${x.name} dubbel zo hoog als bij het voeden? Tik dan op "Staat dubbel zo hoog". Te laat getikt? Pas het uur aan in het logboek.` : `Na het voeden tik je op "Ik heb gevoed". Crumbly noteert de voeding van ${x.name} niet zelf.`}
       </Txt>
       {feedNote}
       <FeedOtherRatio feed={feed} feeds={feeds} starter={x} />
@@ -79,15 +79,14 @@ export function ExtraStarter({ id, top }: { id: string; top: ReactNode }) {
         <Gap />
         <LocationControl starter={x} now={now} />
         <Gap />
-        <NumberField label="In de koelkast voeden om de (dagen)" value={x.fridgeFeedDays ?? DEFAULT_FRIDGE_FEED_DAYS} min={1} integer onCommit={(n) => patch({ fridgeFeedDays: n })} />
+        {x.location === 'koelkast' ? <NumberField label="Voeden in de koelkast: om de hoeveel dagen?" value={x.fridgeFeedDays ?? DEFAULT_FRIDGE_FEED_DAYS} min={1} integer onCommit={(n) => patch({ fridgeFeedDays: n })} /> : null}
       </Card>
 
       <Card>
         <Txt v="folio">Voeden</Txt>
-        <Txt v="label" style={st.mt}>Standaardverhouding (voor "Gevoed")</Txt>
-        <RatioPicker value={x.defaultRatio} onPick={(rr) => patch({ defaultRatio: rr })} customLabel="Andere standaard, dan het veld verlaten" />
+        <DefaultRatioControl value={x.defaultRatio} onPick={(rr) => patch({ defaultRatio: rr })} />
         <Row>
-          <NumberField style={st.flex} label="Voeden om de (uur)" value={x.feedIntervalHours} min={1} onCommit={(n) => patch({ feedIntervalHours: n })} />
+          <NumberField style={st.flex} label="Herinnering om te voeden: om de hoeveel uur?" value={x.feedIntervalHours} min={1} onCommit={(n) => patch({ feedIntervalHours: n })} />
           <NumberField style={st.flex} label="Klaar binnen (uur)" value={x.thresholdHours} min={1} onCommit={(n) => patch({ thresholdHours: n })} />
         </Row>
         <NumberField label="Zoveel keer op rij" value={x.streakNeeded} min={1} integer onCommit={(n) => patch({ streakNeeded: n })} />

@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { formatPct, recipeRatios } from '../../src/domain/ratios';
 import { liveRecipes, useCrumbly } from '../../src/store/store';
-import { Button, Card, Screen, Txt } from '../../src/ui/kit';
+import { Button, Card, Row, Screen, Txt } from '../../src/ui/kit';
+import { LoafMark, WheatArch } from '../../src/ui/Illustrations';
 import { colors, space } from '../../src/ui/theme';
 
 export default function Recepten() {
@@ -16,14 +17,26 @@ export default function Recepten() {
           <Pressable key={r.id} onPress={() => router.push(`/recept/${r.id}`)} accessibilityRole="button">
             <Card>
               {r.isExample ? <View style={s.tag}><Txt v="folio" style={s.tagText}>Voorbeeld, pas aan</Txt></View> : null}
-              <Txt v="h2">{r.name || 'Naamloos recept'}</Txt>
-              {r.source ? <Txt v="note">{r.source}</Txt> : null}
+              <Row>
+                <LoafMark />
+                <View style={s.flex}>
+                  <Txt v="h2">{r.name || 'Naamloos recept'}</Txt>
+                  {r.source ? <Txt v="note">{r.source}</Txt> : null}
+                </View>
+              </Row>
               <Txt style={s.mt}>Hydratatie {formatPct(q.hydration)} · starter {formatPct(q.starterPct)} · zout {formatPct(q.saltPct)}</Txt>
               <Txt v="note">{Math.round(q.doughWeight)} g deeg</Txt>
             </Card>
           </Pressable>
         );
       })}
+      {recipes.every((r) => r.isExample) ? (
+        <View style={s.empty}>
+          <WheatArch />
+          <Txt v="bold" style={s.center}>Begin met een recept uit je eigen boek</Txt>
+          <Txt v="note" style={s.center}>Neem een foto van de bladzijde of plak de tekst. Crumbly zet hem om in stappen en gram, en jij kijkt na.</Txt>
+        </View>
+      ) : null}
       <Button label="Recept uit mijn boek omzetten" onPress={() => router.push('/recept/plakken')} />
       <Button v="outline" label="Recept zelf invullen" onPress={() => router.push('/recept/nieuw')} />
     </Screen>
@@ -31,6 +44,9 @@ export default function Recepten() {
 }
 
 const s = StyleSheet.create({
+  flex: { flex: 1 },
+  empty: { alignItems: 'center', gap: 4, paddingVertical: space(2) },
+  center: { textAlign: 'center' },
   mt: { marginTop: space(1) },
   tag: { alignSelf: 'flex-start', backgroundColor: colors.blush, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 2, marginBottom: space(1) },
   tagText: { color: colors.ink },

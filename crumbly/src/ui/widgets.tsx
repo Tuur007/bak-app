@@ -68,10 +68,12 @@ export function Dots({ filled, total }: { filled: number; total: number }) {
 
 // ---------------------------------------------------------------- bel (wekker)
 
-export function Bell({ on, onPress }: { on: boolean; onPress: () => void }) {
+/** `muted`: de wekker staat gevraagd maar kan op dit toestel nog niet afgaan (geen account, meldingen uit): dan grijs, niet bordeaux. */
+export function Bell({ on, onPress, muted }: { on: boolean; onPress: () => void; muted?: boolean }) {
+  const lit = on && !muted;
   return (
-    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel="wekker" style={[w.bell, on && w.bellOn]}>
-      <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={on ? colors.bg : colors.mut} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={muted ? 'wekker, gaat op dit toestel nog niet af' : 'wekker'} style={[w.bell, lit && w.bellOn]}>
+      <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={lit ? colors.bg : colors.mut} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
         <Path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5z" />
         <Path d="M10 20a2 2 0 0 0 4 0" />
       </Svg>
@@ -153,7 +155,7 @@ function NativeTime({ value, onChange, label, style }: { value: string; onChange
     value,
     'aria-label': label,
     onChange: (e: { target: { value: string } }) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) onChange(e.target.value); },
-    style: { ...(StyleSheet.flatten(style) as object), border: 'none', background: 'transparent', minHeight: 44, cursor: 'pointer' },
+    style: { ...(StyleSheet.flatten(style) as object), border: 'none', background: 'transparent', minHeight: 44, cursor: 'pointer', minWidth: 0, width: '100%', fontSize: 24 },
   });
 }
 
@@ -161,9 +163,9 @@ export function TimeStepper({ value, onChange, step = 15 }: { value: Date; onCha
   const add = (m: number): void => onChange(new Date(value.getTime() + m * 60_000));
   return (
     <View style={w.stepper}>
+      <NativeTime value={`${pad(value.getHours())}:${pad(value.getMinutes())}`} label="Uur kiezen" style={w.stepValue} onChange={(hhmm) => { const [h, m] = hhmm.split(':').map(Number); const d = new Date(value); d.setHours(h, m, 0, 0); onChange(d); }} />
       <Pressable onPress={() => add(-60)} style={w.stepBtn} accessibilityLabel="een uur vroeger"><Text style={w.stepBtnText}>-1 u</Text></Pressable>
       <Pressable onPress={() => add(-step)} style={w.stepBtn} accessibilityLabel={`${step} minuten vroeger`}><Text style={w.stepBtnText}>-</Text></Pressable>
-      <NativeTime value={`${pad(value.getHours())}:${pad(value.getMinutes())}`} label="Uur kiezen" style={w.stepValue} onChange={(hhmm) => { const [h, m] = hhmm.split(':').map(Number); const d = new Date(value); d.setHours(h, m, 0, 0); onChange(d); }} />
       <Pressable onPress={() => add(step)} style={w.stepBtn} accessibilityLabel={`${step} minuten later`}><Text style={w.stepBtnText}>+</Text></Pressable>
       <Pressable onPress={() => add(60)} style={w.stepBtn} accessibilityLabel="een uur later"><Text style={w.stepBtnText}>+1 u</Text></Pressable>
     </View>
@@ -207,10 +209,10 @@ const w = StyleSheet.create({
   dayChipOn: { backgroundColor: colors.grn, borderColor: colors.grn },
   dayText: { fontFamily: fonts.semi, fontSize: 14, color: colors.ink },
   dayTextOn: { color: colors.bg },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: space(1), marginBottom: space(1) },
+  stepper: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: space(1), marginBottom: space(1) },
   stepperSmall: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   stepBtn: { minWidth: 44, minHeight: 44, paddingHorizontal: 8, borderRadius: 22, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   stepBtnText: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
-  stepValue: { flex: 1, textAlign: 'center', fontFamily: fonts.title, fontSize: 30, color: colors.grn },
+  stepValue: { width: '100%', minWidth: 0, textAlign: 'center', fontFamily: fonts.title, fontSize: 26, color: colors.grn },
   stepValueSmall: { width: 56, textAlign: 'center', fontFamily: fonts.bold, fontSize: 16, color: colors.ink },
 });

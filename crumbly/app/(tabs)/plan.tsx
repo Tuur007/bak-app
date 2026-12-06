@@ -19,6 +19,8 @@ import { Bell, DayChips, TimeStepper, useNow, useWakeLock } from '../../src/ui/w
 function StepRow({ bake, step, now, current }: { bake: Bake; step: PlannedStep; now: Date; current: boolean }) {
   const setStepDone = useCrumbly((s) => s.setStepDone);
   const setStepAlarm = useCrumbly((s) => s.setStepAlarm);
+  const alarmState = useAlarmState();
+  const alarmOk = alarmState === 'laden' ? undefined : alarmState.ok;
   const at = new Date(step.startAt);
   const done = !!step.doneAt;
   return (
@@ -34,7 +36,7 @@ function StepRow({ bake, step, now, current }: { bake: Bake; step: PlannedStep; 
           <Txt v="note">{step.kind === 'hand' ? `${fmtDuration(workMinutes(step))} handwerk` : `wachten, ${fmtDuration(step.minutes)}`}</Txt>
         </View>
       </Pressable>
-      {step.kind === 'hand' && !done ? <Bell on={step.alarm} onPress={() => setStepAlarm(bake.id, step.id, !step.alarm)} /> : null}
+      {step.kind === 'hand' && !done ? <Bell on={step.alarm} muted={alarmOk === false} onPress={() => setStepAlarm(bake.id, step.id, !step.alarm)} /> : null}
     </View>
   );
 }
@@ -82,12 +84,16 @@ function ActiveBake({ bake, now }: { bake: Bake; now: Date }) {
         </Card>
       )}
 
+      {bake.steps.some((x) => (x.shiftedEarlier ?? 0) > 0) ? <Txt v="note" style={p.mb}>Je begon eerder dan gepland, dus de rest schuift mee: het brood is nu klaar {fmtDayTime(new Date(bake.endAt), now)}. Open je de stap weer, dan zet Crumbly alles terug.</Txt> : null}
       {windows.length > 0 ? (
         <Txt v="note" style={p.mb}>
           {conflicts.length === 0
             ? 'Al het handwerk valt op een moment dat je thuis bent.'
-            : `Let op: ${conflicts.length} ${conflicts.length === 1 ? 'stap valt' : 'stappen vallen'} buiten je thuis-momenten (${conflicts.map((c) => fmtTime(new Date(c.startAt))).join(', ')}).`}
+            : `Let op: ${conflicts.length} ${conflicts.length === 1 ? 'stap valt' : 'stappen vallen'} buiten je thuis-momenten, bv. ${conflicts.slice(0, 3).map((c) => fmtDayTime(new Date(c.startAt), now)).join(', ')}${conflicts.length > 3 ? ' ...' : ''}.`}
         </Txt>
+      ) : null}
+      {windows.length > 0 && conflicts.length > 0 ? (
+        <Row style={p.mb}><Button small v="outline" label="Thuis-momenten aanpassen" onPress={() => router.push('/instellingen')} /></Row>
       ) : null}
 
       <AlarmBanner />
@@ -252,7 +258,8 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
         </Card>
       ) : null}
       <Txt v="label">Brood klaar op</Txt>
-      <DayChips value={end} onChange={(d) => { setEnd(d); setMsg(''); }} start={now} days={14} />
+      <DayChips value={end} onChange={(d) => { setEnd(d); setMsg(''); }} start={now} days={28} />
+      <Txt v="note">Veeg opzij voor meer dagen.</Txt>
       <TimeStepper value={end} onChange={(d) => { setEnd(d); setMsg(''); }} step={15} />
 
       <Card tone={tooEarly || conflicts.length > 0 ? 'blush' : 'card'}>

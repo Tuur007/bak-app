@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { canPickPhoto, pickPhoto } from '../../src/services/photo';
-import { fmtDay, fmtLongDate } from '../../src/domain/dates';
+import { fmtDay, fmtDayTime, fmtLongDate } from '../../src/domain/dates';
 import { formatPct } from '../../src/domain/ratios';
 import type { Bake, CrumbKind } from '../../src/domain/types';
 import { useCrumbly } from '../../src/store/store';
 import { Button, Card, Chip, Field, Row, Screen, Txt } from '../../src/ui/kit';
 import { colors, space } from '../../src/ui/theme';
 import { useNow } from '../../src/ui/widgets';
+import { WheatArch } from '../../src/ui/Illustrations';
 
 const CRUMBS: { v: CrumbKind; label: string }[] = [
   { v: 'dicht', label: 'Dicht' },
@@ -35,7 +36,7 @@ function ResultForm({ bake }: { bake: Bake }) {
       </View>
       <Txt v="label">Kruim</Txt>
       <Row style={b.wrap}>
-        {CRUMBS.map((c) => <Chip key={c.v} label={c.label} on={crumb === c.v} onPress={() => setCrumb(c.v)} />)}
+        {CRUMBS.map((c) => <Chip key={c.v} label={c.label} on={crumb === c.v} onPress={() => setCrumb(c.v)} style={b.crumbChip} />)}
       </Row>
       <Field label="Volgende keer" value={next} onChange={setNext} placeholder="bv. bulk 30 min langer" />
       {canPickPhoto() ? (
@@ -89,7 +90,7 @@ function LooseBread() {
       </View>
       <Txt v="label">Kruim</Txt>
       <Row style={b.wrap}>
-        {CRUMBS.map((c) => <Chip key={c.v} label={c.label} on={crumb === c.v} onPress={() => setCrumb(c.v)} />)}
+        {CRUMBS.map((c) => <Chip key={c.v} label={c.label} on={crumb === c.v} onPress={() => setCrumb(c.v)} style={b.crumbChip} />)}
       </Row>
       <Field label="Volgende keer" value={next} onChange={setNext} placeholder="bv. bulk 30 min langer" />
       {canPickPhoto() ? (
@@ -111,14 +112,23 @@ export default function Broden() {
   const bakes = useCrumbly((s) => s.bakes);
   const live = bakes.filter((x) => !x.deletedAt);
   const open = live.filter((x) => x.status === 'gepland' && (new Date(x.endAt).getTime() <= now.getTime() || x.steps.every((s) => s.doneAt)));
+  const running = live.filter((x) => x.status === 'gepland' && !open.includes(x));
   const done = live.filter((x) => x.status === 'klaar').sort((a, c) => c.endAt.localeCompare(a.endAt));
 
   return (
     <Screen folio="Mijn broden" title="Broden" sub="Na het snijden: korstkleur, kruim en een zin voor de volgende keer.">
       {open.map((x) => <ResultForm key={x.id} bake={x} />)}
+      {running.map((x) => (
+        <Card key={x.id}>
+          <Txt v="folio">Je bak loopt</Txt>
+          <Txt v="h2">{x.recipeName}</Txt>
+          <Txt v="note">Klaar {fmtDayTime(new Date(x.endAt), now)}. Zodra hij klaar is, noteer je hier hoe hij werd.</Txt>
+        </Card>
+      ))}
       <LooseBread />
-      {done.length === 0 && open.length === 0 ? (
+      {done.length === 0 && open.length === 0 && running.length === 0 ? (
         <Card tone="blush">
+          <View style={b.art}><WheatArch size={80} /></View>
           <Txt v="h2">Nog geen broden</Txt>
           <Txt style={b.mt}>Na je eerste bak hou je hier in drie tikken bij hoe hij werd, of noteer je hierboven een brood dat je zonder plan bakte. Wat je bij "volgende keer" schrijft, zie je terug op het startscherm.</Txt>
         </Card>
@@ -142,9 +152,11 @@ export default function Broden() {
 }
 
 const b = StyleSheet.create({
+  art: { alignItems: 'center', marginBottom: space(1) },
   flex: { flex: 1 },
   mt: { marginTop: space(1) },
-  wrap: { flexWrap: 'wrap', gap: 0 },
+  wrap: { flexWrap: 'nowrap', gap: 0 },
+  crumbChip: { flex: 1, minWidth: 0 },
   crust: { flexDirection: 'row', gap: space(1), marginVertical: space(1) },
   swatch: { flex: 1, height: 44, borderRadius: 12, borderWidth: 2, borderColor: 'transparent' },
   swatchOn: { borderColor: colors.ink },

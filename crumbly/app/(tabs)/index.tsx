@@ -17,6 +17,7 @@ import { FeedOtherRatio, LocationControl, useFeedWithUndo } from '../../src/ui/S
 import { backFromAwayWithFridge, DEFAULT_FRIDGE_FEED_DAYS } from '../../src/domain/location';
 import { PeakQuestion } from '../../src/ui/PeakQuestion';
 import { StepCard } from '../../src/ui/StepCard';
+import { WhatsNew } from '../../src/ui/WhatsNew';
 import { Arch, Dots, Gear, useNow } from '../../src/ui/widgets';
 
 /**
@@ -47,6 +48,7 @@ export default function Vandaag() {
   const recipes = useCrumbly((s) => s.recipes);
   const sessionEmail = useSessionEmail();
 
+  const extrasList = useCrumbly((s) => s.extras);
   const sync = useSyncStatus();
   const discardUnsent = useCrumbly((s) => s.discardUnsent);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -62,6 +64,7 @@ export default function Vandaag() {
   }, [needsWelcome, router]);
 
   if (!starter) return <Screen title="Crumbly"><Txt>Even geduld...</Txt></Screen>;
+  const extraCount = extrasList.filter((x) => !x.deletedAt).length;
   // Net aangemeld op dit toestel: wacht op je gegevens uit de cloud, anders zie je even de startgegevens ("Jean").
   if (typeof sessionEmail === 'string' && lastPulledAt === null && sync.kind !== 'fout') {
     return (
@@ -96,7 +99,7 @@ export default function Vandaag() {
       : `${r.streak} van ${r.needed} keer op rij verdubbeld binnen ${starter.thresholdHours} uur.${r.lastHours ? ` Laatste keer: ${formatHours(r.lastHours)}.` : ''}`;
 
   return (
-    <Screen folio={`Dag ${r.ageDays} · ${fmtLongDate(now)}`} title={`Dag ${r.ageDays} met ${starter.name}`} right={<Gear onPress={() => router.push('/instellingen')} />}>
+    <Screen folio={`Dag ${r.ageDays} · ${fmtLongDate(now)}`} title={extraCount > 0 ? 'Je starters' : `Dag ${r.ageDays} met ${starter.name}`} right={<Gear onPress={() => router.push('/instellingen')} />}>
       {sync.kind === 'fout' ? (
         <Card tone="blush">
           <Txt v="folio">Synchroniseren mislukt</Txt>
@@ -136,6 +139,7 @@ export default function Vandaag() {
         </Card>
       ) : null}
 
+      <WhatsNew started={!!onboarded} />
       <StarterOverview now={now} />
 
       {backFromAwayWithFridge(starter, away, now) ? (
@@ -147,7 +151,7 @@ export default function Vandaag() {
         </Card>
       ) : null}
 
-      <Arch label="Klaar om te bakken?" title={archTitle}>
+      <Arch label={extraCount > 0 ? `Klaar om te bakken? ${starter.name}` : 'Klaar om te bakken?'} title={archTitle}>
         <Dots filled={Math.min(r.streak, r.needed)} total={r.needed} />
         <Txt v="note" style={s.center}>{archText}</Txt>
       </Arch>
@@ -185,7 +189,7 @@ export default function Vandaag() {
           {starter.autoFeedAt && starter.location !== 'koelkast' ? (
             <>
               <Txt v="note" style={s.mt}>Crumbly noteert de voeding zelf, elke dag om {starter.autoFeedAt}. Af en toe vraagt hij hoe snel {starter.name} verdubbelde. Voedde je op een ander moment of met een andere verhouding? Noteer dan zelf een voeding.</Txt>
-              <Button small v="outline" label={`${starter.name} is extra gevoed`} onPress={() => feed()} style={s.left} />
+              <Button small v="outline" label={`Ik heb ${starter.name} extra gevoed`} onPress={() => feed()} style={s.left} />
               {feedNote}
               <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
             </>
@@ -193,10 +197,10 @@ export default function Vandaag() {
             <>
               <Gap />
               {r.waitingForPeak ? (
-                <Button v="green" label={`${starter.name} is verdubbeld`} onPress={() => markPeak()} />
+                <Button v="green" label={`${starter.name} staat dubbel zo hoog`} onPress={() => markPeak()} />
               ) : null}
               {feedNote}
-              <Txt v="note">Voed je hem? Tik bovenaan op "{starter.name} is gevoed": één tik, zelfde verhouding als altijd ({starter.defaultRatio}).{hasFeeds ? '' : ' Pas ze aan bij je starter.'}</Txt>
+              <Txt v="note">Voed je hem? Tik bovenaan op "Ik heb {starter.name} gevoed": één tik, zelfde verhouding als altijd ({starter.defaultRatio}).{hasFeeds ? '' : ' Pas ze aan bij je starter.'}</Txt>
               <FeedOtherRatio feed={feed} feeds={feeds} starter={starter} />
               {starter.location !== 'koelkast' && suggestAutoFeed(feeds) ? (
                 <Button

@@ -11,7 +11,7 @@ import { feedsOfExtra, liveExtras } from '../domain/extras';
 import type { Starter } from '../domain/types';
 import { LocationControl, useFeedWithUndo } from './StarterActions';
 import { useCrumbly } from '../store/store';
-import { Button, Card, Field, Gap, Row, Txt } from './kit';
+import { Button, Card, Field, Row, Txt } from './kit';
 import { colors, radius, space } from './theme';
 
 function Tag({ label, tone }: { label: string; tone: 'own' | 'peer' }) {
@@ -38,12 +38,15 @@ function ExtraRow({ x, now }: { x: Starter; now: Date }) {
           <Txt v="h3">{x.name}</Txt>
           <Txt v="note">Dag {r.ageDays}. {last ? `Laatst gevoed ${fmtDayTime(new Date(last.fedAt), now)}.` : 'Nog niet gevoed.'}{r.ready ? ' Lijkt klaar.' : ''} Staat {locationLabel(x.location)}.</Txt>
         </Pressable>
-        <View style={st.tagCol}>
-          <Tag label={household?.role === 'lid' || household?.role === 'eigenaar' ? 'Van het gezin' : 'Van jou'} tone="own" />
-          <Button small label="Gevoed" accessibilityLabel={`${x.name} is gevoed`} onPress={() => feed()} />
-        </View>
+        <Tag label={household?.role === 'lid' || household?.role === 'eigenaar' ? 'Van het gezin' : 'Van jou'} tone="own" />
       </View>
+      <Row style={st.mt}>
+        <Button small label={`Ik heb ${x.name} gevoed`} onPress={() => feed()} />
+      </Row>
       {note}
+      <View style={st.loc}>
+        <LocationControl starter={x} now={now} compact />
+      </View>
     </View>
   );
 }
@@ -79,7 +82,7 @@ export function StarterOverview({ now }: { now: Date }) {
         <Tag label={household?.role === 'lid' ? 'Van het gezin' : household?.role === 'eigenaar' ? 'Van het gezin' : 'Van jou'} tone="own" />
       </Pressable>
       <Row style={st.mt}>
-        <Button small label={`${starter.name} is gevoed`} onPress={() => feedOwn()} />
+        <Button small label={`Ik heb ${starter.name} gevoed`} onPress={() => feedOwn()} />
       </Row>
       {ownNote}
       <View style={st.loc}>
@@ -112,21 +115,13 @@ export function StarterOverview({ now }: { now: Date }) {
           <Field label="Naam van jouw starter" value={starter.name} onChange={(v) => updateStarter({ name: v })} onBlur={() => { if (starter.name.trim() === '') updateStarter({ name: 'Jean' }); }} />
           {naming ? <Button small v="green" label="Klaar" onPress={() => setNaming(false)} /> : null}
         </View>
-      ) : generic ? (
-        <Row style={st.mt}>
-          <Button small v="ghost" label="Eigen naam kiezen" onPress={() => setNaming(true)} />
-        </Row>
       ) : null}
 
-      {peers.length === 0 && (!household || household.role === 'geen') ? (
-        <>
-          <Gap />
-          <Txt v="note">Werk je samen met iemand aan dezelfde starter (gezin), of wil je de starter van een ander zien? Open Delen.</Txt>
-          <Row style={st.mt}>
-            <Button small v="outline" label="Delen" onPress={() => router.push('/koppelen')} />
-          </Row>
-        </>
-      ) : null}
+      <Row style={st.actions}>
+        <Button small v="outline" label="Nieuwe starter maken" onPress={() => router.navigate({ pathname: '/jean', params: { nieuw: '1' } })} />
+        {!shouldName && generic && mine.length === 0 ? <Button small v="ghost" label="Eigen naam kiezen" onPress={() => setNaming(true)} /> : null}
+        {peers.length === 0 && (!household || household.role === 'geen') ? <Button small v="ghost" label="Delen of koppelen" onPress={() => router.push('/koppelen')} /> : null}
+      </Row>
     </Card>
   );
 }
@@ -141,6 +136,7 @@ const st = StyleSheet.create({
   tagPeer: { backgroundColor: colors.blush },
   tagPeerText: { color: colors.ink },
   tagCol: { alignItems: 'flex-end', gap: 4 },
+  actions: { flexWrap: 'wrap', marginTop: space(1), borderTopWidth: 1, borderTopColor: colors.line, paddingTop: space(1) },
   loc: { paddingBottom: space(1) },
   name: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: space(1), paddingTop: space(1) },
 });
