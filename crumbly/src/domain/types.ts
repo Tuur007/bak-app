@@ -34,6 +34,8 @@ export interface Starter {
   autoFeedSince?: string;
   /** De gebruiker zegt dat de starter al sterk is (ze bakt er al lang mee): dan telt de leeftijd en de reeks metingen niet. */
   alreadyStrong?: boolean;
+  /** Welk meel deze starter gewoonlijk krijgt (vrije tekst), bv. bij een gesplitste starter die je kreeg. */
+  defaultFlour?: string;
   /** Van wie deze starter afgesplitst is (bv. "Jean Flore"), enkel ter herinnering. */
   splitFrom?: string;
   /** Dag van het splitsen (YYYY-MM-DD). De leeftijd blijft tellen vanaf `startedOn`. */
@@ -53,6 +55,8 @@ export interface Feed {
   /** Moment dat de starter op zijn piek was (verdubbeld), als je dat aanduidde. */
   peakAt?: string;
   ratio: string;
+  /** Welk meel je gebruikte (vrije tekst, bv. "Roggemeel"). Leeg = niet genoteerd. */
+  flour?: string;
   note?: string;
   /** Door Crumbly genoteerd op het vaste voeduur. */
   auto?: boolean;
@@ -173,6 +177,8 @@ export interface AwayPeriod {
 export interface Settings {
   homeWindows: HomeWindow[];
   feedReminder: boolean;
+  /** Bij het voeden altijd zelf de verhouding kiezen (standaard aan: leeg telt als aan). */
+  askRatio?: boolean;
   /** Eerste-keer-hulp is gezien. */
   onboarded?: boolean;
   /** Laatst gebruikte keukentemperatuur. */

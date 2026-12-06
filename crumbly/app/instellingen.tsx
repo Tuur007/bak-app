@@ -44,6 +44,7 @@ function Account() {
 
 function Meldingen() {
   const feedReminder = useCrumbly((s) => s.settings.feedReminder);
+  const askRatio = useCrumbly((s) => s.settings.askRatio !== false);
   const updateSettings = useCrumbly((s) => s.updateSettings);
   const starterName = useCrumbly((s) => s.starter?.name ?? 'je starter');
   const [status, setStatus] = useState<PushStatus>('laden');
@@ -73,6 +74,7 @@ function Meldingen() {
         </>
       ) : null}
       {msg ? <Txt v="note">{msg}</Txt> : null}
+      <Toggle value={askRatio} onChange={(v) => updateSettings({ askRatio: v })} label="Bij het voeden zelf de verhouding en het meel kiezen" note={'Na "Ik heb gevoed" kies je het uur, de verhouding en eventueel het meel. Uit: één tik noteert de standaardverhouding.'} />
       <Toggle value={feedReminder} onChange={(v) => updateSettings({ feedReminder: v })} label={`Herinnering om ${starterName} te voeden`} note="Op het uur van de volgende voeding." />
     </Card>
   );

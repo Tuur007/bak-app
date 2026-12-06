@@ -7,10 +7,11 @@ import { feedsOfExtra } from '../domain/extras';
 import { DEFAULT_FRIDGE_FEED_DAYS } from '../domain/location';
 import { ageDays, liveFeeds, parseDay, readiness } from '../domain/starter';
 import { useCrumbly } from '../store/store';
+import { Tiles } from './Tiles';
 import { FeedRow } from './FeedRow';
 import { Button, Card, Field, Gap, NumberField, Row, Screen, Toggle, Txt } from './kit';
 import { NieuweStarter } from './NieuweStarter';
-import { DefaultRatioControl, FeedOtherRatio, LocationControl, StarterLog, useFeedWithUndo } from './StarterActions';
+import { DefaultRatioControl, FeedButton, FeedOtherRatio, LocationControl, StarterLog, useFeedWithUndo } from './StarterActions';
 import { colors, space } from './theme';
 import { TimeStepper, useNow } from './widgets';
 
@@ -36,10 +37,9 @@ export function ExtraStarter({ id, top }: { id: string; top: ReactNode }) {
   return (
     <Screen folio="Starter" title={x.name} sub={`Gestart op ${fmtLongDate(parseDay(x.startedOn))}, dag ${ageDays(x.startedOn, now)}.${parent ? ` Gemaakt van ${parent.name}.` : x.splitFrom ? ` Gesplitst van ${x.splitFrom}.` : ''}`}>
       {top}
-      <Row style={st.buttons}>
-        <Button style={st.flex} label="Ik heb gevoed" onPress={() => feed()} />
-        <Button style={st.flex} v="green" label="Staat dubbel zo hoog" onPress={() => markPeak(undefined, id)} disabled={!r.waitingForPeak} />
-      </Row>
+      <FeedButton label="Ik heb gevoed" starter={x} feeds={feeds} starterId={id} small={false} />
+      <Gap />
+      <Button v="green" label="Staat dubbel zo hoog" onPress={() => markPeak(undefined, id)} disabled={!r.waitingForPeak} />
       <Txt v="note" style={st.hint}>
         {r.waitingForPeak ? `Staat ${x.name} dubbel zo hoog als bij het voeden? Tik dan op "Staat dubbel zo hoog". Te laat getikt? Pas het uur aan in het logboek.` : `Na het voeden tik je op "Ik heb gevoed". Crumbly noteert de voeding van ${x.name} niet zelf.`}
       </Txt>
@@ -69,11 +69,16 @@ export function ExtraStarter({ id, top }: { id: string; top: ReactNode }) {
         </Txt>
       </Card>
 
+      <Tiles
+        items={[
+          { key: 'logboek', title: 'Logboek', summary: `${feeds.filter((f) => !f.deletedAt).length} voedingen`, node: (
       <Card>
         <Txt v="folio">Logboek</Txt>
         <StarterLog starter={x} feeds={feeds} now={now} renderFeed={(f) => <FeedRow f={f} now={now} />} />
       </Card>
 
+          ) },
+          { key: 'plek', title: 'Waar staat hij?', summary: x.location === 'koelkast' ? 'In de koelkast' : 'Op kamertemperatuur', node: (
       <Card>
         <Txt v="folio">Waar staat {x.name}?</Txt>
         <Gap />
@@ -82,6 +87,11 @@ export function ExtraStarter({ id, top }: { id: string; top: ReactNode }) {
         {x.location === 'koelkast' ? <NumberField label="Voeden in de koelkast: om de hoeveel dagen?" value={x.fridgeFeedDays ?? DEFAULT_FRIDGE_FEED_DAYS} min={1} integer onCommit={(n) => patch({ fridgeFeedDays: n })} /> : null}
       </Card>
 
+          ) },
+          { key: 'pot', title: 'Nieuwe pot', summary: 'Nieuwe pot of nieuwe starter', node: (
+      <NieuweStarter starter={x} defaultOpen />
+          ) },
+          { key: 'voeden', title: 'Voeden', summary: `Standaard ${x.defaultRatio}`, node: (
       <Card>
         <Txt v="folio">Voeden</Txt>
         <DefaultRatioControl value={x.defaultRatio} onPick={(rr) => patch({ defaultRatio: rr })} />
@@ -93,6 +103,8 @@ export function ExtraStarter({ id, top }: { id: string; top: ReactNode }) {
         <Toggle value={!!x.alreadyStrong} onChange={(on) => patch({ alreadyStrong: on || undefined })} label={`${x.name} is al sterk`} note="Alleen als hij echt al sterk is. Een nieuwe starter van 10 g toont dan meteen als klaar, tenzij zijn laatste voeding traag was." />
       </Card>
 
+          ) },
+          { key: 'over', title: `Over ${x.name}`, summary: `Dag ${ageDays(x.startedOn, now)}`, node: (
       <Card>
         <Txt v="folio">Over {x.name}</Txt>
         <Gap />
@@ -105,7 +117,9 @@ export function ExtraStarter({ id, top }: { id: string; top: ReactNode }) {
         </Row>
       </Card>
 
-      <NieuweStarter starter={x} />
+          ) },
+        ]}
+      />
 
       <Card>
         <Txt v="folio">Verwijderen</Txt>

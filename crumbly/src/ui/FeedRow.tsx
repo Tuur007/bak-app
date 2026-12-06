@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { fmtDayTime } from '../domain/dates';
+import { MAX_FLOUR_LENGTH } from '../domain/flour';
 import { feedSummary } from '../domain/location';
 import type { Feed } from '../domain/types';
 import { useCrumbly } from '../store/store';
@@ -37,6 +38,7 @@ export function FeedRow({ f, now }: { f: Feed; now: Date }) {
           <Gap />
           <Txt v="label">Verhouding (nu {f.ratio})</Txt>
           <RatioPicker value={f.ratio} onPick={(r) => updateFeed(f.id, { ratio: r })} extra={[f.ratio]} />
+          <Field label="Meelsoort" value={f.flour ?? ''} onChange={(v) => updateFeed(f.id, { flour: v.slice(0, MAX_FLOUR_LENGTH) })} placeholder="bv. roggemeel" />
           <Field label="Notitie" value={f.note ?? ''} onChange={(v) => updateFeed(f.id, { note: v })} placeholder="bv. rogge erbij, warm in de keuken" />
           <Button small v="danger" label="Voeding verwijderen" onPress={() => deleteFeed(f.id)} />
         </View>

@@ -12,9 +12,10 @@ import { ExtraStarter } from '../../src/ui/ExtraStarter';
 import { FeedRow } from '../../src/ui/FeedRow';
 import { NieuweStarter } from '../../src/ui/NieuweStarter';
 import { PeerView } from '../../src/ui/PeerView';
-import { DefaultRatioControl, FeedOtherRatio, LocationControl, StarterLog, useFeedWithUndo } from '../../src/ui/StarterActions';
+import { DefaultRatioControl, FeedButton, FeedOtherRatio, LocationControl, StarterLog, useFeedWithUndo } from '../../src/ui/StarterActions';
 import { DEFAULT_FRIDGE_FEED_DAYS } from '../../src/domain/location';
 import { colors, space } from '../../src/ui/theme';
+import { Tiles } from '../../src/ui/Tiles';
 import { PeakQuestion } from '../../src/ui/PeakQuestion';
 import { HhmmStepper, PeakChart, TimeStepper, useNow } from '../../src/ui/widgets';
 import { Toggle } from '../../src/ui/kit';
@@ -38,11 +39,9 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
   return (
     <Screen folio="Starter" title={starter.name} sub={`Gestart op ${fmtLongDate(parseDay(starter.startedOn))}, dag ${ageDays(starter.startedOn, now)}.${starter.splitFrom ? ` Gesplitst van ${starter.splitFrom}${starter.splitOn ? ` op ${fmtLongDate(parseDay(starter.splitOn))}` : ''}.` : ''}`}>
       {top}
-      {nieuw ? <NieuweStarter starter={starter} defaultOpen /> : null}
-      <Row style={st.buttons}>
-        <Button style={st.flex} label="Ik heb gevoed" onPress={() => feed()} />
-        <Button style={st.flex} v="green" label="Staat dubbel zo hoog" onPress={() => markPeak()} disabled={!r.waitingForPeak} />
-      </Row>
+      <FeedButton label="Ik heb gevoed" starter={starter} feeds={feeds} small={false} />
+      <Gap />
+      <Button v="green" label="Staat dubbel zo hoog" onPress={() => markPeak()} disabled={!r.waitingForPeak} />
       <Txt v="note" style={st.hint}>
         {r.waitingForPeak ? `Staat ${starter.name} dubbel zo hoog als bij het voeden? Tik dan op "Staat dubbel zo hoog". Te laat getikt? Pas het uur aan in het logboek.` : `Na het voeden tik je op "Ik heb gevoed". Zo leert de app hoe snel ${starter.name} is.`}
       </Txt>
@@ -68,6 +67,16 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
 
       <PeakQuestion now={now} />
 
+      <Tiles
+        items={[
+          { key: 'logboek', title: 'Logboek', summary: `${liveFeeds(feeds).length} ${liveFeeds(feeds).length === 1 ? 'voeding' : 'voedingen'}`, node: (
+      <Card>
+        <Txt v="folio">Logboek</Txt>
+        <StarterLog starter={starter} feeds={feeds} now={now} renderFeed={(f) => <FeedRow f={f} now={now} />} />
+      </Card>
+
+          ) },
+          { key: 'plek', title: 'Waar staat hij?', summary: starter.location === 'koelkast' ? 'In de koelkast' : 'Op kamertemperatuur', node: (
       <Card>
         <Txt v="folio">Waar staat {starter.name}?</Txt>
         <Gap />
@@ -81,13 +90,11 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
         ) : null}
       </Card>
 
-      <Card>
-        <Txt v="folio">Logboek</Txt>
-        <StarterLog starter={starter} feeds={feeds} now={now} renderFeed={(f) => <FeedRow f={f} now={now} />} />
-      </Card>
-
-      {nieuw ? null : <NieuweStarter starter={starter} />}
-
+          ) },
+          { key: 'pot', title: 'Nieuwe pot', summary: 'Nieuwe pot of nieuwe starter', node: (
+      <NieuweStarter starter={starter} defaultOpen />
+          ) },
+          { key: 'voeden', title: 'Voeden', summary: `Standaard ${starter.defaultRatio}`, node: (
       <Card>
         <Txt v="folio">Voeden</Txt>
         <Toggle
@@ -109,6 +116,8 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
       </Card>
 
 
+          ) },
+          { key: 'grafiek', title: 'Grafiek', summary: series.length >= 3 ? `${series.length} metingen` : `${series.length} van 3 metingen`, node: (
       <Card>
         <Txt v="folio">Uren tot verdubbeling</Txt>
         {series.length >= 3 ? (
@@ -121,6 +130,8 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
         )}
       </Card>
 
+          ) },
+          { key: 'over', title: `Over ${starter.name}`, summary: `Dag ${ageDays(starter.startedOn, now)}`, node: (
       <Card>
         <Txt v="folio">Over {starter.name}</Txt>
         <Gap />
@@ -153,6 +164,10 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
         <Toggle value={!!starter.alreadyStrong} onChange={(on) => updateStarter({ alreadyStrong: on || undefined })} label={`${starter.name} is al sterk`} note="Bak je er al lang mee? Dan hoeft hij niet eerst drie keer te bewijzen dat hij verdubbelt. Crumbly toont hem dan als klaar, tenzij zijn laatste voeding traag was." />
         <Txt v="note">"Klaar" is een schatting volgens bakkersbronnen: hij verdubbelt een paar keer op rij binnen enkele uren, en is minstens 14 dagen oud. Voed je met een andere verhouding dan je standaard, dan rekent Crumbly de drempel om: met 1:2:2 is dat ongeveer {str(thresholdFor(starter, '1:2:2'))} uur. Jij beslist.</Txt>
       </Card>
+          ) },
+        ]}
+        initial={nieuw ? 'pot' : undefined}
+      />
     </Screen>
   );
 }

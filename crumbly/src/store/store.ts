@@ -7,6 +7,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { defaultSettings, defaultStarter, exampleRecipe } from '../domain/defaults';
+import { cleanFlour } from '../domain/flour';
 import { autoFeedId, newId } from '../domain/ids';
 import type { PeerData } from '../domain/peers';
 import { feederName, type HouseholdState } from '../domain/household';
@@ -14,7 +15,7 @@ import { computeRatios } from '../domain/ratios';
 import { completeStep, delayOpen, endOf, finishWaitNow, planBackward, reopenStep, shiftForReturn, startNow } from '../domain/schedule';
 import { adjustForTemperature } from '../domain/temperature';
 import { dueAutoFeeds, liveFeeds } from '../domain/starter';
-import { MAX_EXTRA_STARTERS, feedsOfExtra, liveExtras, newExtraStarter } from '../domain/extras';
+import { MAX_EXTRA_STARTERS, feedsOfExtra, liveExtras, newExtraStarter, newSplitStarter, type SplitInput } from '../domain/extras';
 import { awayFridgeMove, bakeProcess, moveStarter } from '../domain/location';
 import { mergeRemote, stampForRestore, type Kind, type RemoteItem } from './merge';
 import type { AwayPeriod, Bake, BakeResult, Feed, PlannedStep, Recipe, Settings, Starter, StarterLocation } from '../domain/types';
@@ -50,11 +51,13 @@ export interface CrumblyState {
   /** `starterId`: een extra starter; zonder = de eerste starter. */
   updateStarter: (patch: Partial<Starter>, starterId?: string) => void;
   /** Maakt een nieuwe starter van een beetje van `parentId` (standaard de eerste). Geeft zijn id, of null bij te veel starters. */
-  addExtraStarter: (name: string, parentId?: string) => string | null;
+  addExtraStarter: (name: string, parentId?: string, fresh?: boolean) => string | null;
+  /** Een gesplitste starter met een eigen leeftijd en herkomst (niet op dag 0). Geeft zijn id, of null bij te veel starters. */
+  addSplitStarter: (input: SplitInput) => string | null;
   /** Verwijdert een extra starter (hij blijft in de cloud als verwijderd, zodat een ander toestel hem ook weghaalt). */
   deleteExtraStarter: (id: string) => void;
   /** Noteert een voeding en geeft haar id (om ongedaan te maken). */
-  feedNow: (at?: Date, ratio?: string, starterId?: string) => string;
+  feedNow: (at?: Date, ratio?: string, starterId?: string, flour?: string) => string;
   /** Zet de starter in de koelkast of op kamertemperatuur, met het moment in het logboek. */
   moveStarterTo: (to: StarterLocation, at?: Date, starterId?: string) => void;
   /** "Ik ben weg" met de starter in de koelkast: noteer dat hij bij vertrek in de koelkast ging. */
@@ -188,10 +191,21 @@ export const useCrumbly = create<CrumblyState>()(
             touch(s, t.kind, t.st.id);
           }),
 
-        addExtraStarter: (name, parentId) => {
+        addExtraStarter: (name, parentId, fresh = false) => {
           const parent = (parentId ? findStarter(get(), parentId)?.st : null) ?? get().starter;
           if (!parent || liveExtras(get().extras).length >= MAX_EXTRA_STARTERS) return null;
-          const x = newExtraStarter(parent, name);
+          const x = newExtraStarter(parent, name, new Date(), fresh);
+          set((s) => {
+            s.extras.push(x);
+            touch(s, 'starter_extra', x.id);
+          });
+          return x.id;
+        },
+
+        addSplitStarter: (input) => {
+          const base = get().starter;
+          if (!base || liveExtras(get().extras).length >= MAX_EXTRA_STARTERS) return null;
+          const x = newSplitStarter(base, input, new Date());
           set((s) => {
             s.extras.push(x);
             touch(s, 'starter_extra', x.id);
@@ -208,7 +222,7 @@ export const useCrumbly = create<CrumblyState>()(
             touch(s, 'starter_extra', id);
           }),
 
-        feedNow: (at = new Date(), ratio, starterId) => {
+        feedNow: (at = new Date(), ratio, starterId, flour) => {
           const id = newId();
           set((s) => {
             const t = findStarter(s, starterId);
@@ -216,6 +230,7 @@ export const useCrumbly = create<CrumblyState>()(
             const f: Feed = {
               id, fedAt: at.toISOString(), ratio: ratio ?? t?.st.defaultRatio ?? '1:5:5',
               ...(t && t.kind === 'starter_extra' ? { starterId: t.st.id } : {}),
+              ...(cleanFlour(flour) ? { flour: cleanFlour(flour) } : {}),
               ...(by ? { by } : {}), updatedAt: nowIso(),
             };
             if (t?.kind === 'starter_extra') { s.extraFeeds.push(f); touch(s, 'feed_extra', f.id); }
