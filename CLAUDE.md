@@ -183,6 +183,8 @@ gradients of harde schaduwen. Icoon: tarwe-aar met boog (`crumbly/public/icons/i
 
 - Ronde 3 en 4 (6 december 2026): knoppen "Ik heb X gevoed" en "X staat dubbel zo hoog" (op Jean blijft "Verdubbeld", het woord uit haar bakboek, met uitleg), "Nog te gaan" bij de aftelling; iconen in de onderbalk en tekeningen voor lege schermen en recepten (`src/ui/Illustrations.tsx`); venster "Wat is er nieuw" (`src/domain/whatsNew.ts`, `src/ui/WhatsNew.tsx`, per toestel onthouden in AsyncStorage `crumbly.whatsNewSeen`; een nieuwe nota = bovenaan `NOTES` met hoger `id`, pas schrijven als het live staat).
 
+- Ronde 5 en 6 (6 december 2026, na een hertest door drie raadsleden): `DefaultRatioControl` (standaardverhouding pas na "Standaard wijzigen"), uurkiezer op een eigen regel, aftelling "4 u 55 min", knoppen "Ik heb gevoed" en "Staat dubbel zo hoog" op het starterscherm, koelkastveld enkel als de starter in de koelkast staat, de bel is grijs zolang wekkers niet kunnen afgaan (`Bell muted`), de thuis-momentenmelding noemt dagen en heeft een knop, een uitleg als een bak vroeger begon, "Veeg opzij" bij de dagknoppen. **Nog open:** bakkerspercentages echt omrekenen, `discardUnsent` zonder `ownerId`-controle, het bakplan op Vandaag bij twee starters (kaarten gaan over de eerste starter), de grote groene voedingsbalk, en de echte iPhone (24-uursnotatie van de uurkiezer, VoiceOver).
+
 ## Online
 Vercel-project `crumbly` (team tuur007s-projects), Root Directory `crumbly`, Node 22.
 Productie: https://crumbly.vercel.app (na merge naar main). Previews achter de Vercel-login.

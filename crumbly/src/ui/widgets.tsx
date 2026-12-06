@@ -68,10 +68,12 @@ export function Dots({ filled, total }: { filled: number; total: number }) {
 
 // ---------------------------------------------------------------- bel (wekker)
 
-export function Bell({ on, onPress }: { on: boolean; onPress: () => void }) {
+/** `muted`: de wekker staat gevraagd maar kan op dit toestel nog niet afgaan (geen account, meldingen uit): dan grijs, niet bordeaux. */
+export function Bell({ on, onPress, muted }: { on: boolean; onPress: () => void; muted?: boolean }) {
+  const lit = on && !muted;
   return (
-    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel="wekker" style={[w.bell, on && w.bellOn]}>
-      <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={on ? colors.bg : colors.mut} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={muted ? 'wekker, gaat op dit toestel nog niet af' : 'wekker'} style={[w.bell, lit && w.bellOn]}>
+      <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={lit ? colors.bg : colors.mut} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
         <Path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5z" />
         <Path d="M10 20a2 2 0 0 0 4 0" />
       </Svg>

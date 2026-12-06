@@ -36,7 +36,7 @@ function ResultForm({ bake }: { bake: Bake }) {
       </View>
       <Txt v="label">Kruim</Txt>
       <Row style={b.wrap}>
-        {CRUMBS.map((c) => <Chip key={c.v} label={c.label} on={crumb === c.v} onPress={() => setCrumb(c.v)} />)}
+        {CRUMBS.map((c) => <Chip key={c.v} label={c.label} on={crumb === c.v} onPress={() => setCrumb(c.v)} style={b.crumbChip} />)}
       </Row>
       <Field label="Volgende keer" value={next} onChange={setNext} placeholder="bv. bulk 30 min langer" />
       {canPickPhoto() ? (
@@ -90,7 +90,7 @@ function LooseBread() {
       </View>
       <Txt v="label">Kruim</Txt>
       <Row style={b.wrap}>
-        {CRUMBS.map((c) => <Chip key={c.v} label={c.label} on={crumb === c.v} onPress={() => setCrumb(c.v)} />)}
+        {CRUMBS.map((c) => <Chip key={c.v} label={c.label} on={crumb === c.v} onPress={() => setCrumb(c.v)} style={b.crumbChip} />)}
       </Row>
       <Field label="Volgende keer" value={next} onChange={setNext} placeholder="bv. bulk 30 min langer" />
       {canPickPhoto() ? (
@@ -155,7 +155,8 @@ const b = StyleSheet.create({
   art: { alignItems: 'center', marginBottom: space(1) },
   flex: { flex: 1 },
   mt: { marginTop: space(1) },
-  wrap: { flexWrap: 'wrap', gap: 0 },
+  wrap: { flexWrap: 'nowrap', gap: 0 },
+  crumbChip: { flex: 1, minWidth: 0 },
   crust: { flexDirection: 'row', gap: space(1), marginVertical: space(1) },
   swatch: { flex: 1, height: 44, borderRadius: 12, borderWidth: 2, borderColor: 'transparent' },
   swatchOn: { borderColor: colors.ink },
