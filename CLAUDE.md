@@ -162,6 +162,8 @@ gradients of harde schaduwen. Icoon: tarwe-aar met boog (`crumbly/public/icons/i
   (bakboek blz. 44: 1:10:10, 30 °C, ongeveer 2 uur). Crumbly kent nog steeds één starter per account; wie hem krijgt maakt een
   eigen account op een eigen toestel en vult "Gesplitst van" in. Meerdere starters in één account is een groot werk (zie het verslag).
 
+- Receptparser, Engelse recepten (6 december 2026): `recipeText.ts` leest ook Engelse kopjes (Ingredients, Instructions, Method), eenheden (tbsp, tsp, oz, lb; oz en lb worden gram), tijden (hours, mins, half an hour, overnight) en bevelen (mix, fold, shape, retard, bake, preheat). Stapnamen blijven in de taal van de tekst; de waarschuwingen zijn Nederlands. Een losse "rest of the water" is geen wachtstap (enkel "let rest", "rest for", "rise", "proof" e.d.). Cups blijven niet ondersteund: de regel krijgt de waarschuwing "niet in gram of ml".
+
 ## Online
 Vercel-project `crumbly` (team tuur007s-projects), Root Directory `crumbly`, Node 22.
 Productie: https://crumbly.vercel.app (na merge naar main). Previews achter de Vercel-login.

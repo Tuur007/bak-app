@@ -337,3 +337,45 @@ test('Engelse woorden voor meel en zout worden herkend', () => {
   assert.equal(r.starterG, 100);
   assert.equal(r.saltG, 10);
 });
+
+const ENG = `Country sourdough
+Ingredients
+500 g bread flour
+350 g water
+100 g levain
+10 g salt
+Instructions
+Mix the flour and water, then add the levain and salt. Bulk ferment 4 hours at 24°C, with 4 sets of stretch and fold every 30 minutes. Shape the dough and retard overnight 16 hours in the fridge. Preheat the oven. Bake 45 minutes at 230°C.`;
+
+test('Engels: leest ingrediënten, koppen en een Engelse bereiding', () => {
+  const r = parseRecipeText(ENG);
+  assert.equal(r.name, 'Country sourdough');
+  assert.equal(r.flours[0].grams, 500);
+  assert.equal(r.waterG, 350);
+  assert.equal(r.starterG, 100);
+  assert.equal(r.saltG, 10);
+  const waits = r.process.filter((s) => s.kind === 'wacht');
+  assert.ok(waits.some((s) => s.minutes === 960), 'retard 16 uur');
+  assert.ok(r.process.some((s) => s.kind === 'hand' && s.minutes === 45), 'bakken 45 minuten');
+  assert.ok(r.process.filter((s) => /stretch and fold/i.test(s.name)).length === 4, 'vier vouwmomenten');
+  assert.equal(r.refTempC, 24);
+});
+
+test('Engels: rekent ounces en tbsp/tsp om en noemt lepels als gram ontbreekt', () => {
+  const r = parseRecipeText('Ingredients\n17.6 oz flour\n12 oz water\n3.5 oz starter\n2 tsp salt\nMix everything. Rest 30 minutes.');
+  assert.equal(r.flours[0].grams, 499);
+  assert.ok(r.warnings.some((w) => w.startsWith('Het zout')));
+});
+
+test('Engels: een Engelse "rest of" is geen wachtstap', () => {
+  const r = parseRecipeText('Ingredients\n500 g flour\n350 g water\n100 g starter\n10 g salt\nInstructions\nAdd the rest of the water. Let rise until doubled.');
+  const waits = r.process.filter((s) => s.kind === 'wacht');
+  assert.equal(waits.length, 1);
+  assert.match(waits[0].name, /rise/i);
+});
+
+test('Engels: uren en minuten samen en half an hour', () => {
+  const r = parseRecipeText('Ingredients\n500 g flour\n350 g water\n100 g starter\n10 g salt\nInstructions\nLet rest 1 hour and 30 minutes. Cool for half an hour.');
+  assert.ok(r.process.some((s) => s.minutes === 90));
+  assert.ok(r.process.some((s) => s.minutes === 30));
+});
