@@ -91,7 +91,7 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
       </Card>
 
           ) },
-          { key: 'pot', title: 'Nieuwe pot', summary: 'Nieuwe pot of nieuwe starter', node: (
+          { key: 'pot', title: 'Nieuwe pot', summary: 'Nieuwe pot of nieuwe starter', wide: true, node: (
       <NieuweStarter starter={starter} defaultOpen />
           ) },
           { key: 'voeden', title: 'Voeden', summary: `Standaard ${starter.defaultRatio}`, node: (

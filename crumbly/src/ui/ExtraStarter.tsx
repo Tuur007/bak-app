@@ -88,7 +88,7 @@ export function ExtraStarter({ id, top }: { id: string; top: ReactNode }) {
       </Card>
 
           ) },
-          { key: 'pot', title: 'Nieuwe pot', summary: 'Nieuwe pot of nieuwe starter', node: (
+          { key: 'pot', title: 'Nieuwe pot', summary: 'Nieuwe pot of nieuwe starter', wide: true, node: (
       <NieuweStarter starter={x} defaultOpen />
           ) },
           { key: 'voeden', title: 'Voeden', summary: `Standaard ${x.defaultRatio}`, node: (
