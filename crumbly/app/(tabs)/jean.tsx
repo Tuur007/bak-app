@@ -12,7 +12,7 @@ import { ExtraStarter } from '../../src/ui/ExtraStarter';
 import { FeedRow } from '../../src/ui/FeedRow';
 import { NieuweStarter } from '../../src/ui/NieuweStarter';
 import { PeerView } from '../../src/ui/PeerView';
-import { FeedOtherRatio, LocationControl, RatioPicker, StarterLog, useFeedWithUndo } from '../../src/ui/StarterActions';
+import { DefaultRatioControl, FeedOtherRatio, LocationControl, StarterLog, useFeedWithUndo } from '../../src/ui/StarterActions';
 import { DEFAULT_FRIDGE_FEED_DAYS } from '../../src/domain/location';
 import { colors, space } from '../../src/ui/theme';
 import { PeakQuestion } from '../../src/ui/PeakQuestion';
@@ -40,11 +40,11 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
       {top}
       {nieuw ? <NieuweStarter starter={starter} defaultOpen /> : null}
       <Row style={st.buttons}>
-        <Button style={st.flex} label="Gevoed" onPress={() => feed()} />
-        <Button style={st.flex} v="green" label="Verdubbeld" onPress={() => markPeak()} disabled={!r.waitingForPeak} />
+        <Button style={st.flex} label="Ik heb gevoed" onPress={() => feed()} />
+        <Button style={st.flex} v="green" label="Staat dubbel zo hoog" onPress={() => markPeak()} disabled={!r.waitingForPeak} />
       </Row>
       <Txt v="note" style={st.hint}>
-        {r.waitingForPeak ? `Staat ${starter.name} dubbel zo hoog als bij het voeden? Tik dan op "Verdubbeld". Te laat getikt? Pas het uur aan in het logboek.` : `Na het voeden tik je op "Gevoed". Zo leert de app hoe snel ${starter.name} is.`}
+        {r.waitingForPeak ? `Staat ${starter.name} dubbel zo hoog als bij het voeden? Tik dan op "Staat dubbel zo hoog". Te laat getikt? Pas het uur aan in het logboek.` : `Na het voeden tik je op "Ik heb gevoed". Zo leert de app hoe snel ${starter.name} is.`}
       </Txt>
 
       {feedNote}
@@ -73,8 +73,12 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
         <Gap />
         <LocationControl starter={starter} now={now} />
         <Gap />
-        <NumberField label="Voeden in de koelkast: om de hoeveel dagen?" value={starter.fridgeFeedDays ?? DEFAULT_FRIDGE_FEED_DAYS} min={1} integer onCommit={(n) => updateStarter({ fridgeFeedDays: n })} />
-        <Txt v="note">In de koelkast komt de herinnering om te voeden niet elke dag maar om de zoveel dagen. Voedingen in de koelkast, en de eerste erna, tellen niet mee voor "klaar om te bakken".</Txt>
+        {starter.location === 'koelkast' ? (
+          <>
+            <NumberField label="Voeden in de koelkast: om de hoeveel dagen?" value={starter.fridgeFeedDays ?? DEFAULT_FRIDGE_FEED_DAYS} min={1} integer onCommit={(n) => updateStarter({ fridgeFeedDays: n })} />
+            <Txt v="note">In de koelkast komt de herinnering om te voeden niet elke dag maar om de zoveel dagen. Voedingen in de koelkast, en de eerste erna, tellen niet mee voor "klaar om te bakken".</Txt>
+          </>
+        ) : null}
       </Card>
 
       <Card>
@@ -98,9 +102,7 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
             <HhmmStepper value={starter.autoFeedAt} onChange={(v) => updateStarter({ autoFeedAt: v })} />
           </Row>
         ) : null}
-        <Txt v="label" style={st.mt}>Voor elke voeding vanaf nu: standaardverhouding</Txt>
-        <Txt v="note">Dit verandert niets aan wat je al noteerde. Voor één keer een andere verhouding? Gebruik "Met een andere verhouding voeden" bovenaan.</Txt>
-        <RatioPicker value={starter.defaultRatio} onPick={(r) => updateStarter({ defaultRatio: r })} customLabel="Andere standaard, dan het veld verlaten" />
+        <DefaultRatioControl value={starter.defaultRatio} onPick={(r) => updateStarter({ defaultRatio: r })} />
         <Field label="Starter die je houdt (g)" value={keepG} onChange={setKeepG} numeric />
         <Txt>{amounts ? `Voeg ${str(amounts.flour)} g meel en ${str(amounts.water)} g water toe.` : parseFeedRatio(starter.defaultRatio) ? 'Vul de hoeveelheid starter in.' : 'Schrijf de verhouding als 1:5:5 (starter:meel:water).'}</Txt>
         <Txt v="note">Een starter op 1:5:5 piekt in een koele keuken pas na 10 tot 14 uur. Het bakboek (blz. 44) voedt 1:2:2 met warm water van 36 °C: dan is hij na ongeveer 2 uur aan. Kies de verhouding die bij jouw ritme past.</Txt>

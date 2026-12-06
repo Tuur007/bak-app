@@ -67,6 +67,24 @@ export function RatioPicker({ value, onPick, extra, customLabel = 'Andere verhou
   );
 }
 
+/** De standaardverhouding: eerst zien wat ze nu is, pas na "Standaard wijzigen" kiezen (zo verander je ze niet per ongeluk). */
+export function DefaultRatioControl({ value, onPick }: { value: string; onPick: (ratio: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [changed, setChanged] = useState(false);
+  return (
+    <View style={st.mt}>
+      <Txt v="label">Standaardverhouding: {value}</Txt>
+      <Txt v="note">Voor elke voeding vanaf nu, ook de automatische. Voor één keer een andere verhouding? Gebruik "Met een andere verhouding voeden".</Txt>
+      {open ? (
+        <RatioPicker value={value} onPick={(r) => { onPick(r); setOpen(false); setChanged(true); }} customLabel="Andere standaard, dan het veld verlaten" />
+      ) : (
+        <Button small v="outline" label="Standaard wijzigen" onPress={() => { setOpen(true); setChanged(false); }} style={st.left} />
+      )}
+      {changed && !open ? <View accessibilityLiveRegion="polite"><Txt v="bold">De standaard is nu {value}.</Txt></View> : null}
+    </View>
+  );
+}
+
 /** "Met een andere verhouding voeden": elke keuze noteert meteen een voeding met die verhouding, enkel voor deze keer. */
 export function FeedOtherRatio({ feed, feeds, starter }: { feed: (ratio?: string, minutesAgo?: number) => void; feeds: Feed[]; starter: Starter }) {
   const [open, setOpen] = useState(false);

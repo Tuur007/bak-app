@@ -34,8 +34,16 @@ export function NieuweStarter({ starter, defaultOpen = false }: { starter: Start
       <Button small v="outline" label={open ? 'Verberg de uitleg' : 'Toon wat je nodig hebt'} onPress={() => setOpen(!open)} />
       {open ? (
         <View>
+          <Txt v="h3">Ik houd hem zelf bij</Txt>
+          <Txt v="note">Geef hem een naam. Hij krijgt dezelfde standaardverhouding en klaar-drempel als {starter.name}; je past ze op zijn scherm aan.</Txt>
+          <Field label="Naam van de nieuwe starter" value={name} onChange={setName} placeholder={`bv. ${starter.name} 2`} />
+          <Button small v="green" label="Voeg de nieuwe starter toe" onPress={create} disabled={full || name.trim() === ''} />
+          {name.trim() === '' && !full ? <Txt v="note">Geef hem eerst een naam.</Txt> : null}
+          {full ? <Txt v="note">Je hebt al {MAX_EXTRA_STARTERS} extra starters. Verwijder er eerst een.</Txt> : null}
+          <Txt v="note" style={st.mt}>Hij krijgt zijn eigen voedingen, plek en klaar-schatting, en een herinnering om te voeden. Crumbly noteert zijn voeding niet zelf en vraagt niet naar zijn verdubbeling: tik zelf op "Gevoed". De gekoppelde ander ziet enkel je eerste starter.</Txt>
+          <Gap />
           <Txt v="label" style={st.mt}>Verhouding voor het recept van de eerste keer (enkel voor de hoeveelheden hieronder)</Txt>
-          <RatioPicker value={ratio} onPick={setRatio} customLabel="Andere verhouding, bv. 1:3:3" actionLabel="Gebruik deze verhouding" />
+          <RatioPicker value={ratio} onPick={setRatio} customLabel="Andere verhouding, bv. 1:3:3" />
           <Txt v="bold">{a ? `10 g van ${starter.name}, ${str(a.flour)} g meel en ${str(a.water)} g water.` : 'Kies een verhouding.'}</Txt>
           <Txt style={st.mt}>Meng alles in een schone pot, met water van ongeveer 30 °C. Laat hem ongeveer 2 uur op kamertemperatuur tot hij "aan" is (zo staat het in het bakboek) en zet hem daarna in de koelkast, met het deksel losjes op de pot.</Txt>
           <Txt v="note" style={st.mt}>
@@ -45,13 +53,6 @@ export function NieuweStarter({ starter, defaultOpen = false }: { starter: Start
               : 'In Crumbly begint hij vandaag opnieuw te tellen: hij staat op "nog niet klaar" tot hij drie keer op rij verdubbelt en 14 dagen oud is. Komt hij van een sterke starter en wil je dat overslaan, zet dan op zijn scherm "al sterk" aan.'}
           </Txt>
           <Gap />
-          <Txt v="h3">Ik houd hem zelf bij</Txt>
-          <Txt v="note">Hij krijgt dezelfde standaardverhouding en klaar-drempel als {starter.name}; je past ze op zijn scherm aan.</Txt>
-          <Field label="Naam van de nieuwe starter" value={name} onChange={setName} placeholder={`bv. ${starter.name} 2`} />
-          <Button small v="green" label="Voeg de nieuwe starter toe" onPress={create} disabled={full || name.trim() === ''} />
-          {name.trim() === '' && !full ? <Txt v="note">Geef hem eerst een naam.</Txt> : null}
-          {full ? <Txt v="note">Je hebt al {MAX_EXTRA_STARTERS} extra starters. Verwijder er eerst een.</Txt> : null}
-          <Txt v="note" style={st.mt}>Hij krijgt zijn eigen voedingen, plek en klaar-schatting, en een herinnering om te voeden. Crumbly noteert zijn voeding niet zelf en vraagt niet naar zijn verdubbeling: tik zelf op "Gevoed". De gekoppelde ander ziet enkel je eerste starter.</Txt>
           <Gap />
           <Txt v="h3">Ik geef hem aan iemand anders</Txt>
           <Txt style={st.mt}> Die maakt zelf een account in Crumbly, op haar eigen telefoon, en vult bij "Gesplitst van" de naam {starter.name} in. Willen jullie elkaars starter zien, koppel dan via Delen.</Txt>

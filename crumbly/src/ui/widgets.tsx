@@ -153,7 +153,7 @@ function NativeTime({ value, onChange, label, style }: { value: string; onChange
     value,
     'aria-label': label,
     onChange: (e: { target: { value: string } }) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) onChange(e.target.value); },
-    style: { ...(StyleSheet.flatten(style) as object), border: 'none', background: 'transparent', minHeight: 44, cursor: 'pointer', minWidth: 0, width: 0, flexGrow: 1, fontSize: 24 },
+    style: { ...(StyleSheet.flatten(style) as object), border: 'none', background: 'transparent', minHeight: 44, cursor: 'pointer', minWidth: 0, width: '100%', fontSize: 24 },
   });
 }
 
@@ -161,9 +161,9 @@ export function TimeStepper({ value, onChange, step = 15 }: { value: Date; onCha
   const add = (m: number): void => onChange(new Date(value.getTime() + m * 60_000));
   return (
     <View style={w.stepper}>
+      <NativeTime value={`${pad(value.getHours())}:${pad(value.getMinutes())}`} label="Uur kiezen" style={w.stepValue} onChange={(hhmm) => { const [h, m] = hhmm.split(':').map(Number); const d = new Date(value); d.setHours(h, m, 0, 0); onChange(d); }} />
       <Pressable onPress={() => add(-60)} style={w.stepBtn} accessibilityLabel="een uur vroeger"><Text style={w.stepBtnText}>-1 u</Text></Pressable>
       <Pressable onPress={() => add(-step)} style={w.stepBtn} accessibilityLabel={`${step} minuten vroeger`}><Text style={w.stepBtnText}>-</Text></Pressable>
-      <NativeTime value={`${pad(value.getHours())}:${pad(value.getMinutes())}`} label="Uur kiezen" style={w.stepValue} onChange={(hhmm) => { const [h, m] = hhmm.split(':').map(Number); const d = new Date(value); d.setHours(h, m, 0, 0); onChange(d); }} />
       <Pressable onPress={() => add(step)} style={w.stepBtn} accessibilityLabel={`${step} minuten later`}><Text style={w.stepBtnText}>+</Text></Pressable>
       <Pressable onPress={() => add(60)} style={w.stepBtn} accessibilityLabel="een uur later"><Text style={w.stepBtnText}>+1 u</Text></Pressable>
     </View>
@@ -207,10 +207,10 @@ const w = StyleSheet.create({
   dayChipOn: { backgroundColor: colors.grn, borderColor: colors.grn },
   dayText: { fontFamily: fonts.semi, fontSize: 14, color: colors.ink },
   dayTextOn: { color: colors.bg },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: space(1), marginBottom: space(1) },
+  stepper: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: space(1), marginBottom: space(1) },
   stepperSmall: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   stepBtn: { minWidth: 44, minHeight: 44, paddingHorizontal: 8, borderRadius: 22, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   stepBtnText: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
-  stepValue: { flex: 1, minWidth: 0, textAlign: 'center', fontFamily: fonts.title, fontSize: 26, color: colors.grn },
+  stepValue: { width: '100%', minWidth: 0, textAlign: 'center', fontFamily: fonts.title, fontSize: 26, color: colors.grn },
   stepValueSmall: { width: 56, textAlign: 'center', fontFamily: fonts.bold, fontSize: 16, color: colors.ink },
 });

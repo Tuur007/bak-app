@@ -69,7 +69,7 @@ export function fmtCountdown(ms: number): string {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const x = s % 60;
-  return h > 0 ? `${h}:${pad(m)}:${pad(x)}` : `${pad(m)}:${pad(x)}`;
+  return h > 0 ? `${h} u ${pad(m)} min` : m > 0 ? `${m} min ${pad(x)} s` : `${x} s`;
 }
 
 /** Datum met een uur erop: dag van `day`, tijd "HH:MM". */

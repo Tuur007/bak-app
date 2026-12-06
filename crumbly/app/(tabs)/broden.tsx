@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { canPickPhoto, pickPhoto } from '../../src/services/photo';
-import { fmtDay, fmtLongDate } from '../../src/domain/dates';
+import { fmtDay, fmtDayTime, fmtLongDate } from '../../src/domain/dates';
 import { formatPct } from '../../src/domain/ratios';
 import type { Bake, CrumbKind } from '../../src/domain/types';
 import { useCrumbly } from '../../src/store/store';
@@ -122,7 +122,7 @@ export default function Broden() {
         <Card key={x.id}>
           <Txt v="folio">Je bak loopt</Txt>
           <Txt v="h2">{x.recipeName}</Txt>
-          <Txt v="note">Klaar {fmtDay(new Date(x.endAt), now)}. Zodra hij klaar is, noteer je hier hoe hij werd.</Txt>
+          <Txt v="note">Klaar {fmtDayTime(new Date(x.endAt), now)}. Zodra hij klaar is, noteer je hier hoe hij werd.</Txt>
         </Card>
       ))}
       <LooseBread />
