@@ -114,6 +114,8 @@ export interface Recipe {
   process: ProcessStep[];
   notes?: string;
   isExample?: boolean;
+  /** Een recept voor een brood (standaard) of voor een starter (bv. een nieuwe starter maken). */
+  kind?: 'brood' | 'starter';
   updatedAt: string;
   deletedAt?: string;
 }
@@ -141,6 +143,8 @@ export interface Bake {
   id: Id;
   recipeId: Id;
   recipeName: string;
+  /** Alleen als je met een extra starter bakt: welke. Zonder = de eerste starter. */
+  starterId?: Id;
   /** Momentopname van de ratio's op het moment van plannen. */
   hydration: number;
   /** Keukentemperatuur waarmee de tijden zijn berekend, als het recept daar rekening mee houdt. */

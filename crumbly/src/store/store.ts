@@ -70,7 +70,7 @@ export interface CrumblyState {
   saveRecipe: (r: Recipe) => void;
   deleteRecipe: (id: string) => void;
   /** `refreshDays`: zoveel dagen opfrissen ervoor (enkel als de starter in de koelkast staat). */
-  planBake: (recipeId: string, end: Date, kitchenTempC?: number, refreshDays?: number) => string | null;
+  planBake: (recipeId: string, end: Date, kitchenTempC?: number, refreshDays?: number, starterId?: string) => string | null;
   /** De eerste open stap begint nu (vroeger dan gepland) en alles erna schuift mee. */
   startBakeNow: (bakeId: string) => void;
   finishWait: (bakeId: string, stepId: string) => void;
@@ -340,17 +340,19 @@ export const useCrumbly = create<CrumblyState>()(
             touch(s, 'recipe', id);
           }),
 
-        planBake: (recipeId, end, kitchenTempC, refreshDays = 0) => {
+        planBake: (recipeId, end, kitchenTempC, refreshDays = 0, starterId) => {
           const r = get().recipes.find((x) => x.id === recipeId && !x.deletedAt);
           if (!r) return null;
           const flourG = r.flours.reduce((a, f) => a + f.grams, 0);
           const ratios = computeRatios({ flourG, waterG: r.waterG, starterG: r.starterG, starterHydration: r.starterHydration, saltG: r.saltG });
           const adjusted = adjustForTemperature(r.process, r.refTempC, kitchenTempC, get().settings.tempDoubling);
-          const process = bakeProcess(adjusted.process, get().starter, refreshDays);
+          const baking = findStarter(get(), starterId);
+          const process = bakeProcess(adjusted.process, baking?.st ?? get().starter, refreshDays);
           const steps: PlannedStep[] = planBackward(process, end).map((p) => ({ ...p, id: newId() }));
           const t = nowIso();
           const b: Bake = {
             id: newId(), recipeId: r.id, recipeName: r.name, hydration: ratios.hydration,
+            ...(baking?.kind === 'starter_extra' ? { starterId: baking.st.id } : {}),
             kitchenTempC: r.refTempC !== undefined ? kitchenTempC : undefined, steps,
             endAt: endOf(steps).toISOString(), status: 'gepland', createdAt: t, updatedAt: t,
           };
@@ -362,21 +364,25 @@ export const useCrumbly = create<CrumblyState>()(
         },
 
         setStepDone: (bakeId, stepId, done) => {
-          const step = get().bakes.find((b) => b.id === bakeId)?.steps.find((x) => x.id === stepId);
+          const bake = get().bakes.find((b) => b.id === bakeId);
+          const step = bake?.steps.find((x) => x.id === stepId);
           const wasDone = !!step?.doneAt;
           withBake(bakeId, (b) => {
             b.steps = done ? completeStep(b.steps, stepId, new Date()) : reopenStep(b.steps, stepId);
           });
           // Een stap met de starter (uit of in de koelkast, voeden) noteert dat meteen: niet nog eens apart tikken.
           // Ongedaan maken draait het niet terug: dat doe je bij de starter zelf (de voeding verwijderen of verplaatsen).
+          // Bak je met een extra starter, dan gaat het over die starter.
           if (done && !wasDone && step?.starterAction) {
             const now = new Date();
-            if (step.starterAction === 'uit-koelkast') get().moveStarterTo('kamer', now);
-            else if (step.starterAction === 'in-koelkast') get().moveStarterTo('koelkast', now);
+            const sid = bake?.starterId;
+            if (step.starterAction === 'uit-koelkast') get().moveStarterTo('kamer', now, sid);
+            else if (step.starterAction === 'in-koelkast') get().moveStarterTo('koelkast', now, sid);
             else if (step.starterAction === 'voeden') {
               // Heb je net zelf "Gevoed" getikt, dan niet nog eens noteren.
-              const recent = get().feeds.some((f) => !f.deletedAt && Math.abs(now.getTime() - new Date(f.fedAt).getTime()) < 30 * 60_000);
-              if (!recent) get().feedNow(now, step.feedRatio);
+              const pool = sid ? get().extraFeeds.filter((f) => f.starterId === sid) : get().feeds;
+              const recent = pool.some((f) => !f.deletedAt && Math.abs(now.getTime() - new Date(f.fedAt).getTime()) < 30 * 60_000);
+              if (!recent) get().feedNow(now, step.feedRatio, sid);
             }
           }
         },

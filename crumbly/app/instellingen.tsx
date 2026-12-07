@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useSafeBack } from '../src/ui/navigation';
 import { GLOSSARY } from '../src/domain/glossary';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -187,8 +188,9 @@ function Uitleg() {
 
 export default function Instellingen() {
   const router = useRouter();
+  const goBack = useSafeBack('/');
   return (
-    <Screen folio="Instellingen" title="Instellingen" right={<Button small v="ghost" label="Sluiten" onPress={() => router.back()} />}>
+    <Screen folio="Instellingen" title="Instellingen" right={<Button small v="ghost" label="Sluiten" onPress={() => goBack()} />}>
       <Account />
       <Meldingen />
       <Gezin />

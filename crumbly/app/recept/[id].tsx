@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeBack } from '../../src/ui/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { batardProcess } from '../../src/domain/defaults';
@@ -51,6 +52,7 @@ function StepEditor({ step, onChange, onMove, onDelete }: { step: ProcessStep; o
 export default function ReceptBewerken() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const goBack = useSafeBack('/recepten');
   const existing = useCrumbly((s) => s.recipes.find((r) => r.id === id));
   const saveRecipe = useCrumbly((s) => s.saveRecipe);
   const deleteRecipe = useCrumbly((s) => s.deleteRecipe);
@@ -92,11 +94,11 @@ export default function ReceptBewerken() {
   const save = (thenPlan: boolean): void => {
     saveRecipe({ ...r, name: r.name.trim() || 'Naamloos recept' });
     if (thenPlan) router.replace(`/plan?recept=${r.id}`);
-    else router.back();
+    else goBack();
   };
 
   return (
-    <Screen folio={existing ? 'Recept' : 'Nieuw recept'} title={r.name || 'Recept'} right={<Button small v="ghost" label="Sluiten" onPress={() => router.back()} />}>
+    <Screen folio={existing ? 'Recept' : 'Nieuw recept'} title={r.name || 'Recept'} right={<Button small v="ghost" label="Sluiten" onPress={() => goBack()} />}>
       {draftInfo ? (
         <Card tone="blush">
           <Txt v="folio">Nog niet bewaard: kijk dit na</Txt>
@@ -114,6 +116,11 @@ export default function ReceptBewerken() {
       {existing?.isExample ? (
         <Card tone="blush"><Txt>Dit is een voorbeeld. Vul je eigen recept in (bijvoorbeeld uit Kometen Brood) en bewaar.</Txt></Card>
       ) : null}
+      <Txt v="label">Dit recept is voor</Txt>
+      <Row style={s.wrap}>
+        <Chip label="Een brood" on={r.kind !== 'starter'} onPress={() => patch({ kind: 'brood' })} />
+        <Chip label="Een starter" on={r.kind === 'starter'} onPress={() => patch({ kind: 'starter' })} />
+      </Row>
       <Field label="Naam" value={r.name} onChange={(v) => patch({ name: v })} placeholder="bv. Klassieke bâtard" />
       <Field label="Bron" value={r.source ?? ''} onChange={(v) => patch({ source: v })} placeholder="bv. Kometen Brood, blz. 42" />
 
@@ -174,13 +181,13 @@ export default function ReceptBewerken() {
 
       <Field label="Notities" value={r.notes ?? ''} onChange={(v) => patch({ notes: v })} multiline placeholder="Wat je wil onthouden bij dit recept" />
       <Gap />
-      <Button label="Bewaar en plan deze bak" onPress={() => save(true)} />
-      <Button v="outline" label="Bewaar" onPress={() => save(false)} />
+      {r.kind === 'starter' ? null : <Button label="Bewaar en plan deze bak" onPress={() => save(true)} />}
+      <Button v={r.kind === 'starter' ? 'primary' : 'outline'} label="Bewaar" onPress={() => save(false)} />
       {existing && confirmDelete ? (
         <>
           <Txt v="bold" style={s.warn}>Dit recept verdwijnt, ook op je andere toestellen. Zeker?</Txt>
           <Row>
-            <Button small v="danger" label="Ja, verwijder het recept" onPress={() => { deleteRecipe(r.id); router.back(); }} />
+            <Button small v="danger" label="Ja, verwijder het recept" onPress={() => { deleteRecipe(r.id); goBack(); }} />
             <Button small v="ghost" label="Nee" onPress={() => setConfirmDelete(false)} />
           </Row>
         </>

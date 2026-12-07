@@ -16,6 +16,7 @@ import { StarterOverview } from '../../src/ui/StarterOverview';
 import { FeedButton, FeedOtherRatio, LocationControl, useFeedWithUndo } from '../../src/ui/StarterActions';
 import { backFromAwayWithFridge, DEFAULT_FRIDGE_FEED_DAYS } from '../../src/domain/location';
 import { PeakQuestion } from '../../src/ui/PeakQuestion';
+import { ExtraStatus } from '../../src/ui/ExtraStatus';
 import { StepCard } from '../../src/ui/StepCard';
 import { WhatsNew } from '../../src/ui/WhatsNew';
 import { Arch, Dots, Gear, useNow } from '../../src/ui/widgets';
@@ -215,6 +216,8 @@ export default function Vandaag() {
         </Card>
       )}
 
+      <ExtraStatus now={now} />
+
       {lastResult?.result ? (
         <Card tone="blush">
           <Txt v="folio">Vorige keer</Txt>
@@ -227,7 +230,7 @@ export default function Vandaag() {
           <Txt v="folio">{hadBread ? 'Volgend brood' : 'Eerste brood'}</Txt>
           <Txt style={s.mt}>
             {r.ready
-              ? `${starter.name} lijkt klaar. Kies een recept en plan je bak.`
+              ? `${starter.name} lijkt klaar. Kies een recept en plan je bak.${extraCount > 0 ? ' Je kiest zelf met welke starter je bakt.' : ''}`
               : earliest && !hadBread
                 ? `Op zijn vroegst rond ${fmtLongDate(earliest)}. Een jonge starter heeft vaak 2 tot 4 weken nodig. Dit is een schatting: jij ziet het aan ${starter.name}.`
                 : 'Plan je bak wanneer je er klaar voor bent.'}
