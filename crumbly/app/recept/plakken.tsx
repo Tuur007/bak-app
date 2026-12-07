@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useSafeBack } from '../../src/ui/navigation';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { fmtDuration } from '../../src/domain/dates';
@@ -14,6 +15,7 @@ import { colors, space } from '../../src/ui/theme';
 /** Een recept plakken (of scannen) en er een bakschema van laten maken. */
 export default function ReceptPlakken() {
   const router = useRouter();
+  const goBack = useSafeBack('/recepten');
   const [text, setText] = useState('');
   const [source, setSource] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -62,7 +64,7 @@ export default function ReceptPlakken() {
   const q = parsed ? recipeRatios({ flours: parsed.flours, waterG: parsed.waterG, starterG: parsed.starterG, starterHydration: parsed.starterHydration, saltG: parsed.saltG }) : null;
 
   return (
-    <Screen folio="Recept" title="Recept toevoegen" sub="Plak een link of de tekst van een recept, uit een boek, een website of een bericht. Crumbly maakt er een bakschema van. Jij kijkt het na." right={<Button small v="ghost" label="Sluiten" onPress={() => router.back()} />}>
+    <Screen folio="Recept" title="Recept toevoegen" sub="Plak een link of de tekst van een recept, uit een boek, een website of een bericht. Crumbly maakt er een bakschema van. Jij kijkt het na." right={<Button small v="ghost" label="Sluiten" onPress={() => goBack()} />}>
       <Card tone="blush">
         <Txt v="bold">Foto van een bladzijde of een scherm?</Txt>
         <Txt style={st.mt}>Tik in het vak hieronder en kies "Tekst scannen" (het cameraicoon), of houd je vinger in het vak. Richt je iPhone op de bladzijde en tik op "Voeg in". Lukt dat niet: kopieer de tekst uit een foto in de Foto's-app (houd je vinger op de tekst), en plak ze hier.</Txt>

@@ -9,9 +9,16 @@ import { colors, space } from '../../src/ui/theme';
 export default function Recepten() {
   const router = useRouter();
   const recipes = liveRecipes(useCrumbly((s) => s.recipes));
+  const hasStarterRecipes = recipes.some((r) => r.kind === 'starter');
   return (
     <Screen folio="Mijn recepten" title="Recepten" sub="Je eigen recepten, op de gram. De verhoudingen rekenen vanzelf mee.">
-      {recipes.map((r) => {
+      {(['brood', 'starter'] as const).map((kind) => {
+        const list = recipes.filter((r) => (r.kind === 'starter' ? 'starter' : 'brood') === kind);
+        if (list.length === 0) return null;
+        return (
+          <View key={kind}>
+            {hasStarterRecipes ? <Txt v="label">{kind === 'starter' ? 'Voor een starter' : 'Voor een brood'}</Txt> : null}
+            {list.map((r) => {
         const q = recipeRatios(r);
         return (
           <Pressable key={r.id} onPress={() => router.push(`/recept/${r.id}`)} accessibilityRole="button">
@@ -28,6 +35,9 @@ export default function Recepten() {
               <Txt v="note">{Math.round(q.doughWeight)} g deeg</Txt>
             </Card>
           </Pressable>
+        );
+      })}
+          </View>
         );
       })}
       {recipes.every((r) => r.isExample) ? (

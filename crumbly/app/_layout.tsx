@@ -14,6 +14,7 @@ import { supabase } from '../src/services/supabase';
 import { AanmeldScherm } from '../src/ui/AuthForm';
 import { syncNow } from '../src/services/sync';
 import { useCrumbly } from '../src/store/store';
+import { useWebViewportReset } from '../src/ui/navigation';
 import { colors } from '../src/ui/theme';
 
 function useHydrated(): boolean {
@@ -57,6 +58,7 @@ function useSyncLoop(enabled: boolean): void {
 }
 
 export default function RootLayout() {
+  useWebViewportReset();
   const [fontsLoaded] = useFonts({ YoungSerif_400Regular, Figtree_400Regular, Figtree_600SemiBold, Figtree_700Bold });
   const hydrated = useHydrated();
   const seedIfEmpty = useCrumbly((s) => s.seedIfEmpty);

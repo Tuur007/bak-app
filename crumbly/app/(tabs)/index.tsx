@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { UNSENT_OTHER_ACCOUNT_TEXT } from '../../src/domain/household';
 import { StyleSheet, View } from 'react-native';
+import { liveExtras } from '../../src/domain/extras';
 import { fmtDay, fmtDayTime, fmtLongDate, fmtTime, toDayString } from '../../src/domain/dates';
 import type { Feed } from '../../src/domain/types';
 import { activeAway, stepState, upcomingAway } from '../../src/domain/schedule';
@@ -16,6 +17,7 @@ import { StarterOverview } from '../../src/ui/StarterOverview';
 import { FeedButton, FeedOtherRatio, LocationControl, useFeedWithUndo } from '../../src/ui/StarterActions';
 import { backFromAwayWithFridge, DEFAULT_FRIDGE_FEED_DAYS } from '../../src/domain/location';
 import { PeakQuestion } from '../../src/ui/PeakQuestion';
+import { ExtraStatus } from '../../src/ui/ExtraStatus';
 import { StepCard } from '../../src/ui/StepCard';
 import { WhatsNew } from '../../src/ui/WhatsNew';
 import { Arch, Dots, Gear, useNow } from '../../src/ui/widgets';
@@ -135,21 +137,21 @@ export default function Vandaag() {
       {awayNow ? (
         <Card tone="punch">
           <Txt v="folio" style={s.onPunchMuted}>Je bent weg</Txt>
-          <Txt v="bold" style={s.onPunch}>Tot {fmtDayTime(new Date(awayNow.to), now)}.{awayNow.starterInFridge ? ` ${starter.name} rust in de koelkast.` : ''}</Txt>
+          <Txt v="bold" style={s.onPunch}>Tot {fmtDayTime(new Date(awayNow.to), now)}.{awayNow.starterInFridge ? ` ${[starter, ...liveExtras(extrasList)].map((x) => x.name).join(' en ')} rust${extraCount > 0 ? 'en' : ''} in de koelkast.` : ''}</Txt>
         </Card>
       ) : null}
 
       <WhatsNew started={!!onboarded} />
       <StarterOverview now={now} />
 
-      {backFromAwayWithFridge(starter, away, now) ? (
-        <Card tone="blush">
+      {[starter, ...liveExtras(extrasList)].filter((x) => backFromAwayWithFridge(x, away, now)).map((x) => (
+        <Card key={x.id} tone="blush">
           <Txt v="folio">Welkom terug</Txt>
-          <Txt style={s.mt}>{starter.name} staat nog in de koelkast. Haal hem eruit, voed hem en laat hem op kamertemperatuur komen.</Txt>
+          <Txt style={s.mt}>{x.name} staat nog in de koelkast. Haal hem eruit, voed hem en laat hem op kamertemperatuur komen.</Txt>
           <Gap />
-          <LocationControl starter={starter} now={now} compact />
+          <LocationControl starter={x} now={now} compact />
         </Card>
-      ) : null}
+      ))}
 
       <Arch label={extraCount > 0 ? `Klaar om te bakken? ${starter.name}` : 'Klaar om te bakken?'} title={archTitle}>
         <Dots filled={Math.min(r.streak, r.needed)} total={r.needed} />
@@ -215,6 +217,8 @@ export default function Vandaag() {
         </Card>
       )}
 
+      <ExtraStatus now={now} />
+
       {lastResult?.result ? (
         <Card tone="blush">
           <Txt v="folio">Vorige keer</Txt>
@@ -227,7 +231,7 @@ export default function Vandaag() {
           <Txt v="folio">{hadBread ? 'Volgend brood' : 'Eerste brood'}</Txt>
           <Txt style={s.mt}>
             {r.ready
-              ? `${starter.name} lijkt klaar. Kies een recept en plan je bak.`
+              ? `${starter.name} lijkt klaar. Kies een recept en plan je bak.${extraCount > 0 ? ' Je kiest zelf met welke starter je bakt.' : ''}`
               : earliest && !hadBread
                 ? `Op zijn vroegst rond ${fmtLongDate(earliest)}. Een jonge starter heeft vaak 2 tot 4 weken nodig. Dit is een schatting: jij ziet het aan ${starter.name}.`
                 : 'Plan je bak wanneer je er klaar voor bent.'}

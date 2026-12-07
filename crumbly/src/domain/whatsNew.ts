@@ -4,6 +4,16 @@ export interface Note { id: number; title: string; items: string[] }
 /** Nieuwste bovenaan, met een hoger `id`. Schrijf er pas een bij als de verandering echt live staat. */
 export const NOTES: Note[] = [
   {
+    id: 4,
+    title: 'Bakken met meerdere starters',
+    items: [
+      'Bij "Plan een bak" kies je nu met welke starter je bakt, ook met een nieuwe of gesplitste starter. De stappen met de starter (voeden, koelkast) gaan dan over die starter.',
+      'Op Vandaag staat per extra starter of hij klaar lijkt om te bakken en wanneer de volgende voeding is.',
+      'Bij een recept kies je of het voor een brood of voor een starter is.',
+      'De knoppen Sluiten en Bewaar bij een recept werken weer na het typen in een veld.',
+    ],
+  },
+  {
     id: 3,
     title: 'Nieuw in Crumbly',
     items: [

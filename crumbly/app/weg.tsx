@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useSafeBack } from '../src/ui/navigation';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { addDays, atTime, fmtDayTime, fmtTime } from '../src/domain/dates';
@@ -10,6 +11,7 @@ import { DayChips, TimeStepper, useNow } from '../src/ui/widgets';
 
 function LaterThuis() {
   const router = useRouter();
+  const goBack = useSafeBack('/');
   const now = useNow(60_000);
   const bakes = plannedBakes(useCrumbly((s) => s.bakes));
   const shift = useCrumbly((s) => s.shiftBakeForReturn);
@@ -43,13 +45,14 @@ function LaterThuis() {
         )}
         <Txt v="note" style={st.mt}>Als je later vormt, rijst het deeg langer. Kijk naar het deeg: jij beslist of het klaar is.</Txt>
       </Card>
-      <Button label="Pas de planning aan" disabled={!preview} onPress={() => { shift(bake.id, back); router.back(); }} />
+      <Button label="Pas de planning aan" disabled={!preview} onPress={() => { shift(bake.id, back); goBack(); }} />
     </>
   );
 }
 
 function MeerdereDagen() {
   const router = useRouter();
+  const goBack = useSafeBack('/');
   const now = useNow(60_000);
   const starter = useCrumbly((s) => s.starter);
   const bakes = useCrumbly((s) => s.bakes);
@@ -97,7 +100,7 @@ function MeerdereDagen() {
         onPress={() => {
           addAway({ from: from.toISOString(), to: to.toISOString(), starterInFridge: fridge, muteFeedReminders: mute });
           if (cancelHit) hit.forEach((b) => cancelBake(b.id));
-          router.back();
+          goBack();
         }}
       />
       {list.length > 0 ? (
@@ -119,9 +122,10 @@ function MeerdereDagen() {
 
 export default function Weg() {
   const router = useRouter();
+  const goBack = useSafeBack('/');
   const [mode, setMode] = useState<'uren' | 'dagen'>('uren');
   return (
-    <Screen folio="Ik ben weg" title="Even niet thuis" sub="De planning past zich aan." right={<Button small v="ghost" label="Sluiten" onPress={() => router.back()} />}>
+    <Screen folio="Ik ben weg" title="Even niet thuis" sub="De planning past zich aan." right={<Button small v="ghost" label="Sluiten" onPress={() => goBack()} />}>
       <Segmented options={[{ value: 'uren', label: 'Later thuis' }, { value: 'dagen', label: 'Meerdere dagen' }]} value={mode} onChange={setMode} />
       {mode === 'uren' ? <LaterThuis /> : <MeerdereDagen />}
       <View style={st.bottom} />

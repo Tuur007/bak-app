@@ -8,7 +8,8 @@ import { adjustForTemperature } from '../../src/domain/temperature';
 import { bakeProcess, REFRESH_RATIO } from '../../src/domain/location';
 import { stepsToCheck } from '../../src/domain/recipeDraft';
 import { earliestBakeDay } from '../../src/domain/starter';
-import type { Bake, HomeWindow, PlannedStep, ProcessStep } from '../../src/domain/types';
+import { feedsOfExtra, liveExtras } from '../../src/domain/extras';
+import type { Bake, Feed, HomeWindow, PlannedStep, ProcessStep, Starter } from '../../src/domain/types';
 import { liveRecipes, plannedBakes, useCrumbly } from '../../src/store/store';
 import { Button, Card, Chip, Gap, Row, Screen, Txt } from '../../src/ui/kit';
 import { colors, space } from '../../src/ui/theme';
@@ -132,9 +133,7 @@ function defaultEnd(process: ProcessStep[], windows: HomeWindow[], now: Date): D
 }
 
 /** Is de starter op de bakdag waarschijnlijk klaar? Een schatting op basis van zijn recente verdubbelingen. */
-function StarterOnBakeDay({ end, now, refreshDays }: { end: Date; now: Date; refreshDays: number }) {
-  const starter = useCrumbly((s) => s.starter);
-  const feeds = useCrumbly((s) => s.feeds);
+function StarterOnBakeDay({ starter, feeds, end, now, refreshDays }: { starter: Starter | null; feeds: Feed[]; end: Date; now: Date; refreshDays: number }) {
   if (!starter) return null;
   const earliest = earliestBakeDay(starter, feeds, now);
   const fridge = starter.location === 'koelkast';
@@ -158,12 +157,21 @@ function StarterOnBakeDay({ end, now, refreshDays }: { end: Date; now: Date; ref
 function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: () => void }) {
   const router = useRouter();
   const now = useNow(60_000);
-  const recipes = liveRecipes(useCrumbly((s) => s.recipes));
+  const recipes = liveRecipes(useCrumbly((s) => s.recipes)).filter((r) => r.kind !== 'starter');
   const windows = useCrumbly((s) => s.settings.homeWindows);
   const planBake = useCrumbly((s) => s.planBake);
   const settings = useCrumbly((s) => s.settings);
   const updateSettings = useCrumbly((s) => s.updateSettings);
-  const starter = useCrumbly((s) => s.starter);
+  const firstStarter = useCrumbly((s) => s.starter);
+  const firstFeeds = useCrumbly((s) => s.feeds);
+  const extrasRaw = useCrumbly((s) => s.extras);
+  const extraFeedsRaw = useCrumbly((s) => s.extraFeeds);
+  const extras = liveExtras(extrasRaw);
+  // Met welke starter bak je? Standaard de eerste; met extra starters kies je hier.
+  const [starterId, setStarterId] = useState<string | undefined>(undefined);
+  const starter = (starterId ? extras.find((e) => e.id === starterId) : undefined) ?? firstStarter;
+  const isExtra = !!starter && starter.id !== firstStarter?.id;
+  const starterFeeds = starter && isExtra ? feedsOfExtra(extraFeedsRaw, starter.id) : firstFeeds;
   const [recipeId, setRecipeId] = useState<string | undefined>(initialRecipe ?? recipes[0]?.id);
   const recipe = recipes.find((r) => r.id === recipeId) ?? recipes[0];
   const [end, setEnd] = useState<Date>(() => defaultEnd(recipe?.process ?? [], windows, new Date()));
@@ -208,6 +216,16 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
 
   return (
     <>
+      {extras.length > 0 && firstStarter ? (
+        <>
+          <Txt v="label">Met welke starter bak je?</Txt>
+          <Row style={p.wrap}>
+            {[firstStarter, ...extras].map((x) => (
+              <Chip key={x.id} label={x.name} on={x.id === starter?.id} onPress={() => { setStarterId(x.id === firstStarter.id ? undefined : x.id); setRefreshDays(0); }} />
+            ))}
+          </Row>
+        </>
+      ) : null}
       <Txt v="label">Recept</Txt>
       <Row style={p.wrap}>
         {recipes.map((r) => (
@@ -285,7 +303,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
         {msg ? <Txt v="note" style={p.mt}>{msg}</Txt> : null}
       </Card>
 
-      {starter ? <StarterOnBakeDay end={end} now={now} refreshDays={inFridge ? refreshDays : 0} /> : null}
+      {starter ? <StarterOnBakeDay starter={starter} feeds={starterFeeds} end={end} now={now} refreshDays={inFridge ? refreshDays : 0} /> : null}
 
       <Card style={p.list}>
         {steps.filter((s) => s.kind === 'hand').map((s) => (
@@ -296,7 +314,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
           </View>
         ))}
       </Card>
-      <Button label="Plan deze bak" disabled={tooEarly} onPress={() => { if (kitchen !== undefined) updateSettings({ kitchenTempC: kitchen }); if (planBake(recipe.id, end, kitchen, inFridge ? refreshDays : 0)) onDone(); }} />
+      <Button label="Plan deze bak" disabled={tooEarly} onPress={() => { if (kitchen !== undefined) updateSettings({ kitchenTempC: kitchen }); if (planBake(recipe.id, end, kitchen, inFridge ? refreshDays : 0, isExtra ? starter?.id : undefined)) onDone(); }} />
       <Button v="ghost" label="Werkwijze en tijden aanpassen" onPress={() => router.push(`/recept/${recipe.id}`)} />
     </>
   );
