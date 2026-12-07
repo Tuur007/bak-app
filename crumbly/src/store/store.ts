@@ -249,16 +249,21 @@ export const useCrumbly = create<CrumblyState>()(
             touch(s, t.kind, t.st.id);
           }),
 
+        // "Ik ben weg" met de koelkast: bij vertrek gaat elke starter (de eerste en de extra's) in de koelkast, tenzij je dat zelf al deed.
         ensureAwayFridge: (now = new Date()) => {
           const st = get().starter;
-          if (!st) return;
-          const patch = awayFridgeMove(st, get().away, now);
-          if (!patch) return;
-          set((s) => {
-            if (!s.starter) return;
-            Object.assign(s.starter, patch, { updatedAt: nowIso() });
-            touch(s, 'starter', s.starter.id);
-          });
+          const away = get().away;
+          const targets = [...(st ? [st] : []), ...liveExtras(get().extras)];
+          for (const x of targets) {
+            const patch = awayFridgeMove(x, away, now);
+            if (!patch) continue;
+            set((s) => {
+              const t = findStarter(s, x.id);
+              if (!t) return;
+              Object.assign(t.st, patch, { updatedAt: nowIso() });
+              touch(s, t.kind, t.st.id);
+            });
+          }
         },
 
         markPeak: (at = new Date(), starterId) =>

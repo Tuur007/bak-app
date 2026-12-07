@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { UNSENT_OTHER_ACCOUNT_TEXT } from '../../src/domain/household';
 import { StyleSheet, View } from 'react-native';
+import { liveExtras } from '../../src/domain/extras';
 import { fmtDay, fmtDayTime, fmtLongDate, fmtTime, toDayString } from '../../src/domain/dates';
 import type { Feed } from '../../src/domain/types';
 import { activeAway, stepState, upcomingAway } from '../../src/domain/schedule';
@@ -136,21 +137,21 @@ export default function Vandaag() {
       {awayNow ? (
         <Card tone="punch">
           <Txt v="folio" style={s.onPunchMuted}>Je bent weg</Txt>
-          <Txt v="bold" style={s.onPunch}>Tot {fmtDayTime(new Date(awayNow.to), now)}.{awayNow.starterInFridge ? ` ${starter.name} rust in de koelkast.` : ''}</Txt>
+          <Txt v="bold" style={s.onPunch}>Tot {fmtDayTime(new Date(awayNow.to), now)}.{awayNow.starterInFridge ? ` ${[starter, ...liveExtras(extrasList)].map((x) => x.name).join(' en ')} rust${extraCount > 0 ? 'en' : ''} in de koelkast.` : ''}</Txt>
         </Card>
       ) : null}
 
       <WhatsNew started={!!onboarded} />
       <StarterOverview now={now} />
 
-      {backFromAwayWithFridge(starter, away, now) ? (
-        <Card tone="blush">
+      {[starter, ...liveExtras(extrasList)].filter((x) => backFromAwayWithFridge(x, away, now)).map((x) => (
+        <Card key={x.id} tone="blush">
           <Txt v="folio">Welkom terug</Txt>
-          <Txt style={s.mt}>{starter.name} staat nog in de koelkast. Haal hem eruit, voed hem en laat hem op kamertemperatuur komen.</Txt>
+          <Txt style={s.mt}>{x.name} staat nog in de koelkast. Haal hem eruit, voed hem en laat hem op kamertemperatuur komen.</Txt>
           <Gap />
-          <LocationControl starter={starter} now={now} compact />
+          <LocationControl starter={x} now={now} compact />
         </Card>
-      ) : null}
+      ))}
 
       <Arch label={extraCount > 0 ? `Klaar om te bakken? ${starter.name}` : 'Klaar om te bakken?'} title={archTitle}>
         <Dots filled={Math.min(r.streak, r.needed)} total={r.needed} />
