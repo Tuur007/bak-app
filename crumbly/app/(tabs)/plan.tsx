@@ -15,6 +15,7 @@ import { Button, Card, Chip, Gap, Row, Screen, Txt } from '../../src/ui/kit';
 import { colors, space } from '../../src/ui/theme';
 import { useAlarmState } from '../../src/services/alarmState';
 import { StepCard } from '../../src/ui/StepCard';
+import { StepParts } from '../../src/ui/StepParts';
 import { Bell, DayChips, TimeStepper, useNow, useWakeLock } from '../../src/ui/widgets';
 
 function StepRow({ bake, step, now, current }: { bake: Bake; step: PlannedStep; now: Date; current: boolean }) {
@@ -25,6 +26,7 @@ function StepRow({ bake, step, now, current }: { bake: Bake; step: PlannedStep; 
   const at = new Date(step.startAt);
   const done = !!step.doneAt;
   return (
+    <View>
     <View style={[p.step, current && p.stepNow]}>
       <Pressable style={p.stepMain} onPress={() => setStepDone(bake.id, step.id, !done)} accessibilityRole="checkbox" accessibilityState={{ checked: done }}>
         <View style={[p.check, done && p.checkOn]} />
@@ -38,6 +40,8 @@ function StepRow({ bake, step, now, current }: { bake: Bake; step: PlannedStep; 
         </View>
       </Pressable>
       {step.kind === 'hand' && !done ? <Bell on={step.alarm} muted={alarmOk === false} onPress={() => setStepAlarm(bake.id, step.id, !step.alarm)} /> : null}
+    </View>
+    {!done ? <View style={p.parts}><StepParts bakeId={bake.id} step={step} /></View> : null}
     </View>
   );
 }
@@ -350,6 +354,7 @@ export default function Plan() {
 const p = StyleSheet.create({
   flex: { flex: 1 },
   wrap: { flexWrap: 'wrap', gap: 0 },
+  parts: { paddingLeft: space(4), paddingRight: space(1), paddingBottom: space(1), borderBottomWidth: 1, borderBottomColor: colors.line },
   mb: { marginBottom: space(1) },
   mt: { marginTop: space(1) },
   count: { fontSize: 48, lineHeight: 56, marginVertical: space(1) },

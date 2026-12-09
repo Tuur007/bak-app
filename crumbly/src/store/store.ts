@@ -76,6 +76,8 @@ export interface CrumblyState {
   finishWait: (bakeId: string, stepId: string) => void;
   setStepDone: (bakeId: string, stepId: string, done: boolean) => void;
   setStepAlarm: (bakeId: string, stepId: string, alarm: boolean) => void;
+  /** Vinkt één handeling binnen een stap af (of weer uit). */
+  setPartDone: (bakeId: string, stepId: string, index: number, done: boolean) => void;
   delayBake: (bakeId: string, minutes: number) => void;
   shiftBakeForReturn: (bakeId: string, returnAt: Date) => number;
   cancelBake: (bakeId: string) => void;
@@ -395,6 +397,15 @@ export const useCrumbly = create<CrumblyState>()(
         startBakeNow: (bakeId) => withBake(bakeId, (b) => { b.steps = startNow(b.steps, new Date()); }),
 
         finishWait: (bakeId, stepId) => withBake(bakeId, (b) => { b.steps = finishWaitNow(b.steps, stepId, new Date()); }),
+
+        setPartDone: (bakeId, stepId, index, done) =>
+          withBake(bakeId, (b) => {
+            const st = b.steps.find((x) => x.id === stepId);
+            if (!st) return;
+            const set = new Set(st.partsDone ?? []);
+            if (done) set.add(index); else set.delete(index);
+            st.partsDone = [...set].sort((a, c) => a - c);
+          }),
 
         setStepAlarm: (bakeId, stepId, alarm) =>
           withBake(bakeId, (b) => {

@@ -24,6 +24,8 @@ export interface ParsedRecipe {
   notes: string[];
   /** "Bulk 4 uur bij 24 °C": de temperatuur waarbij de tijden van het recept gelden. */
   refTempC?: number;
+  /** De ingeplakte tekst, volledig en ongewijzigd (om terug te kijken). */
+  sourceText: string;
 }
 
 const NUM = '(\\d+(?:[.,]\\d+)?)';
@@ -295,6 +297,8 @@ function buildSteps(text: string): Built {
   let bulkFolds = 0;
   const hand = (name: string, minutes: number, work: number, extra: Partial<ProcessStep> = {}): ProcessStep =>
     ({ id: newId(), name: stepName(name), minutes, kind: 'hand', workMinutes: work, alarm: true, ...extra });
+  // De volledige tekst van een handeling: een zin met punt, zonder verwijzingen ("zie blz. 71").
+  const part = (t: string): string => `${tidy(t).replace(/[.;,]\s*$/, '')}.`;
 
   for (const para of paragraphs(text)) {
     const paraStart = process.length;
@@ -338,7 +342,7 @@ function buildSteps(text: string): Built {
       const fb = foldsInBulk(clean);
       if (fb) {
         for (let i = 1; i <= fb.times; i++) {
-          process.push(hand(`${fb.what} (${i} van ${fb.times})`, fb.every, 5, i === 1 ? { check: `Vouwen tijdens de bulk uit "${clean.replace(/[.;]\s*$/, '')}": controleer het aantal en de tijd ertussen.` } : {}));
+          process.push(hand(`${fb.what} (${i} van ${fb.times})`, fb.every, 5, i === 1 ? { parts: [part(clean)], check: `Vouwen tijdens de bulk uit "${clean.replace(/[.;]\s*$/, '')}": controleer het aantal en de tijd ertussen.` } : {}));
         }
         process.push({ id: newId(), name: 'Bulk verder laten rijzen', minutes: fb.bulk - fb.times * fb.every, kind: 'wacht', tempSensitive: true, alarm: false });
         if (durationMinutes(fb.bulkName)?.range) ranges++;
@@ -352,7 +356,7 @@ function buildSteps(text: string): Built {
         repeats++;
         blockStart = process.length;
         for (let i = 1; i <= r.times; i++) {
-          process.push(hand(`${r.name} (${i} van ${r.times})`, r.every, 5, { check: `Herhaling uit "${clean.replace(/[.;,]\s*$/, '')}": controleer het aantal en de tijd ertussen.` }));
+          process.push(hand(`${r.name} (${i} van ${r.times})`, r.every, 5, { parts: i === 1 ? [part(clean)] : undefined, check: `Herhaling uit "${clean.replace(/[.;,]\s*$/, '')}": controleer het aantal en de tijd ertussen.` }));
         }
         open = null;
         continue;
@@ -370,8 +374,8 @@ function buildSteps(text: string): Built {
         const waitsNoTime = !d && !preheat && WAIT_NO_TIME.test(piece);
         if (!d && !preheat && !waitsNoTime) {
           // Handeling zonder tijd: bij de open handstap van deze alinea, anders een nieuwe (met wekker).
-          if (open) continue;
-          const st = hand(piece, 5, 5);
+          if (open) { open.step.parts = [...(open.step.parts ?? [part(open.step.name)]), part(piece)]; continue; }
+          const st = hand(piece, 5, 5, { parts: [part(piece)] });
           process.push(st);
           if (para.numbered === false) blockStart = process.length - 1;
           open = { step: st, sentence: si, preheat: false };
@@ -379,8 +383,8 @@ function buildSteps(text: string): Built {
           continue;
         }
         if (preheat) {
-          if (open?.preheat) continue;
-          const st = hand(piece, PREHEAT_MINUTES, 5, { check: `Geen tijd in het recept voor het voorverwarmen: ik zette ${PREHEAT_MINUTES} minuten. Met een gietijzeren pan erin duurt het vaak langer.` });
+          if (open?.preheat) { open.step.parts = [...(open.step.parts ?? []), part(piece)]; continue; }
+          const st = hand(piece, PREHEAT_MINUTES, 5, { parts: [part(piece)], check: `Geen tijd in het recept voor het voorverwarmen: ik zette ${PREHEAT_MINUTES} minuten. Met een gietijzeren pan erin duurt het vaak langer.` });
           process.push(st);
           open = { step: st, sentence: si, preheat: true };
           preheats++;
@@ -388,7 +392,7 @@ function buildSteps(text: string): Built {
         }
         if (waitsNoTime) {
           waitsWithoutTime++;
-          process.push({ id: newId(), name: stepName(piece), minutes: 60, kind: 'wacht', tempSensitive: /(rijs|rijz|rust|bulk|ferment|\brise|\bproof)/i.test(piece) && !/koelkast|fridge|refrigerat|retard/i.test(piece) ? true : undefined, alarm: false, check: 'Geen tijd in het recept: vul zelf in hoe lang dit duurt (ik zette 1 uur).' });
+          process.push({ id: newId(), name: stepName(piece), minutes: 60, kind: 'wacht', tempSensitive: /(rijs|rijz|rust|bulk|ferment|\brise|\bproof)/i.test(piece) && !/koelkast|fridge|refrigerat|retard/i.test(piece) ? true : undefined, alarm: false, parts: [part(piece)], check: 'Geen tijd in het recept: vul zelf in hoe lang dit duurt (ik zette 1 uur).' });
           open = null;
           continue;
         }
@@ -403,7 +407,7 @@ function buildSteps(text: string): Built {
           // "Zet de pan in de oven en bak 15 minuten": één handstap met die tijd.
           const upTo = clean.indexOf(raw.trim());
           const mergedName = upTo >= 0 ? clean.slice(0, upTo + raw.trim().length) : `${open.step.name} ${raw.trim()}`;
-          const merged = hand(mergedName, minutes, Math.min(minutes, /bak|oven/i.test(piece) ? 5 : 10), check ? { check } : {});
+          const merged = hand(mergedName, minutes, Math.min(minutes, /bak|oven/i.test(piece) ? 5 : 10), { parts: [...(open.step.parts ?? [part(open.step.name)]), part(piece)], ...(check ? { check } : {}) });
           process[process.length - 1] = merged;
           estimated--;
           open = null;
@@ -418,6 +422,7 @@ function buildSteps(text: string): Built {
           workMinutes: kind === 'hand' ? Math.min(minutes, /bak|oven/i.test(piece) ? 5 : 10) : undefined,
           tempSensitive: tempSensitive || undefined,
           alarm: kind === 'hand',
+          parts: [part(piece)],
           ...(check ? { check } : {}),
         });
         if (kind === 'hand' && !para.numbered) blockStart = process.length - 1;
@@ -516,5 +521,5 @@ export function parseRecipeText(input: string): ParsedRecipe {
   warnings.push(...built.warnings);
   const process = built.process;
   const refTempC = findRefTemp(stepText);
-  return { name, flours, waterG, starterG, starterHydration, saltG, process, warnings: Array.from(new Set(warnings)), ignored, notes: built.notes, ...(refTempC !== undefined ? { refTempC } : {}) };
+  return { sourceText: input.trim().slice(0, 20000), name, flours, waterG, starterG, starterHydration, saltG, process, warnings: Array.from(new Set(warnings)), ignored, notes: built.notes, ...(refTempC !== undefined ? { refTempC } : {}) };
 }
