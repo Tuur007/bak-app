@@ -62,6 +62,7 @@ export default function ReceptBewerken() {
   const [target, setTarget] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showSteps, setShowSteps] = useState(!!draft);
+  const [showSource, setShowSource] = useState(false);
   const [draftInfo] = useState(() => (draft ? { warnings: draft.warnings, ignored: draft.ignored } : null));
   // Het concept is overgenomen: wissen zodat een volgend "nieuw recept" niet opnieuw het concept toont.
   useEffect(() => () => clearRecipeDraft(), []);
@@ -179,6 +180,18 @@ export default function ReceptBewerken() {
         ) : null}
       </Card>
 
+      {r.sourceText ? (
+        <Card>
+          <Pressable onPress={() => setShowSource(!showSource)} accessibilityRole="button" style={s.stepsHead}>
+            <View style={s.flex}>
+              <Txt v="folio">Volledige tekst van het recept</Txt>
+              <Txt v="note">Zoals je hem plakte, niets weggelaten.</Txt>
+            </View>
+            <Txt v="bold" style={s.link}>{showSource ? 'Sluiten' : 'Lezen'}</Txt>
+          </Pressable>
+          {showSource ? <Txt style={s.mtNote}>{r.sourceText}</Txt> : null}
+        </Card>
+      ) : null}
       <Field label="Notities" value={r.notes ?? ''} onChange={(v) => patch({ notes: v })} multiline placeholder="Wat je wil onthouden bij dit recept" />
       <Gap />
       {r.kind === 'starter' ? null : <Button label="Bewaar en plan deze bak" onPress={() => save(true)} />}

@@ -5,6 +5,7 @@ import { isDoughRise, stepHeadline } from '../domain/schedule';
 import type { Bake } from '../domain/types';
 import { useCrumbly } from '../store/store';
 import { Button, Card, Gap, Row, Txt } from './kit';
+import { StepParts } from './StepParts';
 import { colors, space } from './theme';
 
 /** De eerstvolgende stap van een bak: nu, wachten (met "is het deeg klaar?") of volgende. */
@@ -30,6 +31,7 @@ export function StepCard({ bake, now, showName, showPlanLink }: { bake: Bake; no
       <Txt v="folio" style={loud ? c.onPunchMuted : undefined}>{h.label}{showName ? ` · ${bake.recipeName}` : ''}</Txt>
       <Txt v="h2" style={[c.mt, light]}>{h.title}</Txt>
       {h.label !== 'Nu' && h.msUntil !== null && h.msUntil > 0 && h.msUntil < 6 * 3600_000 ? <Txt v="note" style={[c.mt, light]}>Nog te gaan</Txt> : null}
+      <StepParts bakeId={bake.id} step={step} light={loud} />
       <Txt v="title" style={[c.count, light]}>{count}</Txt>
       {h.waiting && h.at ? <Txt v="note" style={c.mb}>{h.nextName ? `Daarna: ${h.nextName.toLowerCase()}, gepland om ${fmtTime(h.at)}.` : `Gepland tot ${fmtTime(h.at)}.`}</Txt> : null}
 

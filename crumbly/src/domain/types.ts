@@ -97,6 +97,8 @@ export interface ProcessStep {
    */
   starterAction?: 'uit-koelkast' | 'voeden' | 'in-koelkast';
   feedRatio?: string;
+  /** De volledige tekst van deze stap uit het recept, één regel per handeling (de naam is ingekort). Elke handeling vink je apart af. */
+  parts?: string[];
 }
 
 export interface Recipe {
@@ -116,11 +118,15 @@ export interface Recipe {
   isExample?: boolean;
   /** Een recept voor een brood (standaard) of voor een starter (bv. een nieuwe starter maken). */
   kind?: 'brood' | 'starter';
+  /** De tekst waaruit dit recept gemaakt is, volledig en ongewijzigd. */
+  sourceText?: string;
   updatedAt: string;
   deletedAt?: string;
 }
 
 export interface PlannedStep extends ProcessStep {
+  /** Welke handelingen uit `parts` al afgevinkt zijn (hun nummer). */
+  partsDone?: number[];
   startAt: string;
   doneAt?: string;
   /** Zoveel minuten schoof het schema vroeger toen je deze stap afvinkte voor de geplande tijd (voor ongedaan maken). */

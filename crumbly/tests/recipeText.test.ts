@@ -416,3 +416,27 @@ test('bakkerspercentages zonder gram krijgen een eigen uitleg', () => {
   const r = parseRecipeText('Ingredients\nBread flour 100%\nWater 70%\nLevain 20%\nSalt 2%\nInstructions\nMix. Rest 1 hour. Bake 45 minutes.');
   assert.ok(r.warnings.some((w) => w.includes('bakkerspercentages')));
 });
+
+test('de volledige tekst blijft behouden: elke handeling staat in de parts van een stap en de bron staat erbij', () => {
+  const text = `Rustiek zuurdesembrood
+
+Ingrediënten
+500 g bloem
+350 g water
+100 g starter
+10 g zout
+
+Bereiding
+1. Meng de bloem en het water in een grote kom en roer tot er geen droge plekken meer zijn. Dek af met een vochtige doek. Laat 30 minuten rusten.
+2. Voeg de starter en het zout toe en kneed het deeg een paar minuten door. Vorm er een bol van en leg hem in een ingevette kom.
+3. Laat het deeg 4 uur rijzen bij kamertemperatuur.
+4. Vorm het deeg tot een bâtard en leg hem in een mandje. Zet het mandje afgedekt een nacht in de koelkast.`;
+  const r = parseRecipeText(text);
+  assert.equal(r.sourceText, text);
+  const all = r.process.flatMap((s) => s.parts ?? []).join(' ').toLowerCase();
+  for (const zin of ['roer tot er geen droge plekken meer zijn', 'dek af met een vochtige doek', 'laat 30 minuten rusten', 'voeg de starter en het zout toe', 'kneed het deeg een paar minuten door', 'vorm er een bol van', 'leg hem in een ingevette kom', 'laat het deeg 4 uur rijzen', 'vorm het deeg tot een bâtard', 'zet het mandje afgedekt een nacht in de koelkast']) {
+    assert.ok(all.includes(zin), `ontbreekt: ${zin}`);
+  }
+  const meng = r.process.find((s) => /meng de bloem/i.test(s.name));
+  assert.ok(meng && (meng.parts?.length ?? 0) >= 2, 'handelingen van één stap staan los in parts');
+});

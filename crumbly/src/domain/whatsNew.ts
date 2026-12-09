@@ -4,6 +4,14 @@ export interface Note { id: number; title: string; items: string[] }
 /** Nieuwste bovenaan, met een hoger `id`. Schrijf er pas een bij als de verandering echt live staat. */
 export const NOTES: Note[] = [
   {
+    id: 5,
+    title: 'Een recept neemt nu alle tekst over',
+    items: [
+      'Een recept uit een link of geplakte tekst bewaart de volledige tekst. Onder het recept kun je ze altijd teruglezen.',
+      'Elke stap toont zijn volledige tekst. Staan er meerdere handelingen in één stap, dan vink je ze elk apart af, in het bakplan en op Vandaag.',
+    ],
+  },
+  {
     id: 4,
     title: 'Bakken met meerdere starters',
     items: [

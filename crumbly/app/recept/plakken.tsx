@@ -51,6 +51,7 @@ export default function ReceptPlakken() {
         starterHydration: parsed.starterHydration,
         saltG: parsed.saltG,
         process: parsed.process,
+        sourceText: parsed.sourceText,
         ...(parsed.refTempC !== undefined ? { refTempC: parsed.refTempC } : {}),
         ...(parsed.notes.length > 0 ? { notes: parsed.notes.join('\n') } : {}),
         updatedAt: new Date().toISOString(),
