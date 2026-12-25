@@ -97,6 +97,10 @@ export interface ProcessStep {
    */
   starterAction?: 'uit-koelkast' | 'voeden' | 'in-koelkast';
   feedRatio?: string;
+  /** "Een nachtje": deze stap hoort van de avond tot de ochtend te lopen. De planner zoekt daar een uur voor. */
+  overnight?: boolean;
+  /** Deze voeding mag met een koude starter: staat hij in de koelkast, dan komt er geen 2 uur opwarmen voor. */
+  feedCold?: boolean;
   /** De volledige tekst van deze stap uit het recept, één regel per handeling (de naam is ingekort). Elke handeling vink je apart af. */
   parts?: string[];
 }

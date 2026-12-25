@@ -148,12 +148,23 @@ export function keepForNextWeekStep(name: string): ProcessStep {
   return { id: 'bewaar-volgende-week', name: `Neem wat je nodig hebt voor het deeg. Bewaar een theelepel van ${name}, voed die ${KEEP_RATIO} en zet hem na 2 uur in de koelkast`, minutes: 5, kind: 'hand', workMinutes: 5, alarm: false, starterAction: 'voeden', feedRatio: KEEP_RATIO };
 }
 
+/** Begint dit recept met een voeding die ook met een koude starter mag? */
+export function feedsCold(process: ProcessStep[]): boolean {
+  return process[0]?.starterAction === 'voeden' && !!process[0].feedCold;
+}
+
 /**
  * Het bakschema voor deze starter: met de koelkaststap ervoor als hij in de koelkast staat, en eventueel een paar
  * dagen opfrissen daarvoor (enkel voor een starter in de koelkast).
  */
 export function bakeProcess(process: ProcessStep[], starter: Starter | null, refreshDays = 0): ProcessStep[] {
   if (starter?.location !== 'koelkast') return process;
+  // Een recept dat de starter 's morgens zelf voedt, koud uit de koelkast: geen 2 uur opwarmen, en wat je na die
+  // voeding overhoudt is meteen je starter voor volgende keer.
+  if (feedsCold(process)) {
+    const out: ProcessStep = { ...fridgeOutStep(starter.name), name: `${starter.name} uit de koelkast halen`, minutes: 5 };
+    return [...(refreshDays > 0 ? refreshSteps(starter.name, refreshDays) : []), out, ...process];
+  }
   if (refreshDays > 0) return [...refreshSteps(starter.name, refreshDays), fridgeOutStep(starter.name), keepForNextWeekStep(starter.name), ...process];
   return [fridgeOutStep(starter.name), ...process];
 }

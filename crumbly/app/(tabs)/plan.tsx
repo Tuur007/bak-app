@@ -3,17 +3,19 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { fmtDay, fmtDayTime, fmtDuration, fmtLongDate, fmtTime, sameDay } from '../../src/domain/dates';
 import { formatPct, recipeRatios } from '../../src/domain/ratios';
-import { endOf, findFittingEnd, homeConflicts, planBackward, stepState, totalMinutes, workMinutes } from '../../src/domain/schedule';
+import { endOf, findFittingEnd, homeConflicts, nightMisses, planBackward, stepState, suggestEnd, workMinutes } from '../../src/domain/schedule';
 import { adjustForTemperature } from '../../src/domain/temperature';
-import { bakeProcess, REFRESH_RATIO } from '../../src/domain/location';
+import { bakeProcess, feedsCold, REFRESH_RATIO } from '../../src/domain/location';
 import { stepsToCheck } from '../../src/domain/recipeDraft';
+import { lastBakedRecipeId } from '../../src/domain/recipeChoice';
 import { earliestBakeDay } from '../../src/domain/starter';
 import { feedsOfExtra, liveExtras } from '../../src/domain/extras';
-import type { Bake, Feed, HomeWindow, PlannedStep, ProcessStep, Starter } from '../../src/domain/types';
+import type { Bake, Feed, PlannedStep, ProcessStep, Recipe, Starter } from '../../src/domain/types';
 import { liveRecipes, plannedBakes, useCrumbly } from '../../src/store/store';
 import { Button, Card, Chip, Gap, Row, Screen, Txt } from '../../src/ui/kit';
 import { colors, space } from '../../src/ui/theme';
 import { useAlarmState } from '../../src/services/alarmState';
+import { RecipeChoice } from '../../src/ui/RecipeChoice';
 import { StepCard } from '../../src/ui/StepCard';
 import { StepParts } from '../../src/ui/StepParts';
 import { Bell, DayChips, TimeStepper, useNow, useWakeLock } from '../../src/ui/widgets';
@@ -126,16 +128,6 @@ function ActiveBake({ bake, now }: { bake: Bake; now: Date }) {
   );
 }
 
-/** Eerste middag (12:00) waarop het brood klaar kan zijn; met thuis-momenten het eerste dat past. */
-function defaultEnd(process: ProcessStep[], windows: HomeWindow[], now: Date): Date {
-  const earliest = new Date(now.getTime() + (totalMinutes(process) + 30) * 60_000);
-  const noon = new Date(earliest);
-  noon.setHours(12, 0, 0, 0);
-  if (noon.getTime() < earliest.getTime()) noon.setDate(noon.getDate() + 1);
-  if (windows.length === 0) return noon;
-  return findFittingEnd(process, noon, windows, now) ?? noon;
-}
-
 /** Is de starter op de bakdag waarschijnlijk klaar? Een schatting op basis van zijn recente verdubbelingen. */
 function StarterOnBakeDay({ starter, feeds, end, now, refreshDays }: { starter: Starter | null; feeds: Feed[]; end: Date; now: Date; refreshDays: number }) {
   if (!starter) return null;
@@ -161,7 +153,9 @@ function StarterOnBakeDay({ starter, feeds, end, now, refreshDays }: { starter: 
 function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: () => void }) {
   const router = useRouter();
   const now = useNow(60_000);
-  const recipes = liveRecipes(useCrumbly((s) => s.recipes)).filter((r) => r.kind !== 'starter');
+  const allRecipes = useCrumbly((s) => s.recipes);
+  const recipes = useMemo(() => liveRecipes(allRecipes).filter((r) => r.kind !== 'starter'), [allRecipes]);
+  const bakes = useCrumbly((s) => s.bakes);
   const windows = useCrumbly((s) => s.settings.homeWindows);
   const planBake = useCrumbly((s) => s.planBake);
   const settings = useCrumbly((s) => s.settings);
@@ -176,22 +170,41 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
   const starter = (starterId ? extras.find((e) => e.id === starterId) : undefined) ?? firstStarter;
   const isExtra = !!starter && starter.id !== firstStarter?.id;
   const starterFeeds = starter && isExtra ? feedsOfExtra(extraFeedsRaw, starter.id) : firstFeeds;
-  const [recipeId, setRecipeId] = useState<string | undefined>(initialRecipe ?? recipes[0]?.id);
+  const [recipeId, setRecipeId] = useState<string | undefined>(() => initialRecipe ?? lastBakedRecipeId(bakes, recipes) ?? recipes[0]?.id);
   const recipe = recipes.find((r) => r.id === recipeId) ?? recipes[0];
-  const [end, setEnd] = useState<Date>(() => defaultEnd(recipe?.process ?? [], windows, new Date()));
   const [msg, setMsg] = useState('');
   const [tempC, setTempC] = useState<number | undefined>(undefined);
   // Starter in de koelkast: enkel op de bakdag uithalen (0), of een paar dagen opfrissen ervoor.
   const [refreshDays, setRefreshDays] = useState(0);
   const inFridge = starter?.location === 'koelkast';
 
+  // Het volledige schema van een recept: met de keukentemperatuur en de koelkaststap van de gekozen starter.
+  const kitchenFor = (r: Recipe): number | undefined => (r.refTempC === undefined ? undefined : tempC ?? settings.kitchenTempC ?? r.refTempC);
+  const processFor = (r: Recipe): ProcessStep[] =>
+    bakeProcess(adjustForTemperature(r.process, r.refTempC, kitchenFor(r), settings.tempDoubling).process, starter, inFridge ? refreshDays : 0);
+  const [end, setEnd] = useState<Date>(() => (recipe ? suggestEnd(processFor(recipe), windows, new Date()) : new Date()));
+  // Per recept een voorstel (wanneer begin je, wanneer is het klaar), om te kunnen kiezen.
+  const minute = Math.floor(now.getTime() / (15 * 60_000));
+  const choices = useMemo(
+    () => recipes.map((r) => { const pr = processFor(r); return { recipe: r, steps: planBackward(pr, suggestEnd(pr, windows, new Date())) }; }),
+    [recipes, windows, starter, inFridge, refreshDays, tempC, settings.kitchenTempC, settings.tempDoubling, minute], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  // Een ander recept duurt anders: zoek dan een nieuw einduur in plaats van het oude te houden.
+  const chooseRecipe = (id: string): void => {
+    const r = recipes.find((x) => x.id === id);
+    if (!r || id === recipeId) return;
+    setRecipeId(id);
+    setEnd(suggestEnd(processFor(r), windows, new Date()));
+    setMsg('');
+  };
+
   useEffect(() => {
-    if (initialRecipe) setRecipeId(initialRecipe);
-  }, [initialRecipe]);
+    if (initialRecipe) chooseRecipe(initialRecipe);
+  }, [initialRecipe]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keukentemperatuur: enkel als het recept zegt bij hoeveel graden zijn tijden gelden.
   const refTemp = recipe?.refTempC;
-  const kitchen = refTemp === undefined ? undefined : tempC ?? settings.kitchenTempC ?? refTemp;
+  const kitchen = recipe ? kitchenFor(recipe) : undefined;
   const adjusted = useMemo(
     () => (recipe ? adjustForTemperature(recipe.process, recipe.refTempC, kitchen, settings.tempDoubling) : null),
     [recipe, kitchen, settings.tempDoubling],
@@ -202,7 +215,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
   // Opfrissen maakt het schema dagen langer: valt het begin dan in het verleden, kies het eerste moment dat wel kan.
   useEffect(() => {
     const first = planBackward(process, end)[0];
-    if (first && new Date(first.startAt).getTime() < Date.now() - 5 * 60_000) setEnd(defaultEnd(process, windows, new Date()));
+    if (first && new Date(first.startAt).getTime() < Date.now() - 5 * 60_000) setEnd(suggestEnd(process, windows, new Date()));
   }, [refreshDays]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!recipe) {
     return (
@@ -216,6 +229,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
   const start = steps[0] ? new Date(steps[0].startAt) : end;
   const tooEarly = start.getTime() < now.getTime() - 5 * 60_000;
   const conflicts = homeConflicts(steps, windows);
+  const nights = nightMisses(steps);
   const q = recipeRatios(recipe);
 
   return (
@@ -230,13 +244,9 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
           </Row>
         </>
       ) : null}
-      <Txt v="label">Recept</Txt>
-      <Row style={p.wrap}>
-        {recipes.map((r) => (
-          <Chip key={r.id} label={r.name || 'Naamloos'} on={r.id === recipe.id} onPress={() => setRecipeId(r.id)} />
-        ))}
-      </Row>
-      <Txt v="note" style={p.mb}>Hydratatie {formatPct(q.hydration)} · duurt {fmtDuration(totalMinutes(adjusted?.process ?? recipe.process))}</Txt>
+      <Txt v="label">Welk recept volg je?</Txt>
+      <RecipeChoice choices={choices.map((c) => (c.recipe.id === recipe.id ? { ...c, steps } : c))} selected={recipe.id} onChoose={chooseRecipe} now={now} />
+      <Txt v="note" style={p.mb}>Hydratatie van {recipe.name || 'dit recept'}: {formatPct(q.hydration)}</Txt>
       {stepsToCheck(recipe) > 0 ? (
         <Card tone="blush">
           <Txt v="folio">Nog nakijken</Txt>
@@ -247,7 +257,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
       ) : null}
       {refTemp !== undefined && kitchen !== undefined ? (
         <>
-          <Txt v="label">Temperatuur in je keuken</Txt>
+          <Txt v="label">{recipe.process.some((x) => x.overnight) ? "Temperatuur waar het deeg 's nachts staat" : 'Temperatuur in je keuken'}</Txt>
           <Row style={p.wrap}>
             <Button small v="outline" label="-1" onPress={() => setTempC(kitchen - 1)} />
             <Txt v="title" style={p.tempNum}>{kitchen} graden</Txt>
@@ -275,6 +285,8 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
           <Txt v="note">
             {refreshDays > 0
               ? `Elke ochtend voor het kneden: uit de koelkast, na 2 uur voeden ${REFRESH_RATIO} met lauw water (ongeveer 36 graden), en als hij na ongeveer 2 uur verdubbeld is, terug in de koelkast. Op de knedag bewaar je een theelepel voor volgende week. Elke stap krijgt een wekker. Vink je hem af in het bakplan, dan noteert Crumbly de voeding en de koelkast zelf.`
+              : feedsCold(recipe.process)
+                ? "'s Morgens haal je hem uit de koelkast en voed je hem meteen. Hij staat dan tot 's avonds op kamertemperatuur."
               : 'Op de bakdag haal je hem 2 uur voor het kneden uit de koelkast. Staat hij al lang in de koelkast, of verdubbelt hij traag, kies dan opfrissen.'}
           </Txt>
         </Card>
@@ -284,17 +296,18 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
       <Txt v="note">Veeg opzij voor meer dagen.</Txt>
       <TimeStepper value={end} onChange={(d) => { setEnd(d); setMsg(''); }} step={15} />
 
-      <Card tone={tooEarly || conflicts.length > 0 ? 'blush' : 'card'}>
+      <Card tone={tooEarly || conflicts.length > 0 || nights.length > 0 ? 'blush' : 'card'}>
         <Txt v="folio">Dan begin je</Txt>
         <Txt v="h2">{fmtDayTime(start, now)}</Txt>
         <Txt v="note">met: {steps[0] ? (starter && steps[0].name.startsWith(starter.name) ? steps[0].name : steps[0].name.toLowerCase()) : ''}</Txt>
         {tooEarly ? <Txt style={p.mt}>Dat is al voorbij. Kies een later uur.</Txt> : null}
-        {!tooEarly && windows.length > 0 ? (
-          conflicts.length === 0 ? (
+        {!tooEarly && nights.length > 0 ? <Txt style={p.mt}>Het nachtje valt niet 's nachts: het deeg zou rijzen van {fmtDayTime(new Date(nights[0].startAt), now)}, {fmtDuration(nights[0].minutes)} lang.</Txt> : null}
+        {!tooEarly && (windows.length > 0 || nights.length > 0) ? (
+          conflicts.length === 0 && nights.length === 0 ? (
             <Txt style={p.mt}>Al het handwerk valt op een moment dat je thuis bent.</Txt>
           ) : (
             <>
-              <Txt style={p.mt}>Niet thuis bij: {conflicts.slice(0, 4).map((c) => `${starter && c.name.startsWith(starter.name) ? c.name : c.name.toLowerCase()} (${fmtDayTime(new Date(c.startAt), now)})`).join(', ')}{conflicts.length > 4 ? ' ...' : ''}.</Txt>
+              {conflicts.length > 0 ? <Txt style={p.mt}>Niet thuis bij: {conflicts.slice(0, 4).map((c) => `${starter && c.name.startsWith(starter.name) ? c.name : c.name.toLowerCase()} (${fmtDayTime(new Date(c.startAt), now)})`).join(', ')}{conflicts.length > 4 ? ' ...' : ''}.</Txt> : null}
               <Gap />
               <Button small v="green" label="Zoek een moment dat past" onPress={() => {
                 const fit = findFittingEnd(process, end, windows, now);
