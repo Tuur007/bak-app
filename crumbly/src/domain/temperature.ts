@@ -18,6 +18,9 @@ export function timeFactor(refC: number, actualC: number, doubling: number = DEF
   return Math.min(MAX_FACTOR, Math.max(MIN_FACTOR, f));
 }
 
+/** Een "nachtje" blijft een nacht: langer dan dit rekenen we niet, dan kijk je 's ochtends naar het deeg. */
+export const MAX_NIGHT_MINUTES = 14 * 60;
+
 const round5 = (min: number): number => Math.max(5, Math.round(min / 5) * 5);
 
 export interface AdjustedProcess {
@@ -25,6 +28,8 @@ export interface AdjustedProcess {
   /** Per stap-id: oorspronkelijke en nieuwe duur, enkel voor stappen die veranderden. */
   changes: { id: string; name: string; from: number; to: number }[];
   factor: number;
+  /** Volgens de vuistregel duurt het rijzen langer dan een nacht (koude keuken). */
+  nightTooShort?: boolean;
 }
 
 export function adjustForTemperature(
@@ -36,12 +41,18 @@ export function adjustForTemperature(
   if (refC === undefined || actualC === undefined) return { process, changes: [], factor: 1 };
   const factor = timeFactor(refC, actualC, doubling);
   const changes: AdjustedProcess['changes'] = [];
+  let nightTooShort = false;
   const out = process.map((s) => {
     if (!s.tempSensitive) return s;
-    const to = round5(s.minutes * factor);
+    let to = round5(s.minutes * factor);
+    const max = Math.max(MAX_NIGHT_MINUTES, s.minutes);
+    if (s.overnight && to > max) {
+      to = max;
+      nightTooShort = true;
+    }
     if (to === s.minutes) return s;
     changes.push({ id: s.id, name: s.name, from: s.minutes, to });
     return { ...s, minutes: to };
   });
-  return { process: out, changes, factor };
+  return { process: out, changes, factor, ...(nightTooShort ? { nightTooShort } : {}) };
 }

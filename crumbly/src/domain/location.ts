@@ -163,7 +163,11 @@ export function bakeProcess(process: ProcessStep[], starter: Starter | null, ref
   // voeding overhoudt is meteen je starter voor volgende keer.
   if (feedsCold(process)) {
     const out: ProcessStep = { ...fridgeOutStep(starter.name), name: `${starter.name} uit de koelkast halen`, minutes: 5 };
-    return [...(refreshDays > 0 ? refreshSteps(starter.name, refreshDays) : []), out, ...process];
+    // Na het mengen gaat wat over is terug de koelkast in: zonder die stap denkt de app dat hij op kamertemperatuur blijft.
+    const back: ProcessStep = { id: 'koelkast-terug', name: `Rest van ${starter.name} terug in de koelkast`, minutes: 5, kind: 'hand', workMinutes: 1, alarm: false, starterAction: 'in-koelkast' };
+    const dough = process.findIndex((s) => !s.starterAction);
+    const at = dough < 0 ? process.length : dough + 1;
+    return [...(refreshDays > 0 ? refreshSteps(starter.name, refreshDays) : []), out, ...process.slice(0, at), back, ...process.slice(at)];
   }
   if (refreshDays > 0) return [...refreshSteps(starter.name, refreshDays), fridgeOutStep(starter.name), keepForNextWeekStep(starter.name), ...process];
   return [fridgeOutStep(starter.name), ...process];

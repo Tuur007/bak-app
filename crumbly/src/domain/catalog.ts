@@ -8,24 +8,35 @@ import type { ProcessStep, Recipe } from './types';
 /** Vaste id: twee toestellen of twee gezinsleden die het allebei toevoegen, krijgen geen dubbel recept. */
 export const PAN_BREAD_ID = '00000000-0000-4000-8000-0000000bab02';
 
+/** Tekst met hoeveelheden bewaren we ook als sjabloon; `parts` zelf is altijd gewone, leesbare tekst. */
+const texts = (parts: string[]): Pick<ProcessStep, 'parts' | 'partsTemplate'> => (parts.some((x) => x.includes('{')) ? { parts, partsTemplate: parts } : { parts });
+
 const hand = (name: string, minutes: number, workMinutes: number, parts: string[], more: Partial<ProcessStep> = {}): ProcessStep => ({
-  id: newId(), name, minutes, kind: 'hand', workMinutes, alarm: true, parts, ...more,
+  id: newId(), name, minutes, kind: 'hand', workMinutes, alarm: true, ...texts(parts), ...more,
 });
 const wait = (name: string, minutes: number, parts: string[], more: Partial<ProcessStep> = {}): ProcessStep => ({
-  id: newId(), name, minutes, kind: 'wacht', alarm: false, parts, ...more,
+  id: newId(), name, minutes, kind: 'wacht', alarm: false, ...texts(parts), ...more,
 });
 
-/** Zet de grammen van het recept in de staptekst ({water}, {starter}, {zout}, {meel}), zodat ze kloppen na schalen of aanpassen. */
-export function fillAmounts<T extends ProcessStep>(steps: T[], r: Pick<Recipe, 'flours' | 'waterG' | 'starterG' | 'saltG'>): T[] {
+type Amounts = Pick<Recipe, 'flours' | 'waterG' | 'starterG' | 'saltG'>;
+
+/** Een voeding 1:5:5 die genoeg geeft voor het deeg en minstens 10 g overhoudt, op 5 g afgerond. */
+function feedText(starterG: number): string {
+  const s = Math.max(5, Math.ceil((starterG + 10) / 11 / 5) * 5);
+  return `${s} g starter, ${s * 5} g meel en ${s * 5} g water geeft ${s * 11} g`;
+}
+
+/** Zet de grammen van het recept in de staptekst, zodat ze kloppen na schalen of aanpassen. */
+export function fillAmounts<T extends ProcessStep>(steps: T[], r: Amounts): T[] {
   const g = (n: number): string => `${Math.round(n)} g`;
-  const amounts: Record<string, string> = { water: g(r.waterG), starter: g(r.starterG), zout: g(r.saltG), meel: g(r.flours.reduce((a, f) => a + f.grams, 0)) };
-  return steps.map((s) => (s.parts ? { ...s, parts: s.parts.map((t) => t.replace(/\{(water|starter|zout|meel)\}/g, (_m, k: string) => amounts[k])) } : s));
+  const amounts: Record<string, string> = { water: g(r.waterG), starter: g(r.starterG), zout: g(r.saltG), meel: g(r.flours.reduce((a, f) => a + f.grams, 0)), voeding: feedText(r.starterG) };
+  return steps.map((s) => (s.partsTemplate ? { ...s, parts: s.partsTemplate.map((x) => x.replace(/\{(water|starter|zout|meel|voeding)\}/g, (_m, k: string) => amounts[k])) } : s));
 }
 
 /** 's Morgens voeden, 's avonds deeg maken, een nachtje rijzen op kamertemperatuur, 's ochtends bakken. */
 export function panBreadProcess(): ProcessStep[] {
   return [
-    hand('Starter voeden', 660, 5, ["Voed de starter 's morgens en laat hem tot 's avonds op kamertemperatuur staan. Je hebt straks {starter} nodig voor het deeg, en een beetje over als starter voor de volgende keer. 10 g starter, 50 g meel en 50 g water geeft 110 g."], { starterAction: 'voeden', feedRatio: '1:5:5', feedCold: true }),
+    hand('Starter voeden', 660, 5, ["Voed de starter 's morgens en laat hem tot 's avonds op kamertemperatuur staan. Je hebt straks {starter} nodig voor het deeg, en een beetje over als starter voor de volgende keer. Bijvoorbeeld: {voeding}."], { starterAction: 'voeden', feedRatio: '1:5:5', feedCold: true }),
     hand('Deeg mengen', 15, 15, [
       'Doe {water} water in een grote schaal en roer er {starter} starter door.',
       'Voeg {zout} zout toe en roer opnieuw.',
@@ -34,7 +45,7 @@ export function panBreadProcess(): ProcessStep[] {
     ]),
     wait('Deeg laten rusten', 30, ['Laat het deeg in dezelfde schaal rusten, met een licht vochtige handdoek erover.']),
     hand('Vouwen', 5, 5, ['Rek een kant van het deeg uit en vouw ze over het deeg. Draai de schaal een kwartslag en herhaal tot je rond bent.']),
-    wait('Een nachtje rijzen', 600, ["Laat het deeg een nachtje op kamertemperatuur staan, met een licht vochtige handdoek erover. Kijk 's ochtends naar het deeg, niet enkel naar het uur: in een warme keuken gaat het sneller."], { overnight: true, tempSensitive: true }),
+    wait('Een nachtje rijzen', 600, ["Laat het deeg een nachtje op kamertemperatuur staan, met een licht vochtige handdoek erover. Kijk 's ochtends naar het deeg, niet enkel naar het uur: is het ongeveer de helft tot driekwart groter, dan is het klaar. In een warme keuken gaat het sneller, in een koude trager."], { overnight: true, tempSensitive: true }),
     hand('Vouwen en in het rijsmandje', 15, 5, ['Vouw het deeg nog een keer rondom.', 'Leg het in het rijsmandje. Het rust daar samen ongeveer een uur, ook terwijl de oven opwarmt.']),
     hand('Oven voorverwarmen op 230 graden', 45, 2, ['Zet de oven op 230 graden en neem de gietijzeren pan uit de kast.']),
     hand('Insnijden en bakken met deksel', 30, 5, ['Leg het deeg op bakpapier en snijd het in met een scherp mesje.', 'Zet het in de gietijzeren pan, deksel erop, en bak 30 minuten.']),
@@ -45,18 +56,16 @@ export function panBreadProcess(): ProcessStep[] {
 }
 
 export function panBreadRecipe(nowIso: string = new Date().toISOString()): Recipe {
+  const amounts = { flours: [{ id: newId(), name: 'Bloem', grams: 500 }], waterG: 375, starterG: 60, saltG: 11 };
   return {
     id: PAN_BREAD_ID,
     name: 'Pannenbrood met nachtrust',
-    flours: [{ id: newId(), name: 'Bloem', grams: 500 }],
-    waterG: 375,
-    starterG: 60,
+    ...amounts,
     starterHydration: 100,
-    saltG: 11,
-    // Onze schatting, niet uit het recept: bij ongeveer 21 graden is een nachtje 10 uur.
-    refTempC: 21,
-    process: panBreadProcess(),
-    notes: 'Het recept zegt "een nachtje". De 10 uur bij 21 graden is een schatting van Crumbly: pas ze aan als het bij jou anders gaat.',
+    // Onze schatting, niet uit het recept: met zo weinig starter past een nachtje van 10 uur bij ongeveer 23 graden (één bron, thesourdoughjourney).
+    refTempC: 23,
+    process: fillAmounts(panBreadProcess(), amounts),
+    notes: 'Het recept zegt "een nachtje". De 10 uur bij 23 graden is een schatting van Crumbly: pas ze aan als het bij jou anders gaat.',
     updatedAt: nowIso,
   };
 }

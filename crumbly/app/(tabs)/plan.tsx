@@ -103,6 +103,7 @@ function ActiveBake({ bake, now }: { bake: Bake; now: Date }) {
         <Row style={p.mb}><Button small v="outline" label="Thuis-momenten aanpassen" onPress={() => router.push('/instellingen')} /></Row>
       ) : null}
 
+      {nightMisses(bake.steps).some((x) => new Date(x.startAt).getTime() > now.getTime()) ? <Txt v="bold" style={p.nightWarn}>Let op: het nachtje valt nu niet meer 's nachts. Kijk of het uur je past, of plan de bak opnieuw.</Txt> : null}
       <AlarmBanner />
 
       <Card style={p.list}>
@@ -129,11 +130,11 @@ function ActiveBake({ bake, now }: { bake: Bake; now: Date }) {
 }
 
 /** Is de starter op de bakdag waarschijnlijk klaar? Een schatting op basis van zijn recente verdubbelingen. */
-function StarterOnBakeDay({ starter, feeds, end, now, refreshDays }: { starter: Starter | null; feeds: Feed[]; end: Date; now: Date; refreshDays: number }) {
+function StarterOnBakeDay({ starter, feeds, doughAt, now, refreshDays, cold }: { starter: Starter | null; feeds: Feed[]; doughAt: Date; now: Date; refreshDays: number; cold: boolean }) {
   if (!starter) return null;
   const earliest = earliestBakeDay(starter, feeds, now);
   const fridge = starter.location === 'koelkast';
-  const ok = earliest === null || end.getTime() >= earliest.getTime();
+  const ok = earliest === null || doughAt.getTime() >= earliest.getTime();
   return (
     <Card tone={ok ? 'card' : 'blush'}>
       <Txt v="folio">{starter.name} op je bakdag</Txt>
@@ -141,10 +142,10 @@ function StarterOnBakeDay({ starter, feeds, end, now, refreshDays }: { starter: 
         {earliest === null
           ? `${starter.name} lijkt nu al klaar. Voed hem zoals gewoonlijk tot je bakt.`
           : ok
-            ? `Waarschijnlijk klaar: op zijn vroegst rond ${fmtLongDate(earliest)}, en je bakt later.`
+            ? `Waarschijnlijk klaar: op zijn vroegst rond ${fmtLongDate(earliest)}, en je maakt het deeg later.`
             : `Misschien nog niet klaar: op zijn vroegst rond ${fmtLongDate(earliest)}. Kies een latere dag, of kijk zelf hoe hij verdubbelt.`}
       </Txt>
-      {fridge ? <Txt v="note" style={p.mt}>{refreshDays > 0 ? `Hij staat in de koelkast. Het schema begint ${refreshDays} ${refreshDays === 1 ? 'dag' : 'dagen'} voor het kneden met opfrissen. Verdubbelt hij telkens binnen ${starter.thresholdHours} uur, dan telt dat mee.` : 'Hij staat in de koelkast. Het schema begint daarom met hem eruit te halen en te laten opwarmen.'}</Txt> : null}
+      {fridge ? <Txt v="note" style={p.mt}>{refreshDays > 0 ? `Hij staat in de koelkast. Het schema begint ${refreshDays} ${refreshDays === 1 ? 'dag' : 'dagen'} voor het kneden met opfrissen. Verdubbelt hij telkens binnen ${starter.thresholdHours} uur, dan telt dat mee.` : cold ? 'Hij staat in de koelkast. Het schema begint met hem eruit te halen en meteen te voeden.' : 'Hij staat in de koelkast. Het schema begint daarom met hem eruit te halen en te laten opwarmen.'}</Txt> : null}
       <Txt v="note">Een schatting op basis van zijn laatste verdubbelingen. Jij ziet het aan {starter.name}.</Txt>
     </Card>
   );
@@ -190,11 +191,13 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
     [recipes, windows, starter, inFridge, refreshDays, tempC, settings.kitchenTempC, settings.tempDoubling, minute], // eslint-disable-line react-hooks/exhaustive-deps
   );
   // Een ander recept duurt anders: zoek dan een nieuw einduur in plaats van het oude te houden.
+  // Koos je zelf al een dag, dan blijft het voorstel daar zo dicht mogelijk bij.
+  const [dayChosen, setDayChosen] = useState(false);
   const chooseRecipe = (id: string): void => {
     const r = recipes.find((x) => x.id === id);
     if (!r || id === recipeId) return;
     setRecipeId(id);
-    setEnd(suggestEnd(processFor(r), windows, new Date()));
+    setEnd(suggestEnd(processFor(r), windows, new Date(), dayChosen ? end : undefined));
     setMsg('');
   };
 
@@ -267,6 +270,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
             {adjusted && adjusted.changes.length > 0
               ? `Je recept rekent met ${refTemp} graden. Bij ${kitchen} graden duurt ${adjusted.changes.map((c) => `"${c.name.toLowerCase()}" ${fmtDuration(c.to)} in plaats van ${fmtDuration(c.from)}`).join(' en ')}. Grove schatting: kijk naar het deeg.`
               : `Je recept rekent met ${refTemp} graden. Bij ${kitchen} graden verandert er niets.`}
+            {adjusted?.nightTooShort ? " In zo'n koude keuken is een nachtje misschien te kort. Kijk 's ochtends naar het deeg en laat het gerust langer staan." : ''}
           </Txt>
         </>
       ) : (
@@ -284,15 +288,15 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
           </Row>
           <Txt v="note">
             {refreshDays > 0
-              ? `Elke ochtend voor het kneden: uit de koelkast, na 2 uur voeden ${REFRESH_RATIO} met lauw water (ongeveer 36 graden), en als hij na ongeveer 2 uur verdubbeld is, terug in de koelkast. Op de knedag bewaar je een theelepel voor volgende week. Elke stap krijgt een wekker. Vink je hem af in het bakplan, dan noteert Crumbly de voeding en de koelkast zelf.`
+              ? `Elke ochtend voor het kneden: uit de koelkast, na 2 uur voeden ${REFRESH_RATIO} met lauw water (ongeveer 36 graden), en als hij na ongeveer 2 uur verdubbeld is, terug in de koelkast. ${feedsCold(recipe.process) ? 'Na het mengen gaat de rest terug in de koelkast.' : 'Op de knedag bewaar je een theelepel voor volgende week.'} Elke stap krijgt een wekker. Vink je hem af in het bakplan, dan noteert Crumbly de voeding en de koelkast zelf.`
               : feedsCold(recipe.process)
-                ? "'s Morgens haal je hem uit de koelkast en voed je hem meteen. Hij staat dan tot 's avonds op kamertemperatuur."
+                ? "'s Morgens haal je hem uit de koelkast en voed je hem meteen. Hij staat dan tot 's avonds op kamertemperatuur. Na het mengen gaat de rest terug in de koelkast."
               : 'Op de bakdag haal je hem 2 uur voor het kneden uit de koelkast. Staat hij al lang in de koelkast, of verdubbelt hij traag, kies dan opfrissen.'}
           </Txt>
         </Card>
       ) : null}
       <Txt v="label">Brood klaar op</Txt>
-      <DayChips value={end} onChange={(d) => { setEnd(d); setMsg(''); }} start={now} days={28} />
+      <DayChips value={end} onChange={(d) => { setDayChosen(true); setEnd(d); setMsg(''); }} start={now} days={28} />
       <Txt v="note">Veeg opzij voor meer dagen.</Txt>
       <TimeStepper value={end} onChange={(d) => { setEnd(d); setMsg(''); }} step={15} />
 
@@ -320,7 +324,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
         {msg ? <Txt v="note" style={p.mt}>{msg}</Txt> : null}
       </Card>
 
-      {starter ? <StarterOnBakeDay starter={starter} feeds={starterFeeds} end={end} now={now} refreshDays={inFridge ? refreshDays : 0} /> : null}
+      {starter ? <StarterOnBakeDay starter={starter} feeds={starterFeeds} doughAt={new Date(steps.find((x) => !x.starterAction)?.startAt ?? end)} now={now} refreshDays={inFridge ? refreshDays : 0} cold={feedsCold(recipe.process)} /> : null}
 
       <Card style={p.list}>
         {steps.filter((s) => s.kind === 'hand').map((s) => (
@@ -331,7 +335,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
           </View>
         ))}
       </Card>
-      <Button label="Plan deze bak" disabled={tooEarly} onPress={() => { if (kitchen !== undefined) updateSettings({ kitchenTempC: kitchen }); if (planBake(recipe.id, end, kitchen, inFridge ? refreshDays : 0, isExtra ? starter?.id : undefined)) onDone(); }} />
+      <Button label="Plan deze bak" disabled={tooEarly} onPress={() => { if (kitchen !== undefined && !recipe.process.some((x) => x.overnight)) updateSettings({ kitchenTempC: kitchen }); if (planBake(recipe.id, end, kitchen, inFridge ? refreshDays : 0, isExtra ? starter?.id : undefined)) onDone(); }} />
       <Button v="ghost" label="Werkwijze en tijden aanpassen" onPress={() => router.push(`/recept/${recipe.id}`)} />
     </>
   );
@@ -369,6 +373,7 @@ const p = StyleSheet.create({
   wrap: { flexWrap: 'wrap', gap: 0 },
   parts: { paddingLeft: space(4), paddingRight: space(1), paddingBottom: space(1), borderBottomWidth: 1, borderBottomColor: colors.line },
   mb: { marginBottom: space(1) },
+  nightWarn: { color: colors.bor, marginBottom: space(1) },
   mt: { marginTop: space(1) },
   count: { fontSize: 48, lineHeight: 56, marginVertical: space(1) },
   tempNum: { flex: 1, textAlign: 'center', fontSize: 28 },

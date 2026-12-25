@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { needsPanBread, panBreadRecipe } from '../../src/domain/catalog';
 import { choiceSentence } from '../../src/domain/recipeChoice';
@@ -12,6 +13,7 @@ export default function Recepten() {
   const router = useRouter();
   const recipes = liveRecipes(useCrumbly((s) => s.recipes));
   const saveRecipe = useCrumbly((s) => s.saveRecipe);
+  const [added, setAdded] = useState<string | null>(null);
   const extra = needsPanBread(recipes) ? panBreadRecipe() : null;
   const hasStarterRecipes = recipes.some((r) => r.kind === 'starter');
   return (
@@ -59,7 +61,13 @@ export default function Recepten() {
           <Txt v="h2">{extra.name}</Txt>
           <Txt style={s.mt}>{choiceSentence(extra.process)}</Txt>
           <Txt v="note" style={s.addNote}>500 g bloem, 375 g water, 60 g starter, 11 g zout. Je kunt alles aanpassen.</Txt>
-          <Button small v="green" label="Voeg toe aan mijn recepten" onPress={() => saveRecipe(extra)} />
+          <Button small v="green" label="Voeg toe aan mijn recepten" onPress={() => { saveRecipe(extra); setAdded(extra.id); }} />
+        </Card>
+      ) : added && recipes.some((r) => r.id === added) ? (
+        <Card tone="blush">
+          <Txt v="bold">Toegevoegd aan je recepten.</Txt>
+          <Txt style={s.addNote}>Bij "Plan een bak" kies je welk recept je volgt.</Txt>
+          <Button small v="green" label="Plan dit brood" onPress={() => router.push(`/plan?recept=${added}`)} />
         </Card>
       ) : null}
     </Screen>

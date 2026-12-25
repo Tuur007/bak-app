@@ -153,8 +153,8 @@ export function homeConflicts(steps: PlannedStep[], windows: HomeWindow[]): Plan
   return steps.filter((s) => !s.doneAt && s.kind === 'hand' && !fitsHome(new Date(s.startAt), workMinutes(s), windows));
 }
 
+// Een nachtje begint tussen 18 uur en middernacht en eindigt tussen 5 en 11 uur.
 const NIGHT_START_FROM = 18 * 60;
-const NIGHT_START_TO = 3 * 60;
 const NIGHT_END_FROM = 5 * 60;
 const NIGHT_END_TO = 11 * 60;
 
@@ -166,7 +166,7 @@ export function nightMisses(steps: PlannedStep[]): PlannedStep[] {
     const from = new Date(s.startAt);
     const a = minOfDay(from);
     const b = minOfDay(new Date(from.getTime() + s.minutes * MIN));
-    return !((a >= NIGHT_START_FROM || a <= NIGHT_START_TO) && b >= NIGHT_END_FROM && b <= NIGHT_END_TO);
+    return !(a >= NIGHT_START_FROM && b >= NIGHT_END_FROM && b <= NIGHT_END_TO);
   });
 }
 
@@ -194,18 +194,43 @@ export function findFittingEnd(
   return null;
 }
 
+const SLEEP_FROM = 0;
+const SLEEP_TO = 5 * 60;
+
 /**
- * Voorstel voor "brood klaar op": de eerste middag (12:00) die haalbaar is, of het dichtstbijzijnde uur dat past bij je
- * thuis-momenten en bij een nacht rijzen. Past er niets bij je thuis-momenten, dan telt enkel nog de nacht.
+ * Als niets volledig past: het uur met de minste stappen buiten je thuis-momenten, waarbij je zeker niet tussen
+ * middernacht en 5 uur aan de slag moet en een "nachtje" een nacht blijft. Bij gelijke stand het dichtst bij `desiredEnd`.
  */
-export function suggestEnd(process: ProcessStep[], windows: HomeWindow[], now: Date): Date {
-  const earliest = new Date(now.getTime() + (totalMinutes(process) + 30) * MIN);
-  const noon = new Date(earliest);
-  noon.setHours(12, 0, 0, 0);
-  if (noon.getTime() < earliest.getTime()) noon.setDate(noon.getDate() + 1);
+export function leastBadEnd(process: ProcessStep[], desiredEnd: Date, windows: HomeWindow[], notBefore: Date): Date | null {
+  let best: { end: Date; score: number } | null = null;
+  for (let k = 0; k <= 7 * 24 * 4; k++) {
+    const end = new Date(desiredEnd.getTime() + k * 15 * MIN);
+    const steps = planBackward(process, end);
+    if (new Date(steps[0]?.startAt ?? end.toISOString()).getTime() < notBefore.getTime()) continue;
+    const asleep = steps.filter((s) => {
+      const d = new Date(s.startAt);
+      const m = d.getHours() * 60 + d.getMinutes();
+      return s.kind === 'hand' && m >= SLEEP_FROM && m < SLEEP_TO;
+    }).length;
+    const score = 100 * (asleep + nightMisses(steps).length) + homeConflicts(steps, windows).length;
+    if (!best || score < best.score) best = { end, score };
+  }
+  return best?.end ?? null;
+}
+
+/**
+ * Voorstel voor "brood klaar op": de eerste middag die haalbaar is (met een nachtje: 10 uur 's ochtends, zodat je
+ * 's morgens voedt en 's avonds het deeg maakt), of het dichtstbijzijnde uur dat past. Met `day` blijft het voorstel zo
+ * dicht mogelijk bij die dag.
+ */
+export function suggestEnd(process: ProcessStep[], windows: HomeWindow[], now: Date, day?: Date): Date {
   const night = process.some((p) => p.overnight);
-  if (windows.length === 0 && !night) return noon;
-  return findFittingEnd(process, noon, windows, now) ?? (night ? findFittingEnd(process, noon, [], now) : null) ?? noon;
+  const earliest = now.getTime() + (totalMinutes(process) + 30) * MIN;
+  const target = new Date(day ? Math.max(day.getTime(), earliest) : earliest);
+  target.setHours(night ? 10 : 12, 0, 0, 0);
+  if (target.getTime() < earliest) target.setDate(target.getDate() + 1);
+  if (windows.length === 0 && !night) return target;
+  return findFittingEnd(process, target, windows, now) ?? (night ? leastBadEnd(process, target, windows, now) : null) ?? target;
 }
 
 // ---------------------------------------------------------------- weg

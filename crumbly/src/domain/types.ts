@@ -103,6 +103,8 @@ export interface ProcessStep {
   feedCold?: boolean;
   /** De volledige tekst van deze stap uit het recept, één regel per handeling (de naam is ingekort). Elke handeling vink je apart af. */
   parts?: string[];
+  /** Zelfde tekst als `parts`, met {water}, {starter}, {zout}, {meel} en {voeding} in de plaats van de hoeveelheden (zie `fillAmounts`). */
+  partsTemplate?: string[];
 }
 
 export interface Recipe {

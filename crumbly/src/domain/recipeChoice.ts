@@ -7,7 +7,7 @@ import type { Bake, ProcessStep, Recipe } from './types';
 const LONG_REST = 6 * 60;
 
 export function choiceSentence(process: ProcessStep[]): string {
-  if (process.some((s) => s.overnight)) return "'s Avonds deeg maken, een nachtje rijzen, 's ochtends bakken.";
+  if (process.some((s) => s.overnight)) return `${process[0]?.starterAction === 'voeden' ? "'s Morgens voeden, 's avonds" : "'s Avonds"} deeg maken, een nachtje rijzen, 's ochtends bakken.`;
   const dough = process.filter((s) => !s.starterAction);
   const cold = dough.find((s) => /koelkast/i.test(s.name) && s.minutes >= LONG_REST);
   if (cold) return `Het deeg gaat ${fmtDuration(cold.minutes)} in de koelkast.`;
