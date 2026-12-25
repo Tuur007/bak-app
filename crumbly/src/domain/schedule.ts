@@ -153,9 +153,26 @@ export function homeConflicts(steps: PlannedStep[], windows: HomeWindow[]): Plan
   return steps.filter((s) => !s.doneAt && s.kind === 'hand' && !fitsHome(new Date(s.startAt), workMinutes(s), windows));
 }
 
+// Een nachtje begint tussen 18 uur en middernacht en eindigt tussen 5 en 11 uur.
+const NIGHT_START_FROM = 18 * 60;
+const NIGHT_END_FROM = 5 * 60;
+const NIGHT_END_TO = 11 * 60;
+
+/** Open "nachtje"-stappen die niet van de avond tot de ochtend lopen (bv. een nacht rijzen die overdag valt). */
+export function nightMisses(steps: PlannedStep[]): PlannedStep[] {
+  const minOfDay = (d: Date): number => d.getHours() * 60 + d.getMinutes();
+  return steps.filter((s) => {
+    if (!s.overnight || s.doneAt) return false;
+    const from = new Date(s.startAt);
+    const a = minOfDay(from);
+    const b = minOfDay(new Date(from.getTime() + s.minutes * MIN));
+    return !(a >= NIGHT_START_FROM && b >= NIGHT_END_FROM && b <= NIGHT_END_TO);
+  });
+}
+
 /**
  * Dichtstbijzijnde eindtijd (in stappen van 15 min, eerst later dan vroeger) waarbij al
- * het handwerk thuis valt en niets voor `notBefore` begint. Null als niets past binnen
+ * het handwerk thuis valt, een "nachtje" echt 's nachts valt en niets voor `notBefore` begint. Null als niets past binnen
  * `maxHours` (standaard een week, zodat ook het weekend meetelt).
  */
 export function findFittingEnd(
@@ -171,10 +188,55 @@ export function findFittingEnd(
       const end = new Date(desiredEnd.getTime() + sign * k * stepMin * MIN);
       const steps = planBackward(process, end);
       if (new Date(steps[0]?.startAt ?? end.toISOString()).getTime() < notBefore.getTime()) continue;
-      if (homeConflicts(steps, windows).length === 0) return end;
+      if (nightMisses(steps).length === 0 && homeConflicts(steps, windows).length === 0) return end;
     }
   }
   return null;
+}
+
+const SLEEP_FROM = 0;
+const SLEEP_TO = 5 * 60;
+
+/** Het opfrissen van de starter: korte klusjes op de ochtenden voor de bak (id's uit `refreshSteps`). */
+export const isRefreshStep = (s: Pick<ProcessStep, 'id'>): boolean => s.id.startsWith('opfris-');
+
+/**
+ * Als niets volledig past: het uur met de minste stappen buiten je thuis-momenten, waarbij je zeker niet tussen
+ * middernacht en 5 uur aan de slag moet en een "nachtje" een nacht blijft. Het bakken zelf weegt zwaarder dan het opfrissen: dat valt toch op elke ochtend ervoor. Bij gelijke stand het
+ * dichtst bij `desiredEnd`.
+ */
+export function leastBadEnd(process: ProcessStep[], desiredEnd: Date, windows: HomeWindow[], notBefore: Date): Date | null {
+  let best: { end: Date; score: number } | null = null;
+  for (let k = 0; k <= 7 * 24 * 4; k++) {
+    const end = new Date(desiredEnd.getTime() + k * 15 * MIN);
+    const steps = planBackward(process, end);
+    if (new Date(steps[0]?.startAt ?? end.toISOString()).getTime() < notBefore.getTime()) continue;
+    const asleep = steps.filter((s) => {
+      const d = new Date(s.startAt);
+      const m = d.getHours() * 60 + d.getMinutes();
+      return s.kind === 'hand' && m >= SLEEP_FROM && m < SLEEP_TO;
+    }).length;
+    const away = homeConflicts(steps, windows);
+    const refresh = away.filter(isRefreshStep).length;
+    const score = 1000 * (asleep + nightMisses(steps).length) + 20 * (away.length - refresh) + refresh;
+    if (!best || score < best.score) best = { end, score };
+  }
+  return best?.end ?? null;
+}
+
+/**
+ * Voorstel voor "brood klaar op": de eerste middag die haalbaar is (met een nachtje: 10 uur 's ochtends, zodat je
+ * 's morgens voedt en 's avonds het deeg maakt), of het dichtstbijzijnde uur dat past. Met `day` blijft het voorstel zo
+ * dicht mogelijk bij die dag.
+ */
+export function suggestEnd(process: ProcessStep[], windows: HomeWindow[], now: Date, day?: Date): Date {
+  const night = process.some((p) => p.overnight);
+  const earliest = now.getTime() + (totalMinutes(process) + 30) * MIN;
+  const target = new Date(day ? Math.max(day.getTime(), earliest) : earliest);
+  target.setHours(night ? 10 : 12, 0, 0, 0);
+  if (target.getTime() < earliest) target.setDate(target.getDate() + 1);
+  if (windows.length === 0 && !night) return target;
+  return findFittingEnd(process, target, windows, now) ?? (night ? leastBadEnd(process, target, windows, now) : null) ?? target;
 }
 
 // ---------------------------------------------------------------- weg

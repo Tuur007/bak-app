@@ -1,3 +1,5 @@
+import { fillAmounts } from '../../src/domain/catalog';
+import { hasStepText } from '../../src/ui/StepParts';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeBack } from '../../src/ui/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -63,6 +65,7 @@ export default function ReceptBewerken() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showSteps, setShowSteps] = useState(!!draft);
   const [showSource, setShowSource] = useState(false);
+  const [showText, setShowText] = useState(false);
   const [draftInfo] = useState(() => (draft ? { warnings: draft.warnings, ignored: draft.ignored } : null));
   // Het concept is overgenomen: wissen zodat een volgend "nieuw recept" niet opnieuw het concept toont.
   useEffect(() => () => clearRecipeDraft(), []);
@@ -179,6 +182,24 @@ export default function ReceptBewerken() {
           </>
         ) : null}
       </Card>
+
+      {r.process.some(hasStepText) ? (
+        <Card>
+          <Pressable onPress={() => setShowText(!showText)} accessibilityRole="button" style={s.stepsHead}>
+            <View style={s.flex}>
+              <Txt v="folio">Zo maak je het</Txt>
+              <Txt v="note">Alle stappen om te lezen, met de hoeveelheden van dit recept.</Txt>
+            </View>
+            <Txt v="bold" style={s.link}>{showText ? 'Sluiten' : 'Lezen'}</Txt>
+          </Pressable>
+          {showText ? fillAmounts(r.process, r).map((x) => (
+            <View key={x.id} style={s.step}>
+              <Txt v="bold">{x.name}</Txt>
+              {hasStepText(x) ? x.parts?.map((line) => <Txt key={line} style={s.mtNote}>{line}</Txt>) : null}
+            </View>
+          )) : null}
+        </Card>
+      ) : null}
 
       {r.sourceText ? (
         <Card>
