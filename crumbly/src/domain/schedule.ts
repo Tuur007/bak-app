@@ -197,9 +197,13 @@ export function findFittingEnd(
 const SLEEP_FROM = 0;
 const SLEEP_TO = 5 * 60;
 
+/** Het opfrissen van de starter: korte klusjes op de ochtenden voor de bak (id's uit `refreshSteps`). */
+export const isRefreshStep = (s: Pick<ProcessStep, 'id'>): boolean => s.id.startsWith('opfris-');
+
 /**
  * Als niets volledig past: het uur met de minste stappen buiten je thuis-momenten, waarbij je zeker niet tussen
- * middernacht en 5 uur aan de slag moet en een "nachtje" een nacht blijft. Bij gelijke stand het dichtst bij `desiredEnd`.
+ * middernacht en 5 uur aan de slag moet en een "nachtje" een nacht blijft. Het bakken zelf weegt zwaarder dan het opfrissen: dat valt toch op elke ochtend ervoor. Bij gelijke stand het
+ * dichtst bij `desiredEnd`.
  */
 export function leastBadEnd(process: ProcessStep[], desiredEnd: Date, windows: HomeWindow[], notBefore: Date): Date | null {
   let best: { end: Date; score: number } | null = null;
@@ -212,7 +216,9 @@ export function leastBadEnd(process: ProcessStep[], desiredEnd: Date, windows: H
       const m = d.getHours() * 60 + d.getMinutes();
       return s.kind === 'hand' && m >= SLEEP_FROM && m < SLEEP_TO;
     }).length;
-    const score = 100 * (asleep + nightMisses(steps).length) + homeConflicts(steps, windows).length;
+    const away = homeConflicts(steps, windows);
+    const refresh = away.filter(isRefreshStep).length;
+    const score = 1000 * (asleep + nightMisses(steps).length) + 20 * (away.length - refresh) + refresh;
     if (!best || score < best.score) best = { end, score };
   }
   return best?.end ?? null;

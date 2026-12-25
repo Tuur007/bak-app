@@ -5,7 +5,7 @@ import { batardProcess, defaultSettings } from '../src/domain/defaults.ts';
 import { bakeProcess } from '../src/domain/location.ts';
 import { choiceSentence, handsOnCount, lastBakedRecipeId } from '../src/domain/recipeChoice.ts';
 import { recipeRatios, recipeSanityWarnings } from '../src/domain/ratios.ts';
-import { homeConflicts, nightMisses, planBackward, suggestEnd } from '../src/domain/schedule.ts';
+import { isRefreshStep, homeConflicts, nightMisses, planBackward, suggestEnd } from '../src/domain/schedule.ts';
 import { adjustForTemperature } from '../src/domain/temperature.ts';
 import type { Bake, Starter } from '../src/domain/types.ts';
 
@@ -61,6 +61,16 @@ test("voorstel in elke keuken van 10 tot 32 graden: 's morgens voeden, 's avonds
 test('gewone keuken: het deeg meng je ten laatste om 21 uur', () => {
   const steps = planBackward(panBreadProcess(), suggestEnd(panBreadProcess(), windows, new Date(2026, 11, 30, 9, 0)));
   assert.ok(minuteOfDay(steps[1].startAt) <= 21 * 60);
+});
+
+test('opfrissen: de eerste dag waarop je thuis bent voor het bakken zelf, ook al valt het opfrissen op werkdagen', () => {
+  const friday = new Date(2026, 11, 25, 16, 0);
+  for (const days of [2, 3]) {
+    const p = bakeProcess(panBreadProcess(), { name: 'Jean', location: 'koelkast' } as Starter, days);
+    const end = suggestEnd(p, windows, friday);
+    assert.equal(end.toDateString(), new Date(2027, 0, 3).toDateString(), `${days} dagen`);
+    assert.ok(homeConflicts(planBackward(p, end), windows).every(isRefreshStep));
+  }
 });
 
 test('koude keuken: het nachtje blijft een nacht en de app zegt dat het te kort kan zijn', () => {

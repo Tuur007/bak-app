@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { fmtDay, fmtDayTime, fmtDuration, fmtLongDate, fmtTime, sameDay } from '../../src/domain/dates';
 import { formatPct, recipeRatios } from '../../src/domain/ratios';
-import { endOf, findFittingEnd, homeConflicts, nightMisses, planBackward, stepState, suggestEnd, workMinutes } from '../../src/domain/schedule';
+import { endOf, findFittingEnd, homeConflicts, isRefreshStep, nightMisses, planBackward, stepState, suggestEnd, workMinutes } from '../../src/domain/schedule';
 import { adjustForTemperature } from '../../src/domain/temperature';
 import { bakeProcess, feedsCold, REFRESH_RATIO } from '../../src/domain/location';
 import { stepsToCheck } from '../../src/domain/recipeDraft';
@@ -174,30 +174,36 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
   const [recipeId, setRecipeId] = useState<string | undefined>(() => initialRecipe ?? lastBakedRecipeId(bakes, recipes) ?? recipes[0]?.id);
   const recipe = recipes.find((r) => r.id === recipeId) ?? recipes[0];
   const [msg, setMsg] = useState('');
-  const [tempC, setTempC] = useState<number | undefined>(undefined);
+  // De temperatuur van de nacht is iets anders dan die van je keuken overdag: elk hun eigen waarde.
+  const [temps, setTemps] = useState<{ night?: number; day?: number }>({});
+  const isNight = (r: Recipe): boolean => r.process.some((x) => x.overnight);
   // Starter in de koelkast: enkel op de bakdag uithalen (0), of een paar dagen opfrissen ervoor.
   const [refreshDays, setRefreshDays] = useState(0);
   const inFridge = starter?.location === 'koelkast';
 
   // Het volledige schema van een recept: met de keukentemperatuur en de koelkaststap van de gekozen starter.
-  const kitchenFor = (r: Recipe): number | undefined => (r.refTempC === undefined ? undefined : tempC ?? settings.kitchenTempC ?? r.refTempC);
+  const kitchenFor = (r: Recipe): number | undefined => (r.refTempC === undefined ? undefined : (isNight(r) ? temps.night : temps.day) ?? settings.kitchenTempC ?? r.refTempC);
   const processFor = (r: Recipe): ProcessStep[] =>
     bakeProcess(adjustForTemperature(r.process, r.refTempC, kitchenFor(r), settings.tempDoubling).process, starter, inFridge ? refreshDays : 0);
   const [end, setEnd] = useState<Date>(() => (recipe ? suggestEnd(processFor(recipe), windows, new Date()) : new Date()));
+  // Koos je zelf een dag, dan blijft elk voorstel daar zo dicht mogelijk bij; verspringt het toch, dan zegt `moved` waarom.
+  const [chosenDay, setChosenDay] = useState<Date | undefined>(undefined);
+  const [moved, setMoved] = useState('');
+  const pickEnd = (d: Date): void => { setChosenDay(d); setEnd(d); setMsg(''); setMoved(''); };
   // Per recept een voorstel (wanneer begin je, wanneer is het klaar), om te kunnen kiezen.
   const minute = Math.floor(now.getTime() / (15 * 60_000));
   const choices = useMemo(
-    () => recipes.map((r) => { const pr = processFor(r); return { recipe: r, steps: planBackward(pr, suggestEnd(pr, windows, new Date())) }; }),
-    [recipes, windows, starter, inFridge, refreshDays, tempC, settings.kitchenTempC, settings.tempDoubling, minute], // eslint-disable-line react-hooks/exhaustive-deps
+    () => recipes.map((r) => { const pr = processFor(r); return { recipe: r, steps: planBackward(pr, suggestEnd(pr, windows, new Date(), chosenDay)) }; }),
+    [recipes, windows, starter, inFridge, refreshDays, chosenDay, temps, settings.kitchenTempC, settings.tempDoubling, minute], // eslint-disable-line react-hooks/exhaustive-deps
   );
   // Een ander recept duurt anders: zoek dan een nieuw einduur in plaats van het oude te houden.
-  // Koos je zelf al een dag, dan blijft het voorstel daar zo dicht mogelijk bij.
-  const [dayChosen, setDayChosen] = useState(false);
   const chooseRecipe = (id: string): void => {
     const r = recipes.find((x) => x.id === id);
     if (!r || id === recipeId) return;
     setRecipeId(id);
-    setEnd(suggestEnd(processFor(r), windows, new Date(), dayChosen ? end : undefined));
+    const next = suggestEnd(processFor(r), windows, new Date(), chosenDay);
+    setEnd(next);
+    setMoved(chosenDay && !sameDay(next, chosenDay) ? `Op ${fmtDay(chosenDay, now)} lukt dit brood niet met de tijd die nodig is en je thuis-momenten. Het voorstel is nu ${fmtDayTime(next, now)}.` : '');
     setMsg('');
   };
 
@@ -215,10 +221,17 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
   // Zelfde schema als bij "Plan deze bak": met de koelkaststap als de starter in de koelkast staat.
   const process = useMemo(() => (adjusted ? bakeProcess(adjusted.process, starter, inFridge ? refreshDays : 0) : []), [adjusted, starter, inFridge, refreshDays]);
   const steps = useMemo(() => (recipe ? planBackward(process, end) : []), [recipe, process, end]);
-  // Opfrissen maakt het schema dagen langer: valt het begin dan in het verleden, kies het eerste moment dat wel kan.
+  // Opfrissen maakt het schema dagen langer: zoek dan een nieuw moment (behalve als je eigen keuze nog kan) en zeg waarom het verspringt.
   useEffect(() => {
     const first = planBackward(process, end)[0];
-    if (first && new Date(first.startAt).getTime() < Date.now() - 5 * 60_000) setEnd(suggestEnd(process, windows, new Date()));
+    if (!first) return;
+    const past = new Date(first.startAt).getTime() < Date.now() - 5 * 60_000;
+    if (!past && chosenDay && sameDay(end, chosenDay)) return;
+    const next = suggestEnd(process, windows, new Date(), chosenDay);
+    setEnd(next);
+    setMsg('');
+    const home = windows.length > 0 && homeConflicts(planBackward(process, next), windows).every(isRefreshStep);
+    setMoved(refreshDays > 0 && (moved || !sameDay(next, end)) ? `Het brood verschuift naar ${fmtDayTime(next, now)}. Zo is er tijd om eerst ${refreshDays} dagen op te frissen${home ? ', en ben je thuis voor het bakken zelf' : ''}.` : '');
   }, [refreshDays]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!recipe) {
     return (
@@ -260,11 +273,11 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
       ) : null}
       {refTemp !== undefined && kitchen !== undefined ? (
         <>
-          <Txt v="label">{recipe.process.some((x) => x.overnight) ? "Temperatuur waar het deeg 's nachts staat" : 'Temperatuur in je keuken'}</Txt>
+          <Txt v="label">{isNight(recipe) ? "Temperatuur waar het deeg 's nachts staat" : 'Temperatuur in je keuken'}</Txt>
           <Row style={p.wrap}>
-            <Button small v="outline" label="-1" onPress={() => setTempC(kitchen - 1)} />
+            <Button small v="outline" label="-1" onPress={() => setTemps({ ...temps, [isNight(recipe) ? 'night' : 'day']: kitchen - 1 })} />
             <Txt v="title" style={p.tempNum}>{kitchen} graden</Txt>
-            <Button small v="outline" label="+1" onPress={() => setTempC(kitchen + 1)} />
+            <Button small v="outline" label="+1" onPress={() => setTemps({ ...temps, [isNight(recipe) ? 'night' : 'day']: kitchen + 1 })} />
           </Row>
           <Txt v="note" style={p.mb}>
             {adjusted && adjusted.changes.length > 0
@@ -296,9 +309,10 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
         </Card>
       ) : null}
       <Txt v="label">Brood klaar op</Txt>
-      <DayChips value={end} onChange={(d) => { setDayChosen(true); setEnd(d); setMsg(''); }} start={now} days={28} />
+      {moved ? <Txt style={p.mb}>{moved}</Txt> : null}
+      <DayChips value={end} onChange={pickEnd} start={now} days={28} />
       <Txt v="note">Veeg opzij voor meer dagen.</Txt>
-      <TimeStepper value={end} onChange={(d) => { setEnd(d); setMsg(''); }} step={15} />
+      <TimeStepper value={end} onChange={pickEnd} step={15} />
 
       <Card tone={tooEarly || conflicts.length > 0 || nights.length > 0 ? 'blush' : 'card'}>
         <Txt v="folio">Dan begin je</Txt>
@@ -315,7 +329,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
               <Gap />
               <Button small v="green" label="Zoek een moment dat past" onPress={() => {
                 const fit = findFittingEnd(process, end, windows, now);
-                if (fit) { setEnd(fit); setMsg(`Gevonden: klaar ${fmtDayTime(fit, now)}.`); }
+                if (fit) { pickEnd(fit); setMsg(`Gevonden: klaar ${fmtDayTime(fit, now)}.`); }
                 else setMsg('Niets gevonden binnen een week. Pas je thuis-momenten of de tijden van het recept aan.');
               }} />
             </>
@@ -335,7 +349,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
           </View>
         ))}
       </Card>
-      <Button label="Plan deze bak" disabled={tooEarly} onPress={() => { if (kitchen !== undefined && !recipe.process.some((x) => x.overnight)) updateSettings({ kitchenTempC: kitchen }); if (planBake(recipe.id, end, kitchen, inFridge ? refreshDays : 0, isExtra ? starter?.id : undefined)) onDone(); }} />
+      <Button label="Plan deze bak" disabled={tooEarly} onPress={() => { if (kitchen !== undefined && !isNight(recipe)) updateSettings({ kitchenTempC: kitchen }); if (planBake(recipe.id, end, kitchen, inFridge ? refreshDays : 0, isExtra ? starter?.id : undefined)) onDone(); }} />
       <Button v="ghost" label="Werkwijze en tijden aanpassen" onPress={() => router.push(`/recept/${recipe.id}`)} />
     </>
   );
