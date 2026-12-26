@@ -44,6 +44,8 @@ export interface Starter {
   parentId?: string;
   /** Alleen bij een extra starter: verwijderd (de rij blijft, zodat een ander toestel het ook merkt). */
   deletedAt?: string;
+  /** Alleen bij een extra starter: hij nam de plaats van de eerste starter in (domain/promote.ts). Deze rij is dan verwijderd. */
+  becameFirst?: boolean;
   updatedAt: string;
 }
 

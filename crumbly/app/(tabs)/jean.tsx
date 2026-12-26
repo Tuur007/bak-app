@@ -15,6 +15,7 @@ import { PeerView } from '../../src/ui/PeerView';
 import { DefaultRatioControl, FeedButton, FeedOtherRatio, LocationControl, StarterLog, useFeedWithUndo } from '../../src/ui/StarterActions';
 import { DEFAULT_FRIDGE_FEED_DAYS } from '../../src/domain/location';
 import { colors, space } from '../../src/ui/theme';
+import { VervangStarter } from '../../src/ui/VervangStarter';
 import { Tiles } from '../../src/ui/Tiles';
 import { PeakQuestion } from '../../src/ui/PeakQuestion';
 import { HhmmStepper, PeakChart, TimeStepper, useNow } from '../../src/ui/widgets';
@@ -168,6 +169,8 @@ function MijnStarter({ top, nieuw }: { top: ReactNode; nieuw?: boolean }) {
         ]}
         initial={nieuw ? 'pot' : undefined}
       />
+
+      <VervangStarter starter={starter} />
     </Screen>
   );
 }
