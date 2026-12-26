@@ -16,6 +16,7 @@ import { completeStep, delayOpen, endOf, finishWaitNow, planBackward, reopenStep
 import { adjustForTemperature } from '../domain/temperature';
 import { dueAutoFeeds, liveFeeds } from '../domain/starter';
 import { MAX_EXTRA_STARTERS, feedsOfExtra, liveExtras, newExtraStarter, newSplitStarter, type SplitInput } from '../domain/extras';
+import { adoptLateFeeds, replaceFirstStarter } from '../domain/promote';
 import { fillAmounts } from '../domain/catalog';
 import { awayFridgeMove, bakeProcess, moveStarter } from '../domain/location';
 import { mergeRemote, stampForRestore, type Kind, type RemoteItem } from './merge';
@@ -57,6 +58,8 @@ export interface CrumblyState {
   addSplitStarter: (input: SplitInput) => string | null;
   /** Verwijdert een extra starter (hij blijft in de cloud als verwijderd, zodat een ander toestel hem ook weghaalt). */
   deleteExtraStarter: (id: string) => void;
+  /** Verwijdert de eerste starter; de extra starter `id` neemt zijn plaats in, met zijn eigen voedingen. */
+  replaceFirstStarter: (id: string) => void;
   /** Noteert een voeding en geeft haar id (om ongedaan te maken). */
   feedNow: (at?: Date, ratio?: string, starterId?: string, flour?: string) => string;
   /** Zet de starter in de koelkast of op kamertemperatuur, met het moment in het logboek. */
@@ -143,6 +146,9 @@ export const useCrumbly = create<CrumblyState>()(
         const k = key(kind, id);
         if (!s.dirty.includes(k)) s.dirty.push(k);
       };
+      const markDirty = (s: CrumblyState, keys: string[]): void => {
+        for (const k of keys) if (!s.dirty.includes(k)) s.dirty.push(k);
+      };
       const withBake = (bakeId: string, fn: (b: Bake) => void): void => {
         set((s) => {
           const b = s.bakes.find((x) => x.id === bakeId);
@@ -224,6 +230,8 @@ export const useCrumbly = create<CrumblyState>()(
             x.updatedAt = x.deletedAt;
             touch(s, 'starter_extra', id);
           }),
+
+        replaceFirstStarter: (id) => set((s) => { markDirty(s, replaceFirstStarter(s, id, nowIso())); }),
 
         feedNow: (at = new Date(), ratio, starterId, flour) => {
           const id = newId();
@@ -476,6 +484,8 @@ export const useCrumbly = create<CrumblyState>()(
         applyRemote: (items, pulledAt, lastId) =>
           set((s) => {
             mergeRemote(s, items);
+            // Een voeding die een ander toestel nog bij de oude plaats van de starter noteerde, gaat mee naar de nieuwe.
+            markDirty(s, adoptLateFeeds(s, nowIso()));
             // De cursor gaat nooit achteruit (de ophaalronde begint met opzet iets vóór de cursor) en blijft staan als er
             // enkel samengevoegd werd (pulledAt null).
             if (pulledAt !== null && (s.lastPulledAt === null || new Date(pulledAt).getTime() >= new Date(s.lastPulledAt).getTime() || Number.isNaN(new Date(pulledAt).getTime()))) {
