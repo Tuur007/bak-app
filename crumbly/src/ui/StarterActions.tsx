@@ -43,27 +43,36 @@ export function useFeedWithUndo(starterId?: string): { feed: (ratio?: string, mi
 }
 
 /**
- * Keuzeknoppen voor een voedingsverhouding (starter:meel:water) en een eigen verhouding. Een getypte verhouding wordt pas
- * bewaard als je het veld verlaat en ze klopt (niet bij elke toets), zodat een halve tekst nooit een standaard wordt.
+ * Keuzeknoppen voor een voedingsverhouding (starter:meel:water) en een eigen verhouding. Wat gekozen is, staat altijd als
+ * aangeduide knop, ook je eigen verhouding.
+ * - Zonder `actionLabel` (een venster dat je zelf nog bevestigt): een getypte verhouding geldt meteen, terwijl je typt;
+ *   `onPick(null)` zolang ze nog niet klopt.
+ * - Met `actionLabel` (de keuze wordt meteen bewaard): enkel met die knop, zodat een halve tekst nooit bewaard wordt.
  */
-export function RatioPicker({ value, onPick, extra, customLabel = 'Andere verhouding', actionLabel }: { value?: string; onPick: (ratio: string) => void; extra?: string[]; customLabel?: string; /** Met een knop: een getypte verhouding wordt dan enkel met die knop genomen, niet bij het verlaten van het veld. */ actionLabel?: string }) {
+export function RatioPicker({ value, onPick, extra, customLabel = 'Of typ je eigen verhouding', actionLabel }: { value?: string; extra?: string[]; customLabel?: string } & ({ onPick: (ratio: string | null) => void; actionLabel?: undefined } | { onPick: (ratio: string) => void; actionLabel: string })) {
   const [text, setText] = useState('');
-  const [bad, setBad] = useState(false);
-  const choices = [...FEED_RATIO_CHOICES, ...(extra ?? []).filter((r) => !(FEED_RATIO_CHOICES as readonly string[]).includes(r))];
+  const [left, setLeft] = useState(false);
+  const typed = normalizeFeedRatio(text);
   const current = value ? normalizeFeedRatio(value) : null;
+  const choices = [...new Set([...FEED_RATIO_CHOICES, ...(extra ?? []), ...(current && !typed ? [current] : [])].map((r) => normalizeFeedRatio(r) ?? r))];
+  const bad = left && text.trim() !== '' && !typed;
+  const type = (v: string): void => {
+    setText(v);
+    setLeft(false);
+    if (!actionLabel) (onPick as (r: string | null) => void)(normalizeFeedRatio(v));
+  };
   const commit = (): void => {
-    if (text.trim() === '') { setBad(false); return; }
-    const r = normalizeFeedRatio(text);
-    if (r) { onPick(r); setText(''); setBad(false); } else setBad(true);
+    if (typed) { onPick(typed); setText(''); } else setLeft(true);
   };
   return (
     <View>
       <View style={st.chips}>
-        {choices.map((r) => <Chip key={r} label={r} on={current === normalizeFeedRatio(r)} onPress={() => { setText(''); setBad(false); onPick(r); }} />)}
+        {choices.map((r) => <Chip key={r} label={r} on={current === r} onPress={() => { setText(''); onPick(r); }} />)}
       </View>
-      <Field label={customLabel} value={text} onChange={(v) => { setText(v); setBad(false); }} onBlur={actionLabel ? undefined : commit} placeholder="bv. 1:3:3" />
-      {actionLabel ? <Button small v="green" label={actionLabel} onPress={commit} disabled={text.trim() === ''} /> : null}
-      {bad ? <Txt v="note" style={st.bad}>Schrijf de verhouding als starter:meel:water, bv. 1:3:3. Elk getal tussen 0,1 en 100.</Txt> : null}
+      <Field label={customLabel} value={text} onChange={type} onBlur={() => setLeft(true)} placeholder="bv. 1:3:3 of 1 3 3" />
+      {typed && !actionLabel ? <Txt v="bold" style={st.good}>Je verhouding is {typed}.</Txt> : null}
+      {actionLabel ? <Button small v="green" label={typed ? `${actionLabel}: ${typed}` : actionLabel} onPress={commit} disabled={text.trim() === ''} /> : null}
+      {bad ? <Txt v="note" style={st.bad}>Schrijf drie getallen: starter, meel en water, bv. 1:3:3 of 1 3 3. Elk getal tussen 0,1 en 100.</Txt> : null}
     </View>
   );
 }
@@ -77,7 +86,7 @@ export function DefaultRatioControl({ value, onPick }: { value: string; onPick: 
       <Txt v="label">Standaardverhouding: {value}</Txt>
       <Txt v="note">Voor elke voeding vanaf nu, ook de automatische. Voor één keer een andere verhouding? Gebruik "Met een andere verhouding voeden".</Txt>
       {open ? (
-        <RatioPicker value={value} onPick={(r) => { onPick(r); setOpen(false); setChanged(true); }} customLabel="Andere standaard, dan het veld verlaten" />
+        <RatioPicker value={value} onPick={(r) => { onPick(r); setOpen(false); setChanged(true); }} actionLabel="Maak dit de standaard" />
       ) : (
         <Button small v="outline" label="Standaard wijzigen" onPress={() => { setOpen(true); setChanged(false); }} style={st.left} />
       )}
@@ -111,13 +120,13 @@ export function FeedButton({ label, starter, feeds, starterId, small = true, v =
             {[[0, 'Nu'], [60, '1 uur geleden'], [120, '2 uur geleden']].map(([m, l]) => <Chip key={String(m)} label={String(l)} on={ago === m} onPress={() => setAgo(Number(m))} />)}
           </Row>
           <Txt v="label">Met welke verhouding (starter:meel:water)?</Txt>
-          <RatioPicker value={ratio ?? undefined} onPick={setRatio} extra={lastRatio ? [lastRatio] : []} customLabel="Andere verhouding, bv. 1:3:3" />
+          <RatioPicker value={ratio ?? undefined} onPick={setRatio} extra={lastRatio ? [lastRatio] : []} />
           <Txt v="label">Welk meel? (mag leeg blijven)</Txt>
           <Row style={st.wrapRow}>
             {flourChoices(feeds, starter.defaultFlour).map((c) => <Chip key={c} label={c} on={flourText.trim() === '' && flourPick === c} onPress={() => { setFlourText(''); setFlourPick(flourPick === c ? null : c); }} />)}
           </Row>
           <Field label="Of typ een ander meel" value={flourText} onChange={(t) => setFlourText(t.slice(0, MAX_FLOUR_LENGTH))} placeholder="bv. T80 van de molenaar" />
-          <Button small v="green" label="Noteer deze voeding" onPress={() => { if (ratio) { feed(ratio, ago, flour); reset(); } }} disabled={!ratio} accessibilityLabel={ratio ? `Noteer deze voeding met ${ratio}${flour ? ` en ${flour}` : ''}` : 'Kies eerst een verhouding'} />
+          <Button small v="green" label={ratio ? `Noteer deze voeding met ${ratio}` : 'Noteer deze voeding'} onPress={() => { if (ratio) { feed(ratio, ago, flour); reset(); } }} disabled={!ratio} accessibilityLabel={ratio ? `Noteer deze voeding met ${ratio}${flour ? ` en ${flour}` : ''}` : 'Kies eerst een verhouding'} />
           {!ratio ? <Txt v="note">Kies eerst een verhouding.</Txt> : null}
         </View>
       ) : null}
@@ -143,7 +152,7 @@ export function FeedOtherRatio({ feed, feeds, starter }: { feed: (ratio?: string
             {[[0, 'Nu'], [60, '1 uur geleden'], [120, '2 uur geleden']].map(([m, l]) => <Chip key={String(m)} label={String(l)} on={ago === m} onPress={() => setAgo(Number(m))} />)}
           </Row>
           <Txt v="note">Tik een verhouding en de voeding wordt meteen genoteerd, enkel voor deze keer. De standaard blijft {starter.defaultRatio}. Typ je zelf een verhouding, tik dan op de knop eronder.</Txt>
-          <RatioPicker onPick={(r) => { feed(r, ago); setAgo(0); setOpen(false); }} extra={lastRatio ? [lastRatio] : []} customLabel="Andere verhouding, bv. 1:3:3" actionLabel="Noteer mijn eigen verhouding" />
+          <RatioPicker onPick={(r) => { feed(r, ago); setAgo(0); setOpen(false); }} extra={lastRatio ? [lastRatio] : []} actionLabel="Noteer mijn eigen verhouding" />
         </>
       ) : null}
     </View>
@@ -210,6 +219,7 @@ const st = StyleSheet.create({
   left: { alignSelf: 'flex-start' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginTop: space(1) },
   bad: { color: colors.bor },
+  good: { color: colors.grn, marginBottom: space(1) },
   row: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: space(1), paddingTop: space(1) },
   undo: { backgroundColor: colors.grn, borderRadius: radius.card, paddingHorizontal: space(2), paddingTop: space(1), marginBottom: space(2), flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space(1) },
   undoBtn: { borderColor: '#F6F0E6' },

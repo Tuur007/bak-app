@@ -67,3 +67,10 @@ test('onwaarschijnlijke recepten krijgen een vraag, gewone niet', () => {
   assert.ok(recipeSanityWarnings(computeRatios({ flourG: 100, waterG: 800, starterG: 0, starterHydration: 100, saltG: 2 })).some((w) => /hydratatie/.test(w)));
   assert.ok(recipeSanityWarnings(computeRatios({ flourG: 500, waterG: 350, starterG: 100, starterHydration: 100, saltG: 100 })).some((w) => /zout/.test(w)));
 });
+
+test('eigen verhouding: zoals je ze op een telefoon typt', () => {
+  for (const [typed, want] of [['1 3 3', '1:3:3'], ['1/3/3', '1:3:3'], ['1-3-3', '1:3:3'], ['1.3.3', '1:3:3'], ['1,3,3', '1:3:3'], [' 1 : 3 : 3 ', '1:3:3'], ['1;3;3', '1:3:3'], ['1x3x3', '1:3:3'], ['1,5 3 3', '1,5:3:3'], ['1,5:3:3', '1,5:3:3'], ['2 10 10', '2:10:10']]) {
+    assert.equal(normalizeFeedRatio(typed), want, typed);
+  }
+  for (const typed of ['', '1', '133', '1 3', '1:3:', '1 3 3 3', '-1 3 3', '1:-3:3', '0 3 3', '1 3 999', 'een twee drie']) assert.equal(normalizeFeedRatio(typed), null, typed);
+});
