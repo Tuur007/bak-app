@@ -1,5 +1,6 @@
 import { fillAmounts } from '../../src/domain/catalog';
 import { hasStepText } from '../../src/ui/StepParts';
+import { RecipeView } from '../../src/ui/RecipeView';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeBack } from '../../src/ui/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -51,8 +52,19 @@ function StepEditor({ step, onChange, onMove, onDelete }: { step: ProcessStep; o
   );
 }
 
-export default function ReceptBewerken() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+/** Een bewaard recept open je om te lezen; bewerken pas na de knop (of rechtstreeks met `?bewerk=1`, vanuit de planner). */
+export default function ReceptScherm() {
+  const { id, bewerk } = useLocalSearchParams<{ id: string; bewerk?: string }>();
+  const goBack = useSafeBack('/recepten');
+  const router = useRouter();
+  const existing = useCrumbly((s) => s.recipes.find((r) => r.id === id));
+  const direct = bewerk === '1';
+  const [editing, setEditing] = useState(direct);
+  if (existing && !editing) return <RecipeView recipe={existing} onEdit={() => setEditing(true)} onClose={() => router.dismissTo('/recepten')} />;
+  return <ReceptBewerken key={id} id={id} onDone={existing && !direct ? () => setEditing(false) : goBack} />;
+}
+
+function ReceptBewerken({ id, onDone }: { id: string; onDone: () => void }) {
   const router = useRouter();
   const goBack = useSafeBack('/recepten');
   const existing = useCrumbly((s) => s.recipes.find((r) => r.id === id));
@@ -98,11 +110,13 @@ export default function ReceptBewerken() {
   const save = (thenPlan: boolean): void => {
     saveRecipe({ ...r, name: r.name.trim() || 'Naamloos recept' });
     if (thenPlan) router.replace(`/plan?recept=${r.id}`);
-    else goBack();
+    else if (existing) onDone();
+    // Net ingevoerd: toon het meteen zoals je het later leest.
+    else router.replace(`/recept/${r.id}`);
   };
 
   return (
-    <Screen folio={existing ? 'Recept' : 'Nieuw recept'} title={r.name || 'Recept'} right={<Button small v="ghost" label="Sluiten" onPress={() => goBack()} />}>
+    <Screen folio={existing ? 'Recept bewerken' : 'Nieuw recept'} title={r.name || 'Recept'} right={<Button small v="ghost" label={existing ? 'Annuleer' : 'Sluiten'} onPress={onDone} />}>
       {draftInfo ? (
         <Card tone="blush">
           <Txt v="folio">Nog niet bewaard: kijk dit na</Txt>
@@ -183,7 +197,7 @@ export default function ReceptBewerken() {
         ) : null}
       </Card>
 
-      {r.process.some(hasStepText) ? (
+      {!existing && r.process.some(hasStepText) ? (
         <Card>
           <Pressable onPress={() => setShowText(!showText)} accessibilityRole="button" style={s.stepsHead}>
             <View style={s.flex}>

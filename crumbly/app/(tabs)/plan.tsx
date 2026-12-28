@@ -268,7 +268,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
           <Txt v="folio">Nog nakijken</Txt>
           <Txt style={p.mt}>{stepsToCheck(recipe)} {stepsToCheck(recipe) === 1 ? 'stap' : 'stappen'} van dit recept {stepsToCheck(recipe) === 1 ? 'komt' : 'komen'} uit een tekst en {stepsToCheck(recipe) === 1 ? 'is' : 'zijn'} nog niet nagekeken. Het schema en de wekkers kunnen dan afwijken.</Txt>
           <Gap />
-          <Row><Button small v="green" label="Recept nakijken" onPress={() => router.push(`/recept/${recipe.id}`)} /></Row>
+          <Row><Button small v="green" label="Recept nakijken" onPress={() => router.push(`/recept/${recipe.id}?bewerk=1`)} /></Row>
         </Card>
       ) : null}
       {refTemp !== undefined && kitchen !== undefined ? (
@@ -350,7 +350,7 @@ function Planner({ initialRecipe, onDone }: { initialRecipe?: string; onDone: ()
         ))}
       </Card>
       <Button label="Plan deze bak" disabled={tooEarly} onPress={() => { if (kitchen !== undefined && !isNight(recipe)) updateSettings({ kitchenTempC: kitchen }); if (planBake(recipe.id, end, kitchen, inFridge ? refreshDays : 0, isExtra ? starter?.id : undefined)) onDone(); }} />
-      <Button v="ghost" label="Werkwijze en tijden aanpassen" onPress={() => router.push(`/recept/${recipe.id}`)} />
+      <Button v="ghost" label="Werkwijze en tijden aanpassen" onPress={() => router.push(`/recept/${recipe.id}?bewerk=1`)} />
     </>
   );
 }

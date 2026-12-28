@@ -88,11 +88,22 @@ const MAX_RATIO_PART = 100;
 const MIN_RATIO_PART = 0.1;
 
 /**
+ * Een verhouding zoals mensen ze typen: op een telefoon zit de dubbelepunt op een ander toetsenbord, dus "1 3 3", "1/3/3",
+ * "1-3-3" en "1.3.3" mogen ook. Staat er wel een dubbelepunt in, dan blijft alles zoals getypt ("1,5:3:3").
+ */
+function withColons(r: string): string {
+  const t = r.trim().replace(/[;\uFF1A]/g, ':');
+  if (t.includes(':')) return t;
+  if (/^\d+([.,])\d+\1\d+$/.test(t)) return t.replace(/[.,]/g, ':');
+  return t.split(/\s*[-/x]\s*|\s+/i).join(':');
+}
+
+/**
  * Een getypte verhouding netjes maken ("1 : 2 : 2" -> "1:2:2", "1.5:3:3" -> "1,5:3:3"), of null als ze niet kan.
  * Onzin (0, negatief, 99999) wordt geweigerd, zodat een tikfout nooit een standaard of een voeding wordt.
  */
 export function normalizeFeedRatio(r: string): string | null {
-  const p = parseFeedRatio(r);
+  const p = parseFeedRatio(withColons(r));
   if (!p || p.some((x) => x < MIN_RATIO_PART || x > MAX_RATIO_PART)) return null;
   return p.map((x) => String(Math.round(x * 100) / 100).replace('.', ',')).join(':');
 }

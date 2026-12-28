@@ -59,11 +59,11 @@ export function NieuweStarter({ starter, defaultOpen = false }: { starter: Start
         <View>
           <Txt v="h3" style={st.mt}>Ik maak een nieuwe pot van {starter.name}</Txt>
           <Txt v="label">Verhouding (starter:meel:water)</Txt>
-          <RatioPicker value={ratio} onPick={setRatio} customLabel="Andere verhouding, bv. 1:3:3" />
+          <RatioPicker value={ratio} onPick={(x) => setRatio(x ?? '')} />
           <Txt v="bold">{a ? `10 g van ${starter.name}, ${str(a.flour)} g meel en ${str(a.water)} g water.` : 'Kies een verhouding.'}</Txt>
           <Txt style={st.mt}>Meng alles in een schone pot, met water van ongeveer 30 °C. Laat hem ongeveer 2 uur op kamertemperatuur tot hij "aan" is en zet hem daarna in de koelkast, met het deksel losjes op de pot.</Txt>
           <Gap />
-          <Button small v="green" label="Noteer: nieuwe pot gemaakt" onPress={newJar} />
+          <Button small v="green" label="Noteer: nieuwe pot gemaakt" onPress={newJar} disabled={!a} />
           {done ? <Txt v="bold" style={st.mt}>{done}</Txt> : null}
 
           <Gap />
@@ -84,7 +84,7 @@ export function NieuweStarter({ starter, defaultOpen = false }: { starter: Start
             {SPLIT_AGES.map((x) => <Chip key={x.days} label={x.label} on={sAge === x.days} onPress={() => setSAge(x.days)} />)}
           </Row>
           <Txt v="label">Hoe wordt hij gevoed (starter:meel:water)?</Txt>
-          <RatioPicker value={sRatio ?? undefined} onPick={setSRatio} customLabel="Andere verhouding, bv. 1:3:3" />
+          <RatioPicker value={sRatio ?? undefined} onPick={setSRatio} />
           <Txt v="label">Met welk meel? (mag leeg blijven)</Txt>
           <Row style={st.wrap}>
             {FLOUR_CHOICES.map((c) => <Chip key={c} label={c} on={sFlourText.trim() === '' && sFlourPick === c} onPress={() => { setSFlourText(''); setSFlourPick(sFlourPick === c ? null : c); }} />)}
